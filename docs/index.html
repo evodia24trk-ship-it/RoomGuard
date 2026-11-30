@@ -44,6 +44,7 @@
   .matriks{font-family:ui-monospace,Menlo,monospace;font-size:14px}
   .baris-riwayat{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--garis);padding:8px 0;font-size:14px}
   .baris-riwayat button{margin:0;padding:4px 10px;font-size:12px}
+  .baris-riwayat input{width:84px;padding:6px 8px;font-size:14px}
   footer{padding:10px 20px 34px;color:var(--abu);font-size:13px}
   .bar-luar{height:10px;background:#efece4;border:1px solid var(--garis);border-radius:5px;overflow:hidden;margin-top:10px}
   .bar-dalam{height:100%;width:0%;background:var(--hijau)}
@@ -224,9 +225,10 @@
   function terjemahKelas(kelas){ return kelas === 'Terisi' ? 'Occupied' : 'Empty'; }
 
   function rekomendasi(kelas){
+    // Same text as the Flask backend (app.py, predict_occupancy).
     return kelas === 'Terisi'
-      ? 'Tip: the room is in use. Keep the lights on as needed and make sure there is enough ventilation.'
-      : 'Tip: the room is empty. Switch off the lights and air conditioning to save electricity.';
+      ? 'Room is occupied. Keep the lights as needed and check the air conditioning — no need to switch everything off.'
+      : 'Room looks empty. Turn off the lights and AC to save energy, and check again in a few minutes before locking up.';
   }
 
   function simpanRiwayat(cahaya, suara, kelas){
@@ -236,12 +238,19 @@
   tampilkanRiwayat();
   }
 
+  var barisDiedit = null;
+
   function tampilkanRiwayat(){
     var data = JSON.parse(localStorage.getItem('roomguard-riwayat') || '[]');
     if (!data.length){ daftarRiwayat.innerHTML = '<p class="kecil">No experiments yet.</p>'; return; }
     daftarRiwayat.innerHTML = data.map(function(item, i){
+      if (i === barisDiedit){
+        return '<div class="baris-riwayat"><span><input type="number" class="ubah-cahaya" min="0" max="600" step="1" value="' + item.cahaya + '" aria-label="Light (Lux)"> Lux, ' +
+          '<input type="number" class="ubah-suara" min="25" max="85" step="0.1" value="' + item.suara + '" aria-label="Sound (dB)"> dB</span>' +
+          '<span><button type="button" data-simpan-ubah="' + i + '">Save</button> <button type="button" data-batal-ubah="' + i + '">Cancel</button></span></div>';
+      }
       return '<div class="baris-riwayat"><span>' + item.waktu + ' — ' + item.cahaya + ' Lux, ' + item.suara + ' dB — <b>' + terjemahKelas(item.kelas) + '</b></span>' +
-        '<button type="button" data-hapus="' + i + '">Delete</button></div>';
+        '<span><button type="button" data-ubah="' + i + '">Edit</button> <button type="button" data-hapus="' + i + '">Delete</button></span></div>';
     }).join('');
   }
 
@@ -258,7 +267,7 @@
     var out = klasifikasi(cahaya, suara);
     hasil.className = 'hasil ' + (out.kelas === 'Terisi' ? 'terisi' : 'kosong');
     hasil.style.display = 'block';
-    hasil.innerHTML = '<b>Room ' + terjemahKelas(out.kelas) + '</b><p class="alasan">' + out.alasan + '</p><p class="alasan">' + rekomendasi(out.kelas) + '</p>';
+    hasil.innerHTML = '<b>Room ' + terjemahKelas(out.kelas) + '</b><p class="alasan">' + out.alasan + '</p><p class="alasan"><strong>Recommendation:</strong> ' + rekomendasi(out.kelas) + '</p>';
     simpanRiwayat(cahaya, suara, out.kelas);
   }
 
@@ -271,11 +280,36 @@
     });
   });
   daftarRiwayat.addEventListener('click', function(e){
-    var i = e.target.getAttribute('data-hapus');
-    if (i === null) return;
-    var data = JSON.parse(localStorage.getItem('roomguard-riwayat') || '[]');
-    data.splice(parseInt(i, 10), 1);
-    localStorage.setItem('roomguard-riwayat', JSON.stringify(data));
+    var ubah = e.target.getAttribute('data-ubah');
+    var hapus = e.target.getAttribute('data-hapus');
+    var simpan = e.target.getAttribute('data-simpan-ubah');
+    var batal = e.target.getAttribute('data-batal-ubah');
+    if (ubah !== null){ barisDiedit = parseInt(ubah, 10); tampilkanRiwayat(); return; }
+    if (batal !== null){ barisDiedit = null; tampilkanRiwayat(); return; }
+    if (simpan !== null){
+      var baris = e.target.closest('.baris-riwayat');
+      var cahaya = parseFloat(baris.querySelector('.ubah-cahaya').value);
+      var suara = parseFloat(baris.querySelector('.ubah-suara').value);
+      if (isNaN(cahaya) || isNaN(suara) || cahaya < 0 || cahaya > 600 || suara < 25 || suara > 85){
+        alert('Light must be 0–600 Lux and sound 25–85 dB.');
+        return;
+      }
+      var data = JSON.parse(localStorage.getItem('roomguard-riwayat') || '[]');
+      var idx = parseInt(simpan, 10);
+      var out = klasifikasi(cahaya, suara);
+      data[idx].cahaya = cahaya;
+      data[idx].suara = suara;
+      data[idx].kelas = out.kelas;
+      localStorage.setItem('roomguard-riwayat', JSON.stringify(data));
+      barisDiedit = null;
+      tampilkanRiwayat();
+      return;
+    }
+    if (hapus === null) return;
+    if (!confirm('Delete this experiment?')) return;
+    var dataHapus = JSON.parse(localStorage.getItem('roomguard-riwayat') || '[]');
+    dataHapus.splice(parseInt(hapus, 10), 1);
+    localStorage.setItem('roomguard-riwayat', JSON.stringify(dataHapus));
     tampilkanRiwayat();
   });
   document.getElementById('tombol-bersihkan').addEventListener('click', function(){
@@ -328,6 +362,7 @@
   tabelTambah.addEventListener('click', function(e){
     var i = e.target.getAttribute('data-hapus-dataset');
     if (i === null) return;
+    if (!confirm('Delete this added row?')) return;
     var data = muatDataset();
     data.splice(parseInt(i, 10), 1);
     simpanDataset(data);
@@ -583,6 +618,7 @@
     hasilRekam.style.display = 'block';
     hasilRekam.innerHTML = '<b>Average: ' + cahayaBulat + ' Lux, ' + suaraBulat.toFixed(1) + ' dB — ' + terjemahKelas(label) + '</b>' +
       '<p class="alasan">Recorded over ' + durasi + ' seconds. You can save this as a new row in the dataset, or use the values to try the classifier.</p>' +
+      '<p class="alasan"><strong>Recommendation:</strong> ' + rekomendasi(label) + '</p>' +
       '<div><button type="button" id="rekam-simpan">Save to dataset</button>' +
       '<button type="button" class="ringan" id="rekam-pakai">Use these values</button></div>' +
       '<p class="kecil" id="rekam-status-simpan"></p>';
