@@ -45,6 +45,10 @@
   .baris-riwayat{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--garis);padding:8px 0;font-size:14px}
   .baris-riwayat button{margin:0;padding:4px 10px;font-size:12px}
   footer{padding:10px 20px 34px;color:var(--abu);font-size:13px}
+  .bar-luar{height:10px;background:#efece4;border:1px solid var(--garis);border-radius:5px;overflow:hidden;margin-top:10px}
+  .bar-dalam{height:100%;width:0%;background:var(--hijau)}
+  #rekam-video{width:100%;max-width:320px;border:1px solid var(--garis);border-radius:8px;margin-top:12px;display:none}
+  button:disabled{opacity:.55;cursor:default}
   @media(max-width:600px){header h1{font-size:24px}.kartu{padding:18px}}
 </style>
 </head>
@@ -145,6 +149,44 @@
       <button class="ringan" id="tombol-bersihkan-dataset" type="button">Clear added data</button>
     </div>
     <p class="kecil">An honest note: this added data is only stored in your browser and has not retrained the model — to retrain the model with new data, use the Colab notebook in the repo.</p>
+  </section>
+  <section class="kartu">
+    <h2>Record live</h2>
+    <p>Measure a room directly with this device: the microphone measures sound and the camera measures light. Everything is processed locally in your browser — no audio or video is uploaded or stored. Only the average numbers (dB and Lux) are saved to the dataset.</p>
+    <p class="kecil">An honest note: these are estimates, not calibrated measurements like Phyphox. They are close enough to try the idea out, but for the final report, use a calibrated tool or the manual form above.</p>
+    <div>
+      <button id="tombol-mikrofon" type="button">Start microphone</button>
+      <button id="tombol-kamera" type="button">Start camera</button>
+    </div>
+    <p class="galat" id="rekam-galat"></p>
+    <div class="angka">
+      <div class="stat"><b id="rekam-suara">—</b><span>Sound (dB, estimated)</span></div>
+      <div class="stat"><b id="rekam-cahaya">—</b><span>Light (Lux, estimated)</span></div>
+    </div>
+    <div class="bar-luar"><div class="bar-dalam" id="rekam-bar-suara"></div></div>
+    <p class="kecil">Sound level</p>
+    <div class="bar-luar"><div class="bar-dalam" id="rekam-bar-cahaya"></div></div>
+    <p class="kecil">Light level</p>
+    <video id="rekam-video" autoplay muted playsinline></video>
+    <h3>Record a sample</h3>
+    <p class="kecil">Choose the label and the recording length, then press Record sample. The average sound and light over that time become one new row in the dataset.</p>
+    <label for="rekam-label">Label</label>
+    <select id="rekam-label">
+      <option value="Terisi">Occupied</option>
+      <option value="Kosong">Empty</option>
+    </select>
+    <label for="rekam-durasi">Recording length</label>
+    <select id="rekam-durasi">
+      <option value="5">5 seconds</option>
+      <option value="10">10 seconds</option>
+      <option value="30">30 seconds</option>
+    </select>
+    <p class="galat" id="rekam-galat-simpan"></p>
+    <div>
+      <button id="tombol-rekam" type="button">Record sample</button>
+    </div>
+    <p class="kecil" id="rekam-progres"></p>
+    <div class="hasil" id="rekam-hasil"></div>
   </section>
 </main>
 
@@ -332,6 +374,233 @@
     };
     reader.readAsText(file);
   });
+
+  // --- Record live ---
+  // Sound: microphone -> AudioContext + AnalyserNode -> RMS -> estimated dB = 20*log10(rms) + 90, clamped 25-85.
+  // Light: AmbientLightSensor when available; otherwise video frame -> canvas -> average luminance -> estimated Lux = luminance * 2.4, clamped 0-600.
+  // Both are estimates, not calibrated measurements like Phyphox. Audio/video never leaves the browser.
+  var tombolMikrofon = document.getElementById('tombol-mikrofon');
+  var tombolKamera = document.getElementById('tombol-kamera');
+  var galatRekam = document.getElementById('rekam-galat');
+  var tampilSuara = document.getElementById('rekam-suara');
+  var tampilCahaya = document.getElementById('rekam-cahaya');
+  var barSuara = document.getElementById('rekam-bar-suara');
+  var barCahaya = document.getElementById('rekam-bar-cahaya');
+  var videoRekam = document.getElementById('rekam-video');
+  var tombolRekam = document.getElementById('tombol-rekam');
+  var progresRekam = document.getElementById('rekam-progres');
+  var hasilRekam = document.getElementById('rekam-hasil');
+  var galatSimpan = document.getElementById('rekam-galat-simpan');
+
+  var micStream = null, camStream = null, audioCtx = null, analyser = null, dataArray = null;
+  var lightSensor = null, sensorAktif = false;
+  var liveSuara = null, liveCahaya = null;
+  var liveTimer = null, sedangMerekam = false, rekamData = null;
+  var kanvas = document.createElement('canvas');
+  kanvas.width = 64; kanvas.height = 48;
+  var ctxKanvas = kanvas.getContext('2d');
+
+  function tunjukGalatRekam(pesan){ galatRekam.textContent = pesan; galatRekam.style.display = pesan ? 'block' : 'none'; }
+
+  function pesanIzin(nama){
+    return 'Permission for the ' + nama + ' was denied. Please allow access in your browser settings (click the lock icon in the address bar), then try again.';
+  }
+
+  function mulaiLive(){
+    if (!liveTimer){ liveTimer = setInterval(perbaruiBacaan, 500); perbaruiBacaan(); }
+  }
+  function hentikanLive(){
+    if (!micStream && !camStream && !sensorAktif && liveTimer){ clearInterval(liveTimer); liveTimer = null; }
+  }
+
+  function perbaruiBacaan(){
+    if (analyser){
+      analyser.getByteTimeDomainData(dataArray);
+      var jumlah = 0;
+      for (var i = 0; i < dataArray.length; i++){ var v = (dataArray[i] - 128) / 128; jumlah += v * v; }
+      var rms = Math.sqrt(jumlah / dataArray.length);
+      var db = rms > 0 ? 20 * Math.log10(rms) + 90 : 25;
+      liveSuara = Math.max(25, Math.min(85, db));
+      tampilSuara.textContent = liveSuara.toFixed(1);
+      barSuara.style.width = ((liveSuara - 25) / 60 * 100) + '%';
+    }
+    if (sensorAktif && lightSensor && lightSensor.illuminance !== null && lightSensor.illuminance !== undefined){
+      liveCahaya = Math.max(0, Math.min(600, Math.round(lightSensor.illuminance)));
+    } else if (camStream && videoRekam.videoWidth > 0){
+      ctxKanvas.drawImage(videoRekam, 0, 0, 64, 48);
+      var piksel = ctxKanvas.getImageData(0, 0, 64, 48).data;
+      var total = 0;
+      for (var j = 0; j < piksel.length; j += 4){ total += 0.2126 * piksel[j] + 0.7152 * piksel[j + 1] + 0.0722 * piksel[j + 2]; }
+      var luminance = total / (piksel.length / 4);
+      liveCahaya = Math.max(0, Math.min(600, Math.round(luminance * 2.4)));
+    }
+    if (liveCahaya !== null && (camStream || sensorAktif)){
+      tampilCahaya.textContent = liveCahaya;
+      barCahaya.style.width = (liveCahaya / 600 * 100) + '%';
+    }
+    if (sedangMerekam && rekamData){
+      rekamData.suara.push(liveSuara);
+      rekamData.cahaya.push(liveCahaya);
+      var lewat = Math.floor((Date.now() - rekamData.mulai) / 1000);
+      progresRekam.textContent = 'Recording… ' + Math.min(lewat, rekamData.durasi) + 's / ' + rekamData.durasi + 's — Sound ' + (liveSuara === null ? '—' : liveSuara.toFixed(1) + ' dB') + ', Light ' + (liveCahaya === null ? '—' : liveCahaya + ' Lux');
+      if (Date.now() - rekamData.mulai >= rekamData.durasi * 1000){ selesaiMerekam(); }
+    }
+  }
+
+  function mulaiMikrofon(){
+    tunjukGalatRekam('');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      tunjukGalatRekam('This browser cannot access the microphone here. Please open this page over HTTPS in a modern browser (Chrome, Edge, or Firefox).');
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({audio: true}).then(function(stream){
+      micStream = stream;
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      var sumber = audioCtx.createMediaStreamSource(stream);
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 2048;
+      sumber.connect(analyser);
+      dataArray = new Uint8Array(analyser.fftSize);
+      tombolMikrofon.textContent = 'Stop microphone';
+      mulaiLive();
+    }).catch(function(err){
+      if (err && err.name === 'NotAllowedError'){ tunjukGalatRekam(pesanIzin('microphone')); }
+      else if (err && err.name === 'NotFoundError'){ tunjukGalatRekam('No microphone was found on this device.'); }
+      else { tunjukGalatRekam('Could not start the microphone (' + (err && err.name ? err.name : 'unknown error') + '). Please check your browser settings and try again.'); }
+    });
+  }
+
+  function hentikanMikrofon(){
+    if (micStream){ micStream.getTracks().forEach(function(t){ t.stop(); }); micStream = null; }
+    if (audioCtx){ audioCtx.close(); audioCtx = null; }
+    analyser = null; dataArray = null; liveSuara = null;
+    tampilSuara.textContent = '—'; barSuara.style.width = '0%';
+    tombolMikrofon.textContent = 'Start microphone';
+    if (sedangMerekam){ batalMerekam('Recording stopped because the microphone was turned off.'); }
+    hentikanLive();
+  }
+
+  function mulaiKamera(){
+    tunjukGalatRekam('');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      tunjukGalatRekam('This browser cannot access the camera here. Please open this page over HTTPS in a modern browser (Chrome, Edge, or Firefox).');
+      return;
+    }
+    if ('AmbientLightSensor' in window){
+      try {
+        lightSensor = new AmbientLightSensor();
+        lightSensor.addEventListener('reading', function(){ sensorAktif = true; });
+        lightSensor.addEventListener('error', function(){ sensorAktif = false; });
+        lightSensor.start();
+      } catch (e){ lightSensor = null; }
+    }
+    navigator.mediaDevices.getUserMedia({video: true}).then(function(stream){
+      camStream = stream;
+      videoRekam.srcObject = stream;
+      videoRekam.style.display = 'block';
+      videoRekam.play();
+      tombolKamera.textContent = 'Stop camera';
+      mulaiLive();
+    }).catch(function(err){
+      if (lightSensor){
+        tombolKamera.textContent = 'Stop camera';
+        tunjukGalatRekam('Camera preview is not available, but the light sensor is active, so light is still being measured.');
+        mulaiLive();
+        return;
+      }
+      if (err && err.name === 'NotAllowedError'){ tunjukGalatRekam(pesanIzin('camera')); }
+      else if (err && err.name === 'NotFoundError'){ tunjukGalatRekam('No camera was found on this device.'); }
+      else { tunjukGalatRekam('Could not start the camera (' + (err && err.name ? err.name : 'unknown error') + '). Please check your browser settings and try again.'); }
+    });
+  }
+
+  function hentikanKamera(){
+    if (camStream){ camStream.getTracks().forEach(function(t){ t.stop(); }); camStream = null; }
+    if (lightSensor){ try { lightSensor.stop(); } catch (e){} lightSensor = null; }
+    sensorAktif = false; liveCahaya = null;
+    videoRekam.srcObject = null; videoRekam.style.display = 'none';
+    tampilCahaya.textContent = '—'; barCahaya.style.width = '0%';
+    tombolKamera.textContent = 'Start camera';
+    if (sedangMerekam){ batalMerekam('Recording stopped because the camera was turned off.'); }
+    hentikanLive();
+  }
+
+  tombolMikrofon.addEventListener('click', function(){
+    if (micStream){ hentikanMikrofon(); } else { mulaiMikrofon(); }
+  });
+  tombolKamera.addEventListener('click', function(){
+    if (camStream || sensorAktif){ hentikanKamera(); } else { mulaiKamera(); }
+  });
+
+  function rataRata(arr){
+    var bersih = arr.filter(function(v){ return v !== null && !isNaN(v); });
+    if (!bersih.length) return null;
+    return bersih.reduce(function(a, b){ return a + b; }, 0) / bersih.length;
+  }
+
+  tombolRekam.addEventListener('click', function(){
+    galatSimpan.style.display = 'none';
+    if (sedangMerekam) return;
+    if (!micStream || !(camStream || sensorAktif)){
+      galatSimpan.textContent = 'Start the microphone and the camera first, then record a sample.';
+      galatSimpan.style.display = 'block';
+      return;
+    }
+    var durasi = parseInt(document.getElementById('rekam-durasi').value, 10);
+    sedangMerekam = true;
+    rekamData = {mulai: Date.now(), durasi: durasi, suara: [], cahaya: []};
+    tombolRekam.disabled = true;
+    tombolRekam.textContent = 'Recording…';
+    hasilRekam.style.display = 'none';
+    progresRekam.textContent = 'Recording… 0s / ' + durasi + 's';
+  });
+
+  function batalMerekam(pesan){
+    sedangMerekam = false; rekamData = null;
+    tombolRekam.disabled = false; tombolRekam.textContent = 'Record sample';
+    progresRekam.textContent = '';
+    galatSimpan.textContent = pesan; galatSimpan.style.display = 'block';
+  }
+
+  function selesaiMerekam(){
+    sedangMerekam = false;
+    var suaraRata = rataRata(rekamData.suara);
+    var cahayaRata = rataRata(rekamData.cahaya);
+    var label = document.getElementById('rekam-label').value;
+    var durasi = rekamData.durasi;
+    tombolRekam.disabled = false; tombolRekam.textContent = 'Record sample';
+    progresRekam.textContent = 'Recording finished.';
+    if (suaraRata === null || cahayaRata === null){
+      galatSimpan.textContent = 'No readings were captured. Please make sure the microphone and camera are running and try again.';
+      galatSimpan.style.display = 'block';
+      rekamData = null;
+      return;
+    }
+    var suaraBulat = Math.round(suaraRata * 10) / 10;
+    var cahayaBulat = Math.round(cahayaRata);
+    hasilRekam.className = 'hasil ' + (label === 'Terisi' ? 'terisi' : 'kosong');
+    hasilRekam.style.display = 'block';
+    hasilRekam.innerHTML = '<b>Average: ' + cahayaBulat + ' Lux, ' + suaraBulat.toFixed(1) + ' dB — ' + terjemahKelas(label) + '</b>' +
+      '<p class="alasan">Recorded over ' + durasi + ' seconds. You can save this as a new row in the dataset, or use the values to try the classifier.</p>' +
+      '<div><button type="button" id="rekam-simpan">Save to dataset</button>' +
+      '<button type="button" class="ringan" id="rekam-pakai">Use these values</button></div>' +
+      '<p class="kecil" id="rekam-status-simpan"></p>';
+    var dataRekam = {cahaya: cahayaBulat, suara: suaraBulat, label: label};
+    document.getElementById('rekam-simpan').addEventListener('click', function(){
+      var data = muatDataset();
+      data.push(dataRekam);
+      simpanDataset(data);
+      tampilkanDataset();
+      document.getElementById('rekam-status-simpan').textContent = 'Saved to dataset. Total rows: ' + (2000 + data.length).toLocaleString('en-US') + '.';
+    });
+    document.getElementById('rekam-pakai').addEventListener('click', function(){
+      inputCahaya.value = dataRekam.cahaya;
+      inputSuara.value = dataRekam.suara;
+      window.scrollTo({top: 0, behavior: 'smooth'});
+      inputCahaya.focus();
+    });
+    rekamData = null;
+  }
 
   tampilkanRiwayat();
   tampilkanDataset();
