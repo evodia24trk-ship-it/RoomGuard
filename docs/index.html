@@ -57,7 +57,7 @@
 <header>
   <div class="bungkus">
     <h1>RoomGuard</h1>
-    <p>Deciding whether a room is occupied or empty, from two simple signals on a phone: light intensity (Lux) and sound level (dB). The model is a Decision Tree, trained on 2,000 rows of data.</p>
+    <p>Decides if a room is occupied or empty, from light (Lux) and sound (dB). Decision Tree, trained on 2,000 rows.</p>
     <p class="kecil" style="color:#d8e4d8">Group 12 — Evodia Maribet Kristina Manalu &amp; Hasbi · Machine Learning for IoT Workshop · <a href="https://github.com/evodia24trk-ship-it/RoomGuard">GitHub repo</a> · <a href="https://colab.research.google.com/github/evodia24trk-ship-it/RoomGuard/blob/main/notebooks/RoomGuard_UAS_Colab.ipynb">Open in Colab</a></p>
     <p class="kecil" style="color:#d8e4d8;margin-top:10px"><a href="#rekam">Record live</a></p>
   </div>
@@ -66,7 +66,7 @@
 <main>
   <section class="kartu">
     <h2>Try the classifier</h2>
-    <p>Enter the light and sound values, then press <b>Classify</b>. The result appears right below, with a short reason why the model chose it.</p>
+    <p>Enter light and sound, then press <b>Classify</b>.</p>
     <label for="cahaya">Light (Lux) — 0 to 600</label>
     <input id="cahaya" type="number" min="0" max="600" step="1" placeholder="e.g. 180">
     <label for="suara">Sound (dB) — 25 to 85</label>
@@ -86,14 +86,14 @@
 
   <section class="kartu">
     <h2>Experiment history</h2>
-    <p class="kecil">The experiments you run on this page are stored in your own browser. Delete them one by one, or clear them all when you no longer need them.</p>
+    <p class="kecil">Stored in your browser only.</p>
     <div id="riwayat"><p class="kecil">No experiments yet.</p></div>
     <button class="ringan" id="tombol-bersihkan" type="button">Clear history</button>
   </section>
 
   <section class="kartu">
     <h2>How good is the model</h2>
-    <p>Tested on 300 rows of data never used during training. Of those 300, 286 were predicted correctly.</p>
+    <p>Test data (300 rows): 286 correct.</p>
     <div class="angka">
       <div class="stat"><b>95.33%</b><span>Accuracy (test data)</span></div>
       <div class="stat"><b>95.95%</b><span>Precision</span></div>
@@ -106,9 +106,9 @@
       <tr><td>Actually Empty</td><td>144</td><td>6</td></tr>
       <tr><td>Actually Occupied</td><td>8</td><td>142</td></tr>
     </table>
-    <p class="kecil">So 6 empty rooms were mistaken for occupied ones, and 8 occupied rooms were mistaken for empty ones. Mistakes happen most often on the private data: an empty room that is bright, or an occupied room where everyone is quiet.</p>
+    <p class="kecil">6 empty rooms read as occupied, 8 occupied rooms read as empty. Errors are mostly on the private data: a bright empty room, or a quiet occupied room.</p>
     <h3>What matters most</h3>
-    <p>Sound 90.06% · Light 9.94%. The first rule is simple: if the sound is above 46.35 dB, the model decides the room is occupied right away. If the sound is below 41.5 dB, light is what decides.</p>
+    <p>Sound 90.06% · Light 9.94%. Sound above 46.35 dB means occupied right away; below 41.5 dB, light decides.</p>
   </section>
 
   <section class="kartu">
@@ -119,14 +119,14 @@
       <tr><td>Private — Phyphox recordings, every 30 seconds</td><td>500 (25%)</td><td>250</td><td>250</td></tr>
       <tr><td><b>Total</b></td><td><b>2,000</b></td><td><b>1,000</b></td><td><b>1,000</b></td></tr>
     </table>
-    <p>The data is split into 70% training (1,400), 15% validation (300), and 15% testing (300). Labels for the private data were written from a manual observation sheet every 30 seconds — whether someone was there or not — not guessed from the sensor values. Public data: <a href="https://archive.ics.uci.edu/dataset/864/room+occupancy+estimation">archive.ics.uci.edu/dataset/864</a>.</p>
-    <p class="kecil">Model: Decision Tree (gini, max depth 5, min samples per leaf 10). 5-fold cross-validation accuracy: 97.29%. One thing worth admitting: on the private test data the accuracy is 90.14%, lower than the public 96.94% — phone data is simply noisier and covers more varied situations.</p>
+    <p>Split: 70% training (1,400), 15% validation (300), 15% testing (300). Private labels come from a manual observation sheet every 30 seconds. Public data: <a href="https://archive.ics.uci.edu/dataset/864/room+occupancy+estimation">archive.ics.uci.edu/dataset/864</a>.</p>
+    <p class="kecil">Model: Decision Tree (gini, max depth 5, min samples per leaf 10). 5-fold cross-validation: 97.29%. Private test accuracy is 90.14% (public: 96.94%) — phone data is noisier.</p>
   </section>
 
   <section class="kartu">
     <h2>Add Dataset</h2>
     <p id="tambah-penghitung"></p>
-    <p class="kecil">Have your own measurements? Add them here. Added data is stored in your browser, so it stays even after you reload the page.</p>
+    <p class="kecil">Add your own measurements. Stored in your browser only.</p>
     <label for="tambah-cahaya">Light (Lux) — 0 to 600</label>
     <input id="tambah-cahaya" type="number" min="0" max="600" step="1" placeholder="e.g. 150">
     <label for="tambah-suara">Sound (dB) — 25 to 85</label>
@@ -141,7 +141,7 @@
       <button id="tombol-tambah" type="button">Add to dataset</button>
     </div>
     <h3>Or upload a CSV file</h3>
-    <p class="kecil">A CSV file with the columns Light_Lux, Sound_dB, Occupancy. Occupancy can be 1/0 or Occupied/Empty.</p>
+    <p class="kecil">CSV columns: Light_Lux, Sound_dB, Occupancy (1/0 or Occupied/Empty).</p>
     <input id="tambah-unggah" type="file" accept=".csv">
     <p class="kecil" id="tambah-status"></p>
     <h3>My added data</h3>
@@ -150,12 +150,12 @@
       <button class="ringan" id="tombol-unduh-dataset" type="button">Download CSV</button>
       <button class="ringan" id="tombol-bersihkan-dataset" type="button">Clear added data</button>
     </div>
-    <p class="kecil">An honest note: this added data is only stored in your browser and has not retrained the model — to retrain the model with new data, use the Colab notebook in the repo.</p>
+    <p class="kecil">Added data does not retrain the model — retrain with the Colab notebook.</p>
   </section>
   <section class="kartu" id="rekam">
     <h2>Record live</h2>
-    <p>Measure a room directly with this device: the microphone measures sound and the camera measures light. Everything is processed locally in your browser — no audio or video is uploaded or stored. Only the average numbers (dB and Lux) are saved to the dataset.</p>
-    <p class="kecil">An honest note: these are estimates, not calibrated measurements like Phyphox. They are close enough to try the idea out, but for the final report, use a calibrated tool or the manual form above.</p>
+    <p>Measure a room with this device: microphone for sound, camera for light. Processed locally — no audio or video leaves your browser. Only the average dB and Lux are saved.</p>
+    <p class="kecil">Estimates only — not calibrated like Phyphox. For the final report, use a calibrated tool or the form above.</p>
     <div>
       <button id="tombol-mikrofon" type="button">Start microphone</button>
       <button id="tombol-kamera" type="button">Start camera</button>
@@ -171,7 +171,7 @@
     <p class="kecil">Light level</p>
     <video id="rekam-video" autoplay muted playsinline></video>
     <h3>Record a sample</h3>
-    <p class="kecil">Choose the label and the recording length, then press Record sample. The average sound and light over that time become one new row in the dataset.</p>
+    <p class="kecil">Choose a label and length, then press Record sample. The averages become one new dataset row.</p>
     <label for="rekam-label">Label</label>
     <select id="rekam-label">
       <option value="Terisi">Occupied</option>
@@ -211,15 +211,15 @@
     if (suara <= 41.5){
       if (cahaya <= 110.5){ return {kelas:'Kosong', alasan:'Sound is ' + suara + ' dB, still below 41.5 dB, and light is only ' + cahaya + ' Lux, so the room reads as empty.'}; }
       if (suara <= 36.85){ return {kelas:'Kosong', alasan:'The light is bright (' + cahaya + ' Lux), but the sound is only ' + suara + ' dB — too quiet for an occupied room.'}; }
-      if (cahaya <= 130){ return {kelas:'Terisi', alasan:'Sound is ' + suara + ' dB, already above 36.85 dB, and light at ' + cahaya + ' Lux is still within the range of a room in use.'}; }
+      if (cahaya <= 130){ return {kelas:'Terisi', alasan:'Sound ' + suara + ' dB is above 36.85 dB, and light ' + cahaya + ' Lux fits a room in use.'}; }
       if (cahaya <= 210){ return {kelas:'Kosong', alasan:'The light is very bright (' + cahaya + ' Lux) but the sound is only ' + suara + ' dB — most likely an empty room that just happens to be bright.'}; }
       return {kelas:'Terisi', alasan:'Sound at ' + suara + ' dB and light at ' + cahaya + ' Lux are both high, so the room reads as occupied.'};
     }
     if (suara <= 46.35){
-      if (cahaya <= 66.5){ return {kelas:'Kosong', alasan:'Sound at ' + suara + ' dB is only just above 41.5 dB, while light is only ' + cahaya + ' Lux — not enough to call it occupied.'}; }
+      if (cahaya <= 66.5){ return {kelas:'Kosong', alasan:'Sound ' + suara + ' dB is just above 41.5 dB and light is only ' + cahaya + ' Lux — not enough to call it occupied.'}; }
       return {kelas:'Terisi', alasan:'Sound at ' + suara + ' dB is above 41.5 dB and light at ' + cahaya + ' Lux is bright enough, so the room reads as occupied.'};
     }
-    return {kelas:'Terisi', alasan:'Sound at ' + suara + ' dB is above 46.35 dB — at this point the model decides the room is occupied right away.'};
+    return {kelas:'Terisi', alasan:'Sound ' + suara + ' dB is above 46.35 dB — occupied right away.'};
   }
 
   function terjemahKelas(kelas){ return kelas === 'Terisi' ? 'Occupied' : 'Empty'; }
@@ -439,7 +439,7 @@
   function tunjukGalatRekam(pesan){ galatRekam.textContent = pesan; galatRekam.style.display = pesan ? 'block' : 'none'; }
 
   function pesanIzin(nama){
-    return 'Permission for the ' + nama + ' was denied. Please allow access in your browser settings (click the lock icon in the address bar), then try again.';
+    return 'Permission for the ' + nama + ' was denied. Click the lock icon in the address bar, set it to Allow, then try again.';
   }
 
   function mulaiLive(){
@@ -486,7 +486,7 @@
   function mulaiMikrofon(){
     tunjukGalatRekam('');
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-      tunjukGalatRekam('This browser cannot access the microphone here. Please open this page over HTTPS in a modern browser (Chrome, Edge, or Firefox).');
+      tunjukGalatRekam('This browser cannot use the microphone here. Open this page over HTTPS in Chrome, Edge, or Firefox.');
       return;
     }
     navigator.mediaDevices.getUserMedia({audio: true}).then(function(stream){
@@ -502,7 +502,9 @@
     }).catch(function(err){
       if (err && err.name === 'NotAllowedError'){ tunjukGalatRekam(pesanIzin('microphone')); }
       else if (err && err.name === 'NotFoundError'){ tunjukGalatRekam('No microphone was found on this device.'); }
-      else { tunjukGalatRekam('Could not start the microphone (' + (err && err.name ? err.name : 'unknown error') + '). Please check your browser settings and try again.'); }
+      else if (err && err.name === 'NotReadableError'){ tunjukGalatRekam('The microphone is busy — close any other app using it, then try again.'); }
+      else if (err && err.name === 'SecurityError'){ tunjukGalatRekam('This page must be opened over HTTPS or localhost. Open the GitHub Pages link instead.'); }
+      else { tunjukGalatRekam('Could not start the microphone (' + (err && err.name ? err.name : 'unknown error') + '). Check your browser settings and try again.'); }
     });
   }
 
@@ -512,14 +514,14 @@
     analyser = null; dataArray = null; liveSuara = null;
     tampilSuara.textContent = '—'; barSuara.style.width = '0%';
     tombolMikrofon.textContent = 'Start microphone';
-    if (sedangMerekam){ batalMerekam('Recording stopped because the microphone was turned off.'); }
+    if (sedangMerekam){ batalMerekam('Recording stopped: microphone turned off.'); }
     hentikanLive();
   }
 
   function mulaiKamera(){
     tunjukGalatRekam('');
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-      tunjukGalatRekam('This browser cannot access the camera here. Please open this page over HTTPS in a modern browser (Chrome, Edge, or Firefox).');
+      tunjukGalatRekam('This browser cannot use the camera here. Open this page over HTTPS in Chrome, Edge, or Firefox.');
       return;
     }
     if ('AmbientLightSensor' in window){
@@ -540,13 +542,15 @@
     }).catch(function(err){
       if (lightSensor){
         tombolKamera.textContent = 'Stop camera';
-        tunjukGalatRekam('Camera preview is not available, but the light sensor is active, so light is still being measured.');
+        tunjukGalatRekam('No camera preview, but the light sensor is still measuring.');
         mulaiLive();
         return;
       }
       if (err && err.name === 'NotAllowedError'){ tunjukGalatRekam(pesanIzin('camera')); }
       else if (err && err.name === 'NotFoundError'){ tunjukGalatRekam('No camera was found on this device.'); }
-      else { tunjukGalatRekam('Could not start the camera (' + (err && err.name ? err.name : 'unknown error') + '). Please check your browser settings and try again.'); }
+      else if (err && err.name === 'NotReadableError'){ tunjukGalatRekam('The camera is busy — close any other app using it, then try again.'); }
+      else if (err && err.name === 'SecurityError'){ tunjukGalatRekam('This page must be opened over HTTPS or localhost. Open the GitHub Pages link instead.'); }
+      else { tunjukGalatRekam('Could not start the camera (' + (err && err.name ? err.name : 'unknown error') + '). Check your browser settings and try again.'); }
     });
   }
 
@@ -557,7 +561,7 @@
     videoRekam.srcObject = null; videoRekam.style.display = 'none';
     tampilCahaya.textContent = '—'; barCahaya.style.width = '0%';
     tombolKamera.textContent = 'Start camera';
-    if (sedangMerekam){ batalMerekam('Recording stopped because the camera was turned off.'); }
+    if (sedangMerekam){ batalMerekam('Recording stopped: camera turned off.'); }
     hentikanLive();
   }
 
@@ -607,7 +611,7 @@
     tombolRekam.disabled = false; tombolRekam.textContent = 'Record sample';
     progresRekam.textContent = 'Recording finished.';
     if (suaraRata === null || cahayaRata === null){
-      galatSimpan.textContent = 'No readings were captured. Please make sure the microphone and camera are running and try again.';
+      galatSimpan.textContent = 'No readings captured. Make sure the microphone and camera are running, then try again.';
       galatSimpan.style.display = 'block';
       rekamData = null;
       return;
@@ -617,7 +621,7 @@
     hasilRekam.className = 'hasil ' + (label === 'Terisi' ? 'terisi' : 'kosong');
     hasilRekam.style.display = 'block';
     hasilRekam.innerHTML = '<b>Average: ' + cahayaBulat + ' Lux, ' + suaraBulat.toFixed(1) + ' dB — ' + terjemahKelas(label) + '</b>' +
-      '<p class="alasan">Recorded over ' + durasi + ' seconds. You can save this as a new row in the dataset, or use the values to try the classifier.</p>' +
+      '<p class="alasan">Recorded over ' + durasi + ' seconds. Save it as a dataset row, or use the values in the classifier.</p>' +
       '<p class="alasan"><strong>Recommendation:</strong> ' + rekomendasi(label) + '</p>' +
       '<div><button type="button" id="rekam-simpan">Save to dataset</button>' +
       '<button type="button" class="ringan" id="rekam-pakai">Use these values</button></div>' +
