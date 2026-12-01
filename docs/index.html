@@ -159,6 +159,7 @@
     <div>
       <button id="tombol-mikrofon" type="button">Start microphone</button>
       <button id="tombol-kamera" type="button">Start camera</button>
+      <button id="tombol-berhenti-semua" type="button">Stop all</button>
     </div>
     <p class="galat" id="rekam-galat"></p>
     <div class="angka">
@@ -431,7 +432,7 @@
   var micStream = null, camStream = null, audioCtx = null, analyser = null, dataArray = null;
   var lightSensor = null, sensorAktif = false;
   var liveSuara = null, liveCahaya = null;
-  var liveTimer = null, sedangMerekam = false, rekamData = null;
+  var liveTimer = null, sedangMerekam = false, rekamData = null, rekamSudahDisimpan = false;
   var kanvas = document.createElement('canvas');
   kanvas.width = 64; kanvas.height = 48;
   var ctxKanvas = kanvas.getContext('2d');
@@ -509,12 +510,12 @@
   }
 
   function hentikanMikrofon(){
+    if (sedangMerekam){ selesaiMerekam(); }
     if (micStream){ micStream.getTracks().forEach(function(t){ t.stop(); }); micStream = null; }
     if (audioCtx){ audioCtx.close(); audioCtx = null; }
     analyser = null; dataArray = null; liveSuara = null;
     tampilSuara.textContent = '—'; barSuara.style.width = '0%';
     tombolMikrofon.textContent = 'Start microphone';
-    if (sedangMerekam){ batalMerekam('Recording stopped: microphone turned off.'); }
     hentikanLive();
   }
 
@@ -555,13 +556,13 @@
   }
 
   function hentikanKamera(){
+    if (sedangMerekam){ selesaiMerekam(); }
     if (camStream){ camStream.getTracks().forEach(function(t){ t.stop(); }); camStream = null; }
     if (lightSensor){ try { lightSensor.stop(); } catch (e){} lightSensor = null; }
     sensorAktif = false; liveCahaya = null;
     videoRekam.srcObject = null; videoRekam.style.display = 'none';
     tampilCahaya.textContent = '—'; barCahaya.style.width = '0%';
     tombolKamera.textContent = 'Start camera';
-    if (sedangMerekam){ batalMerekam('Recording stopped: camera turned off.'); }
     hentikanLive();
   }
 
@@ -570,6 +571,11 @@
   });
   tombolKamera.addEventListener('click', function(){
     if (camStream || sensorAktif){ hentikanKamera(); } else { mulaiKamera(); }
+  });
+  document.getElementById('tombol-berhenti-semua').addEventListener('click', function(){
+    if (sedangMerekam){ selesaiMerekam(); }
+    if (micStream){ hentikanMikrofon(); }
+    if (camStream || sensorAktif){ hentikanKamera(); }
   });
 
   function rataRata(arr){
@@ -580,7 +586,7 @@
 
   tombolRekam.addEventListener('click', function(){
     galatSimpan.style.display = 'none';
-    if (sedangMerekam) return;
+    if (sedangMerekam){ selesaiMerekam(); return; }
     if (!micStream || !(camStream || sensorAktif)){
       galatSimpan.textContent = 'Start the microphone and the camera first, then record a sample.';
       galatSimpan.style.display = 'block';
@@ -589,50 +595,61 @@
     var durasi = parseInt(document.getElementById('rekam-durasi').value, 10);
     sedangMerekam = true;
     rekamData = {mulai: Date.now(), durasi: durasi, suara: [], cahaya: []};
-    tombolRekam.disabled = true;
-    tombolRekam.textContent = 'Recording…';
+    rekamSudahDisimpan = false;
+    tombolRekam.disabled = false;
+    tombolRekam.textContent = 'Stop & save';
     hasilRekam.style.display = 'none';
     progresRekam.textContent = 'Recording… 0s / ' + durasi + 's';
   });
 
-  function batalMerekam(pesan){
-    sedangMerekam = false; rekamData = null;
-    tombolRekam.disabled = false; tombolRekam.textContent = 'Record sample';
-    progresRekam.textContent = '';
-    galatSimpan.textContent = pesan; galatSimpan.style.display = 'block';
-  }
-
   function selesaiMerekam(){
+    if (!sedangMerekam || !rekamData) return;
     sedangMerekam = false;
     var suaraRata = rataRata(rekamData.suara);
     var cahayaRata = rataRata(rekamData.cahaya);
+    if (suaraRata === null) suaraRata = liveSuara;
+    if (cahayaRata === null) cahayaRata = liveCahaya;
     var label = document.getElementById('rekam-label').value;
     var durasi = rekamData.durasi;
+    rekamData = null;
     tombolRekam.disabled = false; tombolRekam.textContent = 'Record sample';
-    progresRekam.textContent = 'Recording finished.';
     if (suaraRata === null || cahayaRata === null){
+      progresRekam.textContent = '';
       galatSimpan.textContent = 'No readings captured. Make sure the microphone and camera are running, then try again.';
       galatSimpan.style.display = 'block';
-      rekamData = null;
       return;
     }
     var suaraBulat = Math.round(suaraRata * 10) / 10;
     var cahayaBulat = Math.round(cahayaRata);
-    hasilRekam.className = 'hasil ' + (label === 'Terisi' ? 'terisi' : 'kosong');
+    var out = klasifikasi(cahayaBulat, suaraBulat);
+    var dataRekam = {cahaya: cahayaBulat, suara: suaraBulat, label: label};
+    var data = muatDataset();
+    data.push(dataRekam);
+    simpanDataset(data);
+    tampilkanDataset();
+    simpanRiwayat(cahayaBulat, suaraBulat, out.kelas);
+    rekamSudahDisimpan = true;
+    progresRekam.textContent = 'Recording finished.';
+    hasilRekam.className = 'hasil ' + (out.kelas === 'Terisi' ? 'terisi' : 'kosong');
     hasilRekam.style.display = 'block';
-    hasilRekam.innerHTML = '<b>Average: ' + cahayaBulat + ' Lux, ' + suaraBulat.toFixed(1) + ' dB — ' + terjemahKelas(label) + '</b>' +
-      '<p class="alasan">Recorded over ' + durasi + ' seconds. Save it as a dataset row, or use the values in the classifier.</p>' +
-      '<p class="alasan"><strong>Recommendation:</strong> ' + rekomendasi(label) + '</p>' +
+    hasilRekam.innerHTML = '<b>Room ' + terjemahKelas(out.kelas) + '</b>' +
+      '<p class="alasan">' + out.alasan + '</p>' +
+      '<p class="alasan">Your label: ' + terjemahKelas(label) + '. Recorded over ' + durasi + ' seconds (' + cahayaBulat + ' Lux, ' + suaraBulat.toFixed(1) + ' dB).</p>' +
+      '<p class="alasan"><strong>Recommendation:</strong> ' + rekomendasi(out.kelas) + '</p>' +
       '<div><button type="button" id="rekam-simpan">Save to dataset</button>' +
       '<button type="button" class="ringan" id="rekam-pakai">Use these values</button></div>' +
-      '<p class="kecil" id="rekam-status-simpan"></p>';
-    var dataRekam = {cahaya: cahayaBulat, suara: suaraBulat, label: label};
+      '<p class="kecil" id="rekam-status-simpan">Saved to dataset.</p>';
     document.getElementById('rekam-simpan').addEventListener('click', function(){
-      var data = muatDataset();
-      data.push(dataRekam);
-      simpanDataset(data);
+      if (rekamSudahDisimpan){
+        document.getElementById('rekam-status-simpan').textContent = 'Already saved.';
+        return;
+      }
+      var dataBaru = muatDataset();
+      dataBaru.push(dataRekam);
+      simpanDataset(dataBaru);
       tampilkanDataset();
-      document.getElementById('rekam-status-simpan').textContent = 'Saved to dataset. Total rows: ' + (2000 + data.length).toLocaleString('en-US') + '.';
+      rekamSudahDisimpan = true;
+      document.getElementById('rekam-status-simpan').textContent = 'Saved to dataset.';
     });
     document.getElementById('rekam-pakai').addEventListener('click', function(){
       inputCahaya.value = dataRekam.cahaya;
@@ -640,7 +657,6 @@
       window.scrollTo({top: 0, behavior: 'smooth'});
       inputCahaya.focus();
     });
-    rekamData = null;
   }
 
   tampilkanRiwayat();
