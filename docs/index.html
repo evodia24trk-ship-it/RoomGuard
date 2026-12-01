@@ -53,6 +53,10 @@
   .video-item video{width:100%;max-width:320px;border:1px solid var(--garis);border-radius:8px;display:block}
   .video-item .meta{font-size:13px;color:var(--abu);margin:8px 0 0}
   .video-item button{margin:10px 6px 0 0}
+  .photo-item{border:1px solid var(--garis);border-radius:8px;padding:12px 14px;margin-top:12px}
+  .photo-item img{width:100%;max-width:320px;border:1px solid var(--garis);border-radius:8px;display:block}
+  .photo-item .meta{font-size:13px;color:var(--abu);margin:8px 0 0}
+  .photo-item button{margin:10px 6px 0 0}
   button:disabled{opacity:.55;cursor:default}
   @media(max-width:600px){header h1{font-size:24px}.kartu{padding:18px}}
 </style>
@@ -205,6 +209,15 @@
     </div>
   </section>
 
+  <section class="kartu" id="foto-tersimpan">
+    <h2>Saved photos</h2>
+    <p class="kecil">Room photos saved with Record live. Stored in this browser only.</p>
+    <div id="daftar-foto"><p class="kecil">No saved photos yet.</p></div>
+    <div>
+      <button class="ringan" id="tombol-bersihkan-foto" type="button">Clear photos</button>
+    </div>
+  </section>
+
   <section class="kartu" id="dataset-privat">
     <h2>Private dataset</h2>
     <p class="kecil">Recordings from Record live, saved automatically as light (Lux) and sound (dB). Stored in this browser only.</p>
@@ -214,7 +227,7 @@
       <button class="ringan" id="tombol-unduh-privat" type="button">Download private CSV</button>
       <button class="ringan" id="tombol-bersihkan-privat" type="button">Clear private data</button>
     </div>
-    <p class="kecil">A static page cannot upload to GitHub or Google Drive by itself. Download the CSV above, then upload that one file to the <a href="https://github.com/evodia24trk-ship-it/RoomGuard/tree/main/data/private">GitHub data/private folder</a> and the <a href="https://drive.google.com/drive/folders/1K5VIf9G1k79epL15Bw3_Y0fOXRfonOYm">Drive Dataset Privat folder</a>.</p>
+    <p class="kecil"><a href="https://github.com/evodia24trk-ship-it/RoomGuard/tree/main/data/private">GitHub data/private folder</a> · <a href="https://drive.google.com/drive/folders/1K5VIf9G1k79epL15Bw3_Y0fOXRfonOYm">Drive Dataset Privat folder</a></p>
   </section>
 </main>
 
@@ -362,7 +375,7 @@
     if (!data.length){ tabelTambah.innerHTML = '<p class="kecil">No added data yet.</p>'; return; }
     var html = '<table><tr><th>No</th><th>Light (Lux)</th><th>Sound (dB)</th><th>Label</th><th></th></tr>';
     data.forEach(function(d, i){
-      html += '<tr><td>' + (i + 1) + '</td><td>' + d.cahaya + '</td><td>' + d.suara + '</td><td>' + terjemahKelas(d.label) + (d.videoId ? ' <span class="kecil">· video saved</span>' : '') + '</td><td><button type="button" class="ringan" data-hapus-dataset="' + i + '">Delete</button></td></tr>';
+      html += '<tr><td>' + (i + 1) + '</td><td>' + d.cahaya + '</td><td>' + d.suara + '</td><td>' + terjemahKelas(d.label) + (d.videoId ? ' <span class="kecil">· video saved</span>' : '') + (d.photoId ? ' <span class="kecil">· photo saved</span>' : '') + '</td><td><button type="button" class="ringan" data-hapus-dataset="' + i + '">Delete</button></td></tr>';
     });
     tabelTambah.innerHTML = html + '</table>';
   }
@@ -459,14 +472,16 @@
     if (!data.length){ tabelPrivat.innerHTML = '<p class="kecil">No private recordings yet.</p>'; return; }
     var html = '<table><tr><th>No</th><th>Light (Lux)</th><th>Sound (dB)</th><th>Label</th><th></th></tr>';
     data.forEach(function(d, i){
-      html += '<tr><td>' + (i + 1) + '</td><td>' + d.cahaya + '</td><td>' + d.suara + '</td><td>' + terjemahKelas(d.label) + '</td><td><button type="button" class="ringan" data-hapus-privat="' + i + '">Delete</button></td></tr>';
+      html += '<tr><td>' + (i + 1) + '</td><td>' + d.cahaya + '</td><td>' + d.suara + '</td><td>' + terjemahKelas(d.label) + (d.photoId ? ' <span class="kecil">· photo saved</span>' : '') + '</td><td><button type="button" class="ringan" data-hapus-privat="' + i + '">Delete</button></td></tr>';
     });
     tabelPrivat.innerHTML = html + '</table>';
   }
 
-  function tambahPrivat(cahaya, suara, label){
+  function tambahPrivat(cahaya, suara, label, photoId){
     var data = muatPrivat();
-    data.push({cahaya: cahaya, suara: suara, label: label, waktu: new Date().toISOString()});
+    var baris = {cahaya: cahaya, suara: suara, label: label, waktu: new Date().toISOString()};
+    if (photoId) baris.photoId = photoId;
+    data.push(baris);
     simpanPrivat(data);
     tampilkanPrivat();
   }
@@ -534,9 +549,12 @@
     return new Promise(function(resolve, reject){
       if (!window.indexedDB){ reject(new Error('IndexedDB is not available in this browser.')); return; }
       var req;
-      try { req = indexedDB.open('roomguard', 1); }
+      try { req = indexedDB.open('roomguard', 2); }
       catch (e){ reject(e); return; }
-      req.onupgradeneeded = function(){ try { req.result.createObjectStore('videos', {keyPath: 'id'}); } catch (e){} };
+      req.onupgradeneeded = function(){
+        try { if (!req.result.objectStoreNames.contains('videos')){ req.result.createObjectStore('videos', {keyPath: 'id'}); } } catch (e){}
+        try { if (!req.result.objectStoreNames.contains('photos')){ req.result.createObjectStore('photos', {keyPath: 'id'}); } } catch (e){}
+      };
       req.onsuccess = function(){ resolve(req.result); };
       req.onerror = function(){ reject(req.error || new Error('Could not open the video database.')); };
     });
@@ -669,6 +687,178 @@
       alert('Could not clear the videos. Please try again.');
     });
   });
+
+  // --- Saved photos (IndexedDB; one JPEG frame per recording) ---
+  var daftarFoto = document.getElementById('daftar-foto');
+  var urlFotoPerId = {};
+
+  function simpanFotoDB(meta){
+    return bukaDBVideo().then(function(db){
+      return new Promise(function(resolve, reject){
+        var tx;
+        try { tx = db.transaction('photos', 'readwrite'); }
+        catch (e){ reject(e); return; }
+        var req = tx.objectStore('photos').put(meta);
+        req.onsuccess = function(){ resolve(); };
+        req.onerror = function(){ reject(req.error || new Error('Could not save the photo.')); };
+      });
+    });
+  }
+
+  function muatFotoDB(){
+    return bukaDBVideo().then(function(db){
+      return new Promise(function(resolve, reject){
+        var req;
+        try { req = db.transaction('photos', 'readonly').objectStore('photos').getAll(); }
+        catch (e){ reject(e); return; }
+        req.onsuccess = function(){ resolve(req.result || []); };
+        req.onerror = function(){ reject(req.error || new Error('Could not load the photos.')); };
+      });
+    });
+  }
+
+  function hapusFotoDB(id){
+    return bukaDBVideo().then(function(db){
+      return new Promise(function(resolve, reject){
+        var req;
+        try { req = db.transaction('photos', 'readwrite').objectStore('photos').delete(id); }
+        catch (e){ reject(e); return; }
+        req.onsuccess = function(){ resolve(); };
+        req.onerror = function(){ reject(req.error || new Error('Could not delete the photo.')); };
+      });
+    });
+  }
+
+  function hapusSemuaFotoDB(){
+    return bukaDBVideo().then(function(db){
+      return new Promise(function(resolve, reject){
+        var req;
+        try { req = db.transaction('photos', 'readwrite').objectStore('photos').clear(); }
+        catch (e){ reject(e); return; }
+        req.onsuccess = function(){ resolve(); };
+        req.onerror = function(){ reject(req.error || new Error('Could not clear the photos.')); };
+      });
+    });
+  }
+
+  function lepasFotoDariDataset(photoId){
+    var data = muatDataset();
+    var berubah = false;
+    data.forEach(function(d){ if (d.photoId === photoId){ delete d.photoId; berubah = true; } });
+    if (berubah){ simpanDataset(data); tampilkanDataset(); }
+  }
+
+  function lepasFotoDariPrivat(photoId){
+    var data = muatPrivat();
+    var berubah = false;
+    data.forEach(function(d){ if (d.photoId === photoId){ delete d.photoId; berubah = true; } });
+    if (berubah){ simpanPrivat(data); tampilkanPrivat(); }
+  }
+
+  function lepasSemuaFotoDariDataset(){
+    var data = muatDataset();
+    var berubah = false;
+    data.forEach(function(d){ if (d.photoId){ delete d.photoId; berubah = true; } });
+    if (berubah){ simpanDataset(data); tampilkanDataset(); }
+    var dataPrivat = muatPrivat();
+    var berubahPrivat = false;
+    dataPrivat.forEach(function(d){ if (d.photoId){ delete d.photoId; berubahPrivat = true; } });
+    if (berubahPrivat){ simpanPrivat(dataPrivat); tampilkanPrivat(); }
+  }
+
+  function tampilkanFoto(){
+    if (!daftarFoto) return;
+    Object.keys(urlFotoPerId).forEach(function(id){
+      try { URL.revokeObjectURL(urlFotoPerId[id]); } catch (e){}
+    });
+    urlFotoPerId = {};
+    muatFotoDB().then(function(list){
+      list.sort(function(a, b){ return (b.waktuMs || 0) - (a.waktuMs || 0); });
+      if (!list.length){ daftarFoto.innerHTML = '<p class="kecil">No saved photos yet.</p>'; return; }
+      daftarFoto.innerHTML = list.map(function(f){
+        var url = '';
+        try { url = URL.createObjectURL(f.blob); urlFotoPerId[f.id] = url; } catch (e){}
+        return '<div class="photo-item">' +
+          (url ? '<img src="' + url + '" alt="Room photo">' : '') +
+          '<p class="meta">' + f.waktu + ' — ' + f.cahaya + ' Lux, ' + f.suara + ' dB — Label: ' + terjemahKelas(f.label) + ' — Model: ' + terjemahKelas(f.hasil) + ' — ' + formatUkuran(f.ukuran) + '</p>' +
+          '<div><button type="button" class="ringan" data-unduh-foto="' + f.id + '">Download photo</button> ' +
+          '<button type="button" class="ringan" data-hapus-foto="' + f.id + '">Delete</button></div></div>';
+      }).join('');
+    }).catch(function(){
+      daftarFoto.innerHTML = '<p class="kecil">Photos cannot be listed in this browser.</p>';
+    });
+  }
+
+  daftarFoto.addEventListener('click', function(e){
+    var unduh = e.target.getAttribute('data-unduh-foto');
+    if (unduh){
+      var url = urlFotoPerId[unduh];
+      if (url){
+        var a = document.createElement('a');
+        a.href = url; a.download = 'roomguard-' + unduh + '.jpg';
+        document.body.appendChild(a); a.click(); a.remove();
+      }
+      return;
+    }
+    var hapus = e.target.getAttribute('data-hapus-foto');
+    if (hapus === null) return;
+    if (!confirm('Delete this photo?')) return;
+    hapusFotoDB(hapus).then(function(){
+      lepasFotoDariDataset(hapus);
+      lepasFotoDariPrivat(hapus);
+      tampilkanFoto();
+    }).catch(function(){
+      alert('Could not delete the photo. Please try again.');
+    });
+  });
+
+  document.getElementById('tombol-bersihkan-foto').addEventListener('click', function(){
+    if (!confirm('Clear all saved photos?')) return;
+    hapusSemuaFotoDB().then(function(){
+      lepasSemuaFotoDariDataset();
+      tampilkanFoto();
+    }).catch(function(){
+      alert('Could not clear the photos. Please try again.');
+    });
+  });
+
+  // Take one still frame from the live camera as a JPEG photo. Runs while the
+  // camera stream is still live; safe to call even without a camera.
+  function dariDataURL(c){
+    try {
+      var dataUrl = c.toDataURL('image/jpeg', 0.85);
+      var bin = atob(dataUrl.split(',')[1]);
+      var arr = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++){ arr[i] = bin.charCodeAt(i); }
+      return new Blob([arr], {type: 'image/jpeg'});
+    } catch (e){ return null; }
+  }
+
+  function ambilFotoRuangan(cb){
+    var selesai = false;
+    var panggil = function(blob){
+      if (selesai) return;
+      selesai = true;
+      cb(blob || null);
+    };
+    setTimeout(function(){ panggil(null); }, 1000);
+    try {
+      if (!camStream || !videoRekam || !videoRekam.videoWidth || videoRekam.readyState < 2){ panggil(null); return; }
+      var w = videoRekam.videoWidth, h = videoRekam.videoHeight;
+      var skala = w > 1280 ? 1280 / w : 1;
+      var c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(w * skala));
+      c.height = Math.max(1, Math.round(h * skala));
+      var ctx = c.getContext('2d');
+      ctx.drawImage(videoRekam, 0, 0, c.width, c.height);
+      if (c.toBlob){
+        try { c.toBlob(function(b){ panggil(b); }, 'image/jpeg', 0.85); }
+        catch (e){ panggil(dariDataURL(c)); }
+      } else {
+        panggil(dariDataURL(c));
+      }
+    } catch (e){ panggil(null); }
+  }
 
   function mulaiRekamVideo(){
     if (perekamVideo && perekamVideo.state !== 'inactive'){ try { perekamVideo.stop(); } catch (e){} }
@@ -874,7 +1064,10 @@
     };
     rekamData = null;
     tombolRekam.disabled = false; tombolRekam.textContent = 'Record sample';
-    if (perekamVideo && perekamVideo.state !== 'inactive'){
+    // Capture the room photo now, while the camera stream is still live.
+    ambilFotoRuangan(function(blobFoto){
+      snap.blobFoto = blobFoto || null;
+      if (perekamVideo && perekamVideo.state !== 'inactive'){
       var sudahSelesai = false;
       var lanjut = function(){
         if (sudahSelesai) return;
@@ -890,6 +1083,7 @@
     } else {
       finalisasiRekam(snap);
     }
+    });
   }
 
   function finalisasiRekam(snap){
@@ -912,15 +1106,18 @@
     var suaraBulat = Math.round(suaraRata * 10) / 10;
     var cahayaBulat = Math.round(cahayaRata);
     var out = klasifikasi(cahayaBulat, suaraBulat);
-    var videoId = blobVideo ? buatIdVideo() : null;
+    var rekamId = buatIdVideo();
+    var videoId = blobVideo ? rekamId : null;
+    var fotoId = snap.blobFoto ? rekamId : null;
     var dataRekam = {cahaya: cahayaBulat, suara: suaraBulat, label: snap.label};
     if (videoId) dataRekam.videoId = videoId;
+    if (fotoId) dataRekam.photoId = fotoId;
     var simpanSelesai = function(){
       var data = muatDataset();
       data.push(dataRekam);
       simpanDataset(data);
       tampilkanDataset();
-      tambahPrivat(cahayaBulat, suaraBulat, snap.label);
+      tambahPrivat(cahayaBulat, suaraBulat, snap.label, fotoId);
       simpanRiwayat(cahayaBulat, suaraBulat, out.kelas);
       rekamSudahDisimpan = true;
       progresRekam.textContent = 'Recording finished.';
@@ -932,7 +1129,7 @@
         '<p class="alasan"><strong>Recommendation:</strong> ' + rekomendasi(out.kelas) + '</p>' +
         '<div><button type="button" id="rekam-simpan">Save to dataset</button>' +
         '<button type="button" class="ringan" id="rekam-pakai">Use these values</button></div>' +
-        '<p class="kecil" id="rekam-status-simpan">Saved to dataset.' + (videoId ? ' Video saved.' : '') + '</p>';
+        '<p class="kecil" id="rekam-status-simpan">Saved to dataset.' + (videoId ? ' Video saved.' : '') + (fotoId ? ' Photo saved.' : '') + '</p>';
       document.getElementById('rekam-simpan').addEventListener('click', function(){
         if (rekamSudahDisimpan){
           document.getElementById('rekam-status-simpan').textContent = 'Already saved.';
@@ -942,7 +1139,7 @@
         dataBaru.push(dataRekam);
         simpanDataset(dataBaru);
         tampilkanDataset();
-        tambahPrivat(cahayaBulat, suaraBulat, snap.label);
+        tambahPrivat(cahayaBulat, suaraBulat, snap.label, fotoId);
         rekamSudahDisimpan = true;
         document.getElementById('rekam-status-simpan').textContent = 'Saved to dataset.';
       });
@@ -953,8 +1150,9 @@
         inputCahaya.focus();
       });
     };
+    var tugasSimpan = [];
     if (videoId){
-      simpanVideoDB({
+      tugasSimpan.push(simpanVideoDB({
         id: videoId,
         waktu: new Date().toLocaleString('en-US'),
         waktuMs: Date.now(),
@@ -965,12 +1163,32 @@
         ukuran: blobVideo.size,
         tipe: blobVideo.type || mimeVideo || 'video/webm',
         blob: blobVideo
-      }).then(function(){
-        simpanSelesai();
-        tampilkanVideo();
       }).catch(function(){
         delete dataRekam.videoId;
+      }));
+    }
+    if (fotoId){
+      tugasSimpan.push(simpanFotoDB({
+        id: fotoId,
+        waktu: new Date().toLocaleString('en-US'),
+        waktuMs: Date.now(),
+        cahaya: cahayaBulat,
+        suara: suaraBulat,
+        label: snap.label,
+        hasil: out.kelas,
+        ukuran: snap.blobFoto.size,
+        tipe: snap.blobFoto.type || 'image/jpeg',
+        blob: snap.blobFoto
+      }).catch(function(){
+        delete dataRekam.photoId;
+        fotoId = null;
+      }));
+    }
+    if (tugasSimpan.length){
+      Promise.all(tugasSimpan).then(function(){
         simpanSelesai();
+        if (videoId) tampilkanVideo();
+        if (fotoId) tampilkanFoto();
       });
     } else {
       simpanSelesai();
@@ -981,6 +1199,7 @@
   tampilkanDataset();
   tampilkanPrivat();
   tampilkanVideo();
+  tampilkanFoto();
 })();
 </script>
 </body>
