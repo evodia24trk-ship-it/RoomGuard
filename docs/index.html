@@ -49,6 +49,10 @@
   .bar-luar{height:10px;background:#efece4;border:1px solid var(--garis);border-radius:5px;overflow:hidden;margin-top:10px}
   .bar-dalam{height:100%;width:0%;background:var(--hijau)}
   #rekam-video{width:100%;max-width:320px;border:1px solid var(--garis);border-radius:8px;margin-top:12px;display:none}
+  .video-item{border:1px solid var(--garis);border-radius:8px;padding:12px 14px;margin-top:12px}
+  .video-item video{width:100%;max-width:320px;border:1px solid var(--garis);border-radius:8px;display:block}
+  .video-item .meta{font-size:13px;color:var(--abu);margin:8px 0 0}
+  .video-item button{margin:10px 6px 0 0}
   button:disabled{opacity:.55;cursor:default}
   @media(max-width:600px){header h1{font-size:24px}.kartu{padding:18px}}
 </style>
@@ -154,7 +158,7 @@
   </section>
   <section class="kartu" id="rekam">
     <h2>Record live</h2>
-    <p>Measure a room with this device: microphone for sound, camera for light. Processed locally — no audio or video leaves your browser. Only the average dB and Lux are saved.</p>
+    <p>Measure a room with this device: microphone for sound, camera for light. Processed locally — no audio or video leaves your browser. The averages and the recorded video are saved in this browser.</p>
     <p class="kecil">Estimates only — not calibrated like Phyphox. For the final report, use a calibrated tool or the form above.</p>
     <div>
       <button id="tombol-mikrofon" type="button">Start microphone</button>
@@ -172,7 +176,7 @@
     <p class="kecil">Light level</p>
     <video id="rekam-video" autoplay muted playsinline></video>
     <h3>Record a sample</h3>
-    <p class="kecil">Choose a label and length, then press Record sample. The averages become one new dataset row.</p>
+    <p class="kecil">Choose a label and length, then press Record sample. The averages become one new dataset row, and the video is saved with it.</p>
     <label for="rekam-label">Label</label>
     <select id="rekam-label">
       <option value="Terisi">Occupied</option>
@@ -190,6 +194,15 @@
     </div>
     <p class="kecil" id="rekam-progres"></p>
     <div class="hasil" id="rekam-hasil"></div>
+  </section>
+
+  <section class="kartu" id="video-tersimpan">
+    <h2>Saved videos</h2>
+    <p class="kecil">Videos recorded with Record live. Stored in this browser only.</p>
+    <div id="daftar-video"><p class="kecil">No saved videos yet.</p></div>
+    <div>
+      <button class="ringan" id="tombol-bersihkan-video" type="button">Clear videos</button>
+    </div>
   </section>
 </main>
 
@@ -337,7 +350,7 @@
     if (!data.length){ tabelTambah.innerHTML = '<p class="kecil">No added data yet.</p>'; return; }
     var html = '<table><tr><th>No</th><th>Light (Lux)</th><th>Sound (dB)</th><th>Label</th><th></th></tr>';
     data.forEach(function(d, i){
-      html += '<tr><td>' + (i + 1) + '</td><td>' + d.cahaya + '</td><td>' + d.suara + '</td><td>' + terjemahKelas(d.label) + '</td><td><button type="button" class="ringan" data-hapus-dataset="' + i + '">Delete</button></td></tr>';
+      html += '<tr><td>' + (i + 1) + '</td><td>' + d.cahaya + '</td><td>' + d.suara + '</td><td>' + terjemahKelas(d.label) + (d.videoId ? ' <span class="kecil">· video saved</span>' : '') + '</td><td><button type="button" class="ringan" data-hapus-dataset="' + i + '">Delete</button></td></tr>';
     });
     tabelTambah.innerHTML = html + '</table>';
   }
@@ -436,6 +449,176 @@
   var kanvas = document.createElement('canvas');
   kanvas.width = 64; kanvas.height = 48;
   var ctxKanvas = kanvas.getContext('2d');
+
+  // --- Saved videos (IndexedDB; video Blobs are too big for localStorage) ---
+  var perekamVideo = null, potonganVideo = [], mimeVideo = '', tungguVideoBerhenti = null;
+  var daftarVideo = document.getElementById('daftar-video');
+  var urlVideoPerId = {};
+
+  function bukaDBVideo(){
+    return new Promise(function(resolve, reject){
+      if (!window.indexedDB){ reject(new Error('IndexedDB is not available in this browser.')); return; }
+      var req;
+      try { req = indexedDB.open('roomguard', 1); }
+      catch (e){ reject(e); return; }
+      req.onupgradeneeded = function(){ try { req.result.createObjectStore('videos', {keyPath: 'id'}); } catch (e){} };
+      req.onsuccess = function(){ resolve(req.result); };
+      req.onerror = function(){ reject(req.error || new Error('Could not open the video database.')); };
+    });
+  }
+
+  function simpanVideoDB(meta){
+    return bukaDBVideo().then(function(db){
+      return new Promise(function(resolve, reject){
+        var tx;
+        try { tx = db.transaction('videos', 'readwrite'); }
+        catch (e){ reject(e); return; }
+        var req = tx.objectStore('videos').put(meta);
+        req.onsuccess = function(){ resolve(); };
+        req.onerror = function(){ reject(req.error || new Error('Could not save the video.')); };
+      });
+    });
+  }
+
+  function muatVideoDB(){
+    return bukaDBVideo().then(function(db){
+      return new Promise(function(resolve, reject){
+        var req;
+        try { req = db.transaction('videos', 'readonly').objectStore('videos').getAll(); }
+        catch (e){ reject(e); return; }
+        req.onsuccess = function(){ resolve(req.result || []); };
+        req.onerror = function(){ reject(req.error || new Error('Could not load the videos.')); };
+      });
+    });
+  }
+
+  function hapusVideoDB(id){
+    return bukaDBVideo().then(function(db){
+      return new Promise(function(resolve, reject){
+        var req;
+        try { req = db.transaction('videos', 'readwrite').objectStore('videos').delete(id); }
+        catch (e){ reject(e); return; }
+        req.onsuccess = function(){ resolve(); };
+        req.onerror = function(){ reject(req.error || new Error('Could not delete the video.')); };
+      });
+    });
+  }
+
+  function hapusSemuaVideoDB(){
+    return bukaDBVideo().then(function(db){
+      return new Promise(function(resolve, reject){
+        var req;
+        try { req = db.transaction('videos', 'readwrite').objectStore('videos').clear(); }
+        catch (e){ reject(e); return; }
+        req.onsuccess = function(){ resolve(); };
+        req.onerror = function(){ reject(req.error || new Error('Could not clear the videos.')); };
+      });
+    });
+  }
+
+  function formatUkuran(byte){
+    if (byte < 1024) return byte + ' B';
+    if (byte < 1024 * 1024) return (byte / 1024).toFixed(1) + ' KB';
+    return (byte / (1024 * 1024)).toFixed(2) + ' MB';
+  }
+
+  function buatIdVideo(){
+    return 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+
+  function lepasVideoDariDataset(videoId){
+    var data = muatDataset();
+    var berubah = false;
+    data.forEach(function(d){ if (d.videoId === videoId){ delete d.videoId; berubah = true; } });
+    if (berubah){ simpanDataset(data); tampilkanDataset(); }
+  }
+
+  function lepasSemuaVideoDariDataset(){
+    var data = muatDataset();
+    var berubah = false;
+    data.forEach(function(d){ if (d.videoId){ delete d.videoId; berubah = true; } });
+    if (berubah){ simpanDataset(data); tampilkanDataset(); }
+  }
+
+  function tampilkanVideo(){
+    if (!daftarVideo) return;
+    Object.keys(urlVideoPerId).forEach(function(id){
+      try { URL.revokeObjectURL(urlVideoPerId[id]); } catch (e){}
+    });
+    urlVideoPerId = {};
+    muatVideoDB().then(function(list){
+      list.sort(function(a, b){ return (b.waktuMs || 0) - (a.waktuMs || 0); });
+      if (!list.length){ daftarVideo.innerHTML = '<p class="kecil">No saved videos yet.</p>'; return; }
+      daftarVideo.innerHTML = list.map(function(v){
+        var url = '';
+        try { url = URL.createObjectURL(v.blob); urlVideoPerId[v.id] = url; } catch (e){}
+        return '<div class="video-item">' +
+          (url ? '<video controls preload="metadata" src="' + url + '"></video>' : '') +
+          '<p class="meta">' + v.waktu + ' — ' + v.cahaya + ' Lux, ' + v.suara + ' dB — Label: ' + terjemahKelas(v.label) + ' — Model: ' + terjemahKelas(v.hasil) + ' — ' + formatUkuran(v.ukuran) + '</p>' +
+          '<div><button type="button" class="ringan" data-unduh-video="' + v.id + '">Download</button> ' +
+          '<button type="button" class="ringan" data-hapus-video="' + v.id + '">Delete</button></div></div>';
+      }).join('');
+    }).catch(function(){
+      daftarVideo.innerHTML = '<p class="kecil">Videos cannot be listed in this browser.</p>';
+    });
+  }
+
+  daftarVideo.addEventListener('click', function(e){
+    var unduh = e.target.getAttribute('data-unduh-video');
+    if (unduh){
+      var url = urlVideoPerId[unduh];
+      if (url){
+        var a = document.createElement('a');
+        a.href = url; a.download = 'roomguard-' + unduh + '.webm';
+        document.body.appendChild(a); a.click(); a.remove();
+      }
+      return;
+    }
+    var hapus = e.target.getAttribute('data-hapus-video');
+    if (hapus === null) return;
+    if (!confirm('Delete this video?')) return;
+    hapusVideoDB(hapus).then(function(){
+      lepasVideoDariDataset(hapus);
+      tampilkanVideo();
+    }).catch(function(){
+      alert('Could not delete the video. Please try again.');
+    });
+  });
+
+  document.getElementById('tombol-bersihkan-video').addEventListener('click', function(){
+    if (!confirm('Clear all saved videos?')) return;
+    hapusSemuaVideoDB().then(function(){
+      lepasSemuaVideoDariDataset();
+      tampilkanVideo();
+    }).catch(function(){
+      alert('Could not clear the videos. Please try again.');
+    });
+  });
+
+  function mulaiRekamVideo(){
+    if (perekamVideo && perekamVideo.state !== 'inactive'){ try { perekamVideo.stop(); } catch (e){} }
+    perekamVideo = null; potonganVideo = []; mimeVideo = '';
+    try {
+      if (!window.MediaRecorder || !camStream) return;
+      var trek = [];
+      camStream.getVideoTracks().forEach(function(t){ trek.push(t); });
+      if (micStream){ micStream.getAudioTracks().forEach(function(t){ trek.push(t); }); }
+      if (!trek.length) return;
+      var gabung = new MediaStream(trek);
+      var pilihan = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'];
+      var dipilih = '';
+      for (var i = 0; i < pilihan.length; i++){
+        try { if (MediaRecorder.isTypeSupported(pilihan[i])){ dipilih = pilihan[i]; break; } } catch (e){}
+      }
+      perekamVideo = dipilih ? new MediaRecorder(gabung, {mimeType: dipilih}) : new MediaRecorder(gabung);
+      mimeVideo = perekamVideo.mimeType || dipilih || '';
+      perekamVideo.ondataavailable = function(e){ if (e.data && e.data.size){ potonganVideo.push(e.data); } };
+      perekamVideo.onstop = function(){
+        if (tungguVideoBerhenti){ var cb = tungguVideoBerhenti; tungguVideoBerhenti = null; cb(); }
+      };
+      perekamVideo.start(500);
+    } catch (e){ perekamVideo = null; potonganVideo = []; }
+  }
 
   function tunjukGalatRekam(pesan){ galatRekam.textContent = pesan; galatRekam.style.display = pesan ? 'block' : 'none'; }
 
@@ -600,67 +783,126 @@
     tombolRekam.textContent = 'Stop & save';
     hasilRekam.style.display = 'none';
     progresRekam.textContent = 'Recording… 0s / ' + durasi + 's';
+    mulaiRekamVideo();
   });
 
   function selesaiMerekam(){
     if (!sedangMerekam || !rekamData) return;
     sedangMerekam = false;
-    var suaraRata = rataRata(rekamData.suara);
-    var cahayaRata = rataRata(rekamData.cahaya);
-    if (suaraRata === null) suaraRata = liveSuara;
-    if (cahayaRata === null) cahayaRata = liveCahaya;
-    var label = document.getElementById('rekam-label').value;
-    var durasi = rekamData.durasi;
+    var snap = {
+      suara: rekamData.suara.slice(),
+      cahaya: rekamData.cahaya.slice(),
+      label: document.getElementById('rekam-label').value,
+      durasi: rekamData.durasi,
+      liveSuara: liveSuara,
+      liveCahaya: liveCahaya
+    };
     rekamData = null;
     tombolRekam.disabled = false; tombolRekam.textContent = 'Record sample';
+    if (perekamVideo && perekamVideo.state !== 'inactive'){
+      var sudahSelesai = false;
+      var lanjut = function(){
+        if (sudahSelesai) return;
+        sudahSelesai = true;
+        finalisasiRekam(snap);
+      };
+      var cbSaya = lanjut;
+      tungguVideoBerhenti = lanjut;
+      try { perekamVideo.stop(); } catch (e){ lanjut(); return; }
+      setTimeout(function(){
+        if (tungguVideoBerhenti === cbSaya){ tungguVideoBerhenti = null; lanjut(); }
+      }, 2000);
+    } else {
+      finalisasiRekam(snap);
+    }
+  }
+
+  function finalisasiRekam(snap){
+    perekamVideo = null;
+    var blobVideo = null;
+    if (potonganVideo.length){
+      try { blobVideo = new Blob(potonganVideo, {type: mimeVideo || 'video/webm'}); } catch (e){ blobVideo = null; }
+    }
+    potonganVideo = [];
+    var suaraRata = rataRata(snap.suara);
+    var cahayaRata = rataRata(snap.cahaya);
+    if (suaraRata === null) suaraRata = snap.liveSuara;
+    if (cahayaRata === null) cahayaRata = snap.liveCahaya;
     if (suaraRata === null || cahayaRata === null){
       progresRekam.textContent = '';
       galatSimpan.textContent = 'No readings captured. Make sure the microphone and camera are running, then try again.';
       galatSimpan.style.display = 'block';
-      return;
+      return; // video blob is discarded: no readings to attach it to
     }
     var suaraBulat = Math.round(suaraRata * 10) / 10;
     var cahayaBulat = Math.round(cahayaRata);
     var out = klasifikasi(cahayaBulat, suaraBulat);
-    var dataRekam = {cahaya: cahayaBulat, suara: suaraBulat, label: label};
-    var data = muatDataset();
-    data.push(dataRekam);
-    simpanDataset(data);
-    tampilkanDataset();
-    simpanRiwayat(cahayaBulat, suaraBulat, out.kelas);
-    rekamSudahDisimpan = true;
-    progresRekam.textContent = 'Recording finished.';
-    hasilRekam.className = 'hasil ' + (out.kelas === 'Terisi' ? 'terisi' : 'kosong');
-    hasilRekam.style.display = 'block';
-    hasilRekam.innerHTML = '<b>Room ' + terjemahKelas(out.kelas) + '</b>' +
-      '<p class="alasan">' + out.alasan + '</p>' +
-      '<p class="alasan">Your label: ' + terjemahKelas(label) + '. Recorded over ' + durasi + ' seconds (' + cahayaBulat + ' Lux, ' + suaraBulat.toFixed(1) + ' dB).</p>' +
-      '<p class="alasan"><strong>Recommendation:</strong> ' + rekomendasi(out.kelas) + '</p>' +
-      '<div><button type="button" id="rekam-simpan">Save to dataset</button>' +
-      '<button type="button" class="ringan" id="rekam-pakai">Use these values</button></div>' +
-      '<p class="kecil" id="rekam-status-simpan">Saved to dataset.</p>';
-    document.getElementById('rekam-simpan').addEventListener('click', function(){
-      if (rekamSudahDisimpan){
-        document.getElementById('rekam-status-simpan').textContent = 'Already saved.';
-        return;
-      }
-      var dataBaru = muatDataset();
-      dataBaru.push(dataRekam);
-      simpanDataset(dataBaru);
+    var videoId = blobVideo ? buatIdVideo() : null;
+    var dataRekam = {cahaya: cahayaBulat, suara: suaraBulat, label: snap.label};
+    if (videoId) dataRekam.videoId = videoId;
+    var simpanSelesai = function(){
+      var data = muatDataset();
+      data.push(dataRekam);
+      simpanDataset(data);
       tampilkanDataset();
+      simpanRiwayat(cahayaBulat, suaraBulat, out.kelas);
       rekamSudahDisimpan = true;
-      document.getElementById('rekam-status-simpan').textContent = 'Saved to dataset.';
-    });
-    document.getElementById('rekam-pakai').addEventListener('click', function(){
-      inputCahaya.value = dataRekam.cahaya;
-      inputSuara.value = dataRekam.suara;
-      window.scrollTo({top: 0, behavior: 'smooth'});
-      inputCahaya.focus();
-    });
+      progresRekam.textContent = 'Recording finished.';
+      hasilRekam.className = 'hasil ' + (out.kelas === 'Terisi' ? 'terisi' : 'kosong');
+      hasilRekam.style.display = 'block';
+      hasilRekam.innerHTML = '<b>Room ' + terjemahKelas(out.kelas) + '</b>' +
+        '<p class="alasan">' + out.alasan + '</p>' +
+        '<p class="alasan">Your label: ' + terjemahKelas(snap.label) + '. Recorded over ' + snap.durasi + ' seconds (' + cahayaBulat + ' Lux, ' + suaraBulat.toFixed(1) + ' dB).</p>' +
+        '<p class="alasan"><strong>Recommendation:</strong> ' + rekomendasi(out.kelas) + '</p>' +
+        '<div><button type="button" id="rekam-simpan">Save to dataset</button>' +
+        '<button type="button" class="ringan" id="rekam-pakai">Use these values</button></div>' +
+        '<p class="kecil" id="rekam-status-simpan">Saved to dataset.' + (videoId ? ' Video saved.' : '') + '</p>';
+      document.getElementById('rekam-simpan').addEventListener('click', function(){
+        if (rekamSudahDisimpan){
+          document.getElementById('rekam-status-simpan').textContent = 'Already saved.';
+          return;
+        }
+        var dataBaru = muatDataset();
+        dataBaru.push(dataRekam);
+        simpanDataset(dataBaru);
+        tampilkanDataset();
+        rekamSudahDisimpan = true;
+        document.getElementById('rekam-status-simpan').textContent = 'Saved to dataset.';
+      });
+      document.getElementById('rekam-pakai').addEventListener('click', function(){
+        inputCahaya.value = dataRekam.cahaya;
+        inputSuara.value = dataRekam.suara;
+        window.scrollTo({top: 0, behavior: 'smooth'});
+        inputCahaya.focus();
+      });
+    };
+    if (videoId){
+      simpanVideoDB({
+        id: videoId,
+        waktu: new Date().toLocaleString('en-US'),
+        waktuMs: Date.now(),
+        cahaya: cahayaBulat,
+        suara: suaraBulat,
+        label: snap.label,
+        hasil: out.kelas,
+        ukuran: blobVideo.size,
+        tipe: blobVideo.type || mimeVideo || 'video/webm',
+        blob: blobVideo
+      }).then(function(){
+        simpanSelesai();
+        tampilkanVideo();
+      }).catch(function(){
+        delete dataRekam.videoId;
+        simpanSelesai();
+      });
+    } else {
+      simpanSelesai();
+    }
   }
 
   tampilkanRiwayat();
   tampilkanDataset();
+  tampilkanVideo();
 })();
 </script>
 </body>
