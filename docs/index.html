@@ -63,7 +63,7 @@
     <h1>RoomGuard</h1>
     <p>Decides if a room is occupied or empty, from light (Lux) and sound (dB). Decision Tree, trained on 2,000 rows.</p>
     <p class="kecil" style="color:#d8e4d8">Machine Learning for IoT Workshop · <a href="https://github.com/evodia24trk-ship-it/RoomGuard">GitHub repo</a> · <a href="https://colab.research.google.com/github/evodia24trk-ship-it/RoomGuard/blob/main/notebooks/RoomGuard_UAS_Colab.ipynb">Open in Colab</a></p>
-    <p class="kecil" style="color:#d8e4d8;margin-top:10px"><a href="#rekam">Record live</a></p>
+    <p class="kecil" style="color:#d8e4d8;margin-top:10px"><a href="#rekam">Record live</a> · <a href="#dataset-privat">Private dataset</a></p>
   </div>
 </header>
 
@@ -203,6 +203,18 @@
     <div>
       <button class="ringan" id="tombol-bersihkan-video" type="button">Clear videos</button>
     </div>
+  </section>
+
+  <section class="kartu" id="dataset-privat">
+    <h2>Private dataset</h2>
+    <p class="kecil">Recordings from Record live, saved automatically as light (Lux) and sound (dB). Stored in this browser only.</p>
+    <p id="privat-ringkasan"></p>
+    <div id="privat-tabel"><p class="kecil">No private recordings yet.</p></div>
+    <div>
+      <button class="ringan" id="tombol-unduh-privat" type="button">Download private CSV</button>
+      <button class="ringan" id="tombol-bersihkan-privat" type="button">Clear private data</button>
+    </div>
+    <p class="kecil">A static page cannot upload to GitHub or Google Drive by itself. Download the CSV above, then upload that one file to the <a href="https://github.com/evodia24trk-ship-it/RoomGuard/tree/main/data/private">GitHub data/private folder</a> and the <a href="https://drive.google.com/drive/folders/1K5VIf9G1k79epL15Bw3_Y0fOXRfonOYm">Drive Dataset Privat folder</a>.</p>
   </section>
 </main>
 
@@ -423,6 +435,69 @@
       e.target.value = '';
     };
     reader.readAsText(file);
+  });
+
+  // --- Private dataset (Record live results, Lux/dB only) ---
+  var KUNCI_PRIVAT = 'roomguard_dataset_private_v1';
+  var penghitungPrivat = document.getElementById('privat-ringkasan');
+  var tabelPrivat = document.getElementById('privat-tabel');
+
+  function muatPrivat(){ return JSON.parse(localStorage.getItem(KUNCI_PRIVAT) || '[]'); }
+  function simpanPrivat(data){ localStorage.setItem(KUNCI_PRIVAT, JSON.stringify(data)); }
+
+  function formatWaktuCSV(iso){
+    var d = iso ? new Date(iso) : new Date();
+    if (isNaN(d.getTime())) d = new Date();
+    function dua(n){ return (n < 10 ? '0' : '') + n; }
+    return d.getFullYear() + '-' + dua(d.getMonth() + 1) + '-' + dua(d.getDate()) + ' ' + dua(d.getHours()) + ':' + dua(d.getMinutes()) + ':' + dua(d.getSeconds());
+  }
+
+  function tampilkanPrivat(){
+    var data = muatPrivat();
+    var terisi = data.filter(function(d){ return d.label === 'Terisi'; }).length;
+    penghitungPrivat.textContent = 'Original private dataset: 500 rows (250 Occupied / 250 Empty). Recorded here: ' + data.length + ' row' + (data.length === 1 ? '' : 's') + ' (' + terisi + ' Occupied / ' + (data.length - terisi) + ' Empty). Private total: ' + (500 + data.length).toLocaleString('en-US') + ' rows.';
+    if (!data.length){ tabelPrivat.innerHTML = '<p class="kecil">No private recordings yet.</p>'; return; }
+    var html = '<table><tr><th>No</th><th>Light (Lux)</th><th>Sound (dB)</th><th>Label</th><th></th></tr>';
+    data.forEach(function(d, i){
+      html += '<tr><td>' + (i + 1) + '</td><td>' + d.cahaya + '</td><td>' + d.suara + '</td><td>' + terjemahKelas(d.label) + '</td><td><button type="button" class="ringan" data-hapus-privat="' + i + '">Delete</button></td></tr>';
+    });
+    tabelPrivat.innerHTML = html + '</table>';
+  }
+
+  function tambahPrivat(cahaya, suara, label){
+    var data = muatPrivat();
+    data.push({cahaya: cahaya, suara: suara, label: label, waktu: new Date().toISOString()});
+    simpanPrivat(data);
+    tampilkanPrivat();
+  }
+
+  tabelPrivat.addEventListener('click', function(e){
+    var i = e.target.getAttribute('data-hapus-privat');
+    if (i === null) return;
+    if (!confirm('Delete this private row?')) return;
+    var data = muatPrivat();
+    data.splice(parseInt(i, 10), 1);
+    simpanPrivat(data);
+    tampilkanPrivat();
+  });
+
+  document.getElementById('tombol-bersihkan-privat').addEventListener('click', function(){
+    if (!confirm('Clear all private recordings?')) return;
+    localStorage.removeItem(KUNCI_PRIVAT);
+    tampilkanPrivat();
+  });
+
+  document.getElementById('tombol-unduh-privat').addEventListener('click', function(){
+    var data = muatPrivat();
+    if (!data.length){ alert('There are no private recordings to download yet.'); return; }
+    var csv = 'timestamp,Light_Lux,Sound_dB,Occupancy,Source,Session\n' + data.map(function(d){
+      return formatWaktuCSV(d.waktu) + ',' + d.cahaya + ',' + d.suara + ',' + d.label + ',Private (Record live),Record live';
+    }).join('\n');
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'}));
+    a.download = 'dataset_private_recordings.csv';
+    a.click();
+    URL.revokeObjectURL(a.href);
   });
 
   // --- Record live ---
@@ -845,6 +920,7 @@
       data.push(dataRekam);
       simpanDataset(data);
       tampilkanDataset();
+      tambahPrivat(cahayaBulat, suaraBulat, snap.label);
       simpanRiwayat(cahayaBulat, suaraBulat, out.kelas);
       rekamSudahDisimpan = true;
       progresRekam.textContent = 'Recording finished.';
@@ -866,6 +942,7 @@
         dataBaru.push(dataRekam);
         simpanDataset(dataBaru);
         tampilkanDataset();
+        tambahPrivat(cahayaBulat, suaraBulat, snap.label);
         rekamSudahDisimpan = true;
         document.getElementById('rekam-status-simpan').textContent = 'Saved to dataset.';
       });
@@ -902,6 +979,7 @@
 
   tampilkanRiwayat();
   tampilkanDataset();
+  tampilkanPrivat();
   tampilkanVideo();
 })();
 </script>
