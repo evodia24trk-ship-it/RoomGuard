@@ -180,12 +180,7 @@
     <p class="kecil">Light level</p>
     <video id="rekam-video" autoplay muted playsinline></video>
     <h3>Record a sample</h3>
-    <p class="kecil">Choose a label and length, then press Record sample. The averages become one new dataset row, and the video is saved with it.</p>
-    <label for="rekam-label">Label</label>
-    <select id="rekam-label">
-      <option value="Terisi">Occupied</option>
-      <option value="Kosong">Empty</option>
-    </select>
+    <p class="kecil">Choose a length, then press Record sample. The model classifies the averages, and the result becomes one new dataset row, and the video is saved with it.</p>
     <label for="rekam-durasi">Recording length</label>
     <select id="rekam-durasi">
       <option value="5">5 seconds</option>
@@ -1057,7 +1052,6 @@
     var snap = {
       suara: rekamData.suara.slice(),
       cahaya: rekamData.cahaya.slice(),
-      label: document.getElementById('rekam-label').value,
       durasi: rekamData.durasi,
       liveSuara: liveSuara,
       liveCahaya: liveCahaya
@@ -1109,7 +1103,7 @@
     var rekamId = buatIdVideo();
     var videoId = blobVideo ? rekamId : null;
     var fotoId = snap.blobFoto ? rekamId : null;
-    var dataRekam = {cahaya: cahayaBulat, suara: suaraBulat, label: snap.label};
+    var dataRekam = {cahaya: cahayaBulat, suara: suaraBulat, label: out.kelas};
     if (videoId) dataRekam.videoId = videoId;
     if (fotoId) dataRekam.photoId = fotoId;
     var simpanSelesai = function(){
@@ -1117,7 +1111,7 @@
       data.push(dataRekam);
       simpanDataset(data);
       tampilkanDataset();
-      tambahPrivat(cahayaBulat, suaraBulat, snap.label, fotoId);
+      tambahPrivat(cahayaBulat, suaraBulat, out.kelas, fotoId);
       simpanRiwayat(cahayaBulat, suaraBulat, out.kelas);
       rekamSudahDisimpan = true;
       progresRekam.textContent = 'Recording finished.';
@@ -1125,7 +1119,7 @@
       hasilRekam.style.display = 'block';
       hasilRekam.innerHTML = '<b>Room ' + terjemahKelas(out.kelas) + '</b>' +
         '<p class="alasan">' + out.alasan + '</p>' +
-        '<p class="alasan">Your label: ' + terjemahKelas(snap.label) + '. Recorded over ' + snap.durasi + ' seconds (' + cahayaBulat + ' Lux, ' + suaraBulat.toFixed(1) + ' dB).</p>' +
+        '<p class="alasan">Recorded over ' + snap.durasi + ' seconds (' + cahayaBulat + ' Lux, ' + suaraBulat.toFixed(1) + ' dB).</p>' +
         '<p class="alasan"><strong>Recommendation:</strong> ' + rekomendasi(out.kelas) + '</p>' +
         '<div><button type="button" id="rekam-simpan">Save to dataset</button>' +
         '<button type="button" class="ringan" id="rekam-pakai">Use these values</button></div>' +
@@ -1139,7 +1133,7 @@
         dataBaru.push(dataRekam);
         simpanDataset(dataBaru);
         tampilkanDataset();
-        tambahPrivat(cahayaBulat, suaraBulat, snap.label, fotoId);
+        tambahPrivat(cahayaBulat, suaraBulat, out.kelas, fotoId);
         rekamSudahDisimpan = true;
         document.getElementById('rekam-status-simpan').textContent = 'Saved to dataset.';
       });
@@ -1158,7 +1152,7 @@
         waktuMs: Date.now(),
         cahaya: cahayaBulat,
         suara: suaraBulat,
-        label: snap.label,
+        label: out.kelas,
         hasil: out.kelas,
         ukuran: blobVideo.size,
         tipe: blobVideo.type || mimeVideo || 'video/webm',
@@ -1174,7 +1168,7 @@
         waktuMs: Date.now(),
         cahaya: cahayaBulat,
         suara: suaraBulat,
-        label: snap.label,
+        label: out.kelas,
         hasil: out.kelas,
         ukuran: snap.blobFoto.size,
         tipe: snap.blobFoto.type || 'image/jpeg',
