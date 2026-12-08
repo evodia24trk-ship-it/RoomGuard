@@ -91,8 +91,9 @@
   body.mode-semua .pandangan{display:block}
   @keyframes muncul{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
   @keyframes muncul-kartu{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
-  /* Mascot animation: gentle, flat, no glow. All transforms anchor on each
-     group's own box so they work the same in every browser. */
+  /* Mascot animation: gentle, soft 3D shading (radial gradients for volume),
+     no glow. All transforms anchor on each group's own box so they work
+     the same in every browser. */
   .maskot-gadis{animation:goyang-gadis 3s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
   @keyframes goyang-gadis{from{transform:translateY(0)}to{transform:translateY(-3px)}}
   .maskot-mata{animation:kedip 4.5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
@@ -216,38 +217,72 @@
     </div>
     <div class="pahlawan-gambar">
       <svg viewBox="0 0 320 200" role="img" aria-label="RoomGuard mascot waving hello">
+        <defs>
+          <radialGradient id="g3d-kulit" cx="42%" cy="38%" r="75%">
+            <stop offset="0%" stop-color="#ffe9cf"/>
+            <stop offset="70%" stop-color="#ffd9b3"/>
+            <stop offset="100%" stop-color="#f7c08d"/>
+          </radialGradient>
+          <radialGradient id="g3d-rambut" cx="42%" cy="35%" r="80%">
+            <stop offset="0%" stop-color="#6b4a35"/>
+            <stop offset="70%" stop-color="#4a3226"/>
+            <stop offset="100%" stop-color="#332216"/>
+          </radialGradient>
+          <radialGradient id="g3d-hoodie" cx="50%" cy="30%" r="90%">
+            <stop offset="0%" stop-color="#fbc3d0"/>
+            <stop offset="65%" stop-color="#f49bb3"/>
+            <stop offset="100%" stop-color="#e57d9c"/>
+          </radialGradient>
+        </defs>
         <g class="maskot-bunga" fill="#f2a7b8"><circle cx="18" cy="24" r="4"/><circle cx="26" cy="20" r="4"/><circle cx="30" cy="28" r="4"/><circle cx="22" cy="32" r="4"/><circle cx="13" cy="30" r="4"/></g>
         <circle cx="21" cy="26" r="3" fill="#f5c04e"/>
         <g class="maskot-bunga bunga-2" fill="#f2a7b8"><circle cx="168" cy="12" r="3.5"/><circle cx="175" cy="9" r="3.5"/><circle cx="178" cy="16" r="3.5"/><circle cx="171" cy="19" r="3.5"/><circle cx="164" cy="16" r="3.5"/></g>
         <circle cx="171" cy="14" r="2.5" fill="#f5c04e"/>
         <g class="maskot-kupu"><g class="kupu-sayap"><ellipse cx="144" cy="32" rx="8" ry="6" fill="#f2a7b8"/><ellipse cx="160" cy="32" rx="8" ry="6" fill="#f2a7b8"/></g><ellipse cx="152" cy="34" rx="1.8" ry="4.5" fill="#26221f"/></g>
+        <ellipse cx="95" cy="196" rx="42" ry="6" fill="rgba(120,60,70,0.12)"/>
         <g class="maskot-gadis">
-          <ellipse cx="95" cy="102" rx="50" ry="60" fill="#26221f"/>
-          <path d="M60,158 L130,158 L142,200 L48,200 Z" fill="#d64560"/>
-          <path d="M83,158 L95,170 L107,158 L107,150 L83,150 Z" fill="#fffdf9"/>
-          <rect x="88" y="138" width="14" height="16" fill="#ffd9b3"/>
-          <ellipse cx="57" cy="122" rx="8" ry="22" fill="#26221f"/>
-          <ellipse cx="133" cy="122" rx="8" ry="22" fill="#26221f"/>
-          <circle cx="95" cy="105" r="40" fill="#ffd9b3"/>
-          <path d="M55,100 C55,68 72,58 95,58 C118,58 135,68 135,100 L127,90 L119,100 L111,90 L103,100 L95,90 L87,100 L79,90 L71,100 L63,90 Z" fill="#26221f"/>
+          <ellipse cx="95" cy="98" rx="45" ry="47" fill="url(#g3d-rambut)"/>
+          <circle cx="95" cy="48" r="16" fill="url(#g3d-rambut)"/>
+          <path d="M62,142 q33,-16 66,0 L132,178 q-37,10 -74,0 Z" fill="url(#g3d-hoodie)"/>
+          <circle cx="95" cy="162" r="10" fill="#fffdf9"/>
+          <circle cx="89" cy="155" r="3.5" fill="#fffdf9"/><circle cx="101" cy="155" r="3.5" fill="#fffdf9"/>
+          <circle cx="92" cy="161" r="1.2" fill="#26221f"/><circle cx="98" cy="161" r="1.2" fill="#26221f"/>
+          <ellipse cx="95" cy="165" rx="2" ry="1.4" fill="#c93a52"/>
+          <path d="M72,178 L70,190 L80,190 L82,178 Z M108,178 L106,190 L116,190 L118,178 Z" fill="#fffdf9"/>
+          <ellipse cx="74" cy="192" rx="9" ry="5" fill="#f49bb3"/>
+          <ellipse cx="116" cy="192" rx="9" ry="5" fill="#f49bb3"/>
+          <circle cx="95" cy="102" r="38" fill="url(#g3d-kulit)"/>
+          <path d="M57,102 C57,66 74,58 95,58 C116,58 133,66 133,102 L125,90 L117,101 L109,90 L101,101 L93,90 L85,101 L77,90 L69,101 L61,90 Z" fill="url(#g3d-rambut)"/>
+          <path d="M64,84 q10,-14 24,-16" fill="none" stroke="#8a6a52" stroke-width="3" stroke-linecap="round" opacity="0.45"/>
           <g class="maskot-mata">
-            <ellipse cx="79" cy="108" rx="4" ry="5.5" fill="#26221f"/>
-            <ellipse cx="111" cy="108" rx="4" ry="5.5" fill="#26221f"/>
-            <circle cx="80.5" cy="106" r="1.4" fill="#fffdf9"/>
-            <circle cx="112.5" cy="106" r="1.4" fill="#fffdf9"/>
+            <ellipse cx="80" cy="106" rx="5.5" ry="7" fill="#26221f"/>
+            <ellipse cx="110" cy="106" rx="5.5" ry="7" fill="#26221f"/>
+            <circle cx="82" cy="103" r="2" fill="#fffdf9"/>
+            <circle cx="112" cy="103" r="2" fill="#fffdf9"/>
+            <circle cx="78.5" cy="108.5" r="1" fill="#fffdf9" opacity="0.8"/>
+            <circle cx="108.5" cy="108.5" r="1" fill="#fffdf9" opacity="0.8"/>
           </g>
-          <circle cx="70" cy="120" r="6" fill="#f6a8b8"/>
-          <circle cx="120" cy="120" r="6" fill="#f6a8b8"/>
-          <path d="M86,124 q9,12 18,0 z" fill="#b03a48"/>
+          <ellipse cx="68" cy="118" rx="6.5" ry="4.5" fill="#f6a8b8" opacity="0.75"/>
+          <ellipse cx="122" cy="118" rx="6.5" ry="4.5" fill="#f6a8b8" opacity="0.75"/>
+          <path d="M88,120 q7,9 14,0 z" fill="#b03a48"/>
           <g class="maskot-lambai">
-            <path d="M128,160 L152,128" stroke="#ffd9b3" stroke-width="11" stroke-linecap="round"/>
-            <circle cx="154" cy="124" r="8" fill="#ffd9b3"/>
+            <path d="M126,152 L150,124" stroke="url(#g3d-hoodie)" stroke-width="12" stroke-linecap="round"/>
+            <circle cx="152" cy="120" r="8" fill="url(#g3d-kulit)"/>
+            <path d="M148,114 L144,102 M156,113 L156,101" stroke="#ffd9b3" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M158,116 q6,1 5,6" fill="none" stroke="#ffd9b3" stroke-width="4" stroke-linecap="round"/>
           </g>
-          <path d="M62,160 L48,182" stroke="#ffd9b3" stroke-width="11" stroke-linecap="round"/>
+          <path d="M64,152 L50,180" stroke="url(#g3d-hoodie)" stroke-width="12" stroke-linecap="round"/>
           <g class="maskot-cangkir">
             <g class="maskot-uap" fill="none" stroke="#e0788f" stroke-width="2" stroke-linecap="round"><path d="M40,168 q-3,-6 2,-9"/><path d="M47,168 q-2,-7 3,-9"/></g>
             <rect x="36" y="170" width="18" height="14" rx="3" fill="#fffdf9" stroke="#f0d5d8" stroke-width="1.5"/>
             <path d="M54,173 q6,2 0,7" fill="none" stroke="#f0d5d8" stroke-width="1.5"/>
+          </g>
+          <g class="maskot-pita">
+            <path d="M95,34 L76,22 q-4,12 6,16 Z" fill="#f49bb3"/>
+            <path d="M95,34 L114,22 q4,12 -6,16 Z" fill="#f49bb3"/>
+            <circle cx="95" cy="33" r="4.5" fill="#e57d9c"/>
+            <circle cx="83" cy="27" r="1.6" fill="#fffdf9"/><circle cx="88" cy="32" r="1.3" fill="#fffdf9"/>
+            <circle cx="107" cy="27" r="1.6" fill="#fffdf9"/><circle cx="102" cy="32" r="1.3" fill="#fffdf9"/>
           </g>
         </g>
         <g class="maskot-baloon">
@@ -287,8 +322,9 @@
   <div class="baris-bawah">
     <section class="kartu" style="--d:.1s">
       <h2>Occupancy Trend</h2>
-      <p class="kecil">Recent predictions from your experiments — Occupied counts as 100%, Empty as 0%.</p>
-      <canvas id="grafik-tren" class="grafik" width="640" height="260" aria-label="Trend of recent predictions"></canvas>
+      <p class="kecil">Sound (dB) of your last experiments — the dashed line is the 42.10 dB threshold. Dots above it are Occupied, below it Empty.</p>
+      <canvas id="grafik-tren" class="grafik" width="640" height="260" aria-label="Sound in dB of recent predictions against the 42.10 dB threshold"></canvas>
+      <p class="legenda"><span class="titik" style="background:#c93a52"></span>Occupied<span class="titik" style="background:#d9a441"></span>Empty<span class="titik" style="background:#c93a52;border-radius:0;width:16px;height:2px;vertical-align:3px"></span>Threshold 42.10 dB</p>
       <p class="kecil" id="tren-kosong">No experiments yet — try the classifier to see the trend.</p>
     </section>
     <section class="kartu" style="--d:.15s">
@@ -959,6 +995,10 @@
   // The offset is 85, calibrated 8 Dec 2026 from a real quiet-room reading (44.8 dB with the old +90 offset
   // and the browser's auto-gain on). Browser audio processing (auto-gain, noise suppression, echo
   // cancellation) is switched off when the microphone starts, so the RMS reflects the real sound level.
+  // The audio graph is created inside the microphone tap and resumed on every reading: on mobile browsers
+  // a graph created after the permission prompt stays suspended and feeds the analyser silence, so the
+  // meter stuck at 25.0 dB even with music playing (found 8 Dec 2026 from Evdiaa's phone). The analyser
+  // also routes through a silent gain node to the output, so mobile browsers keep the graph running.
   // Light: AmbientLightSensor when available; otherwise video frame -> canvas -> average luminance -> estimated Lux = luminance * 2.4, clamped 0-600.
   // Both are estimates, not calibrated measurements like Phyphox. When this
   // page is served next to the PHP backend, the video and photo of a
@@ -1498,7 +1538,15 @@
     if (!micStream && !camStream && !sensorAktif && liveTimer){ clearInterval(liveTimer); liveTimer = null; }
   }
 
+  // Counts consecutive readings of exactly 25.0 dB — a working microphone
+  // always shows its own noise floor above that, so a long run of 25.0
+  // means the browser is feeding the analyser silence.
+  var sunyiBerkali = 0;
   function perbaruiBacaan(){
+    // The audio graph can start suspended on mobile browsers (the
+    // permission prompt breaks the tap gesture), which feeds the analyser
+    // silence. Resume it whenever the page notices.
+    if (audioCtx && audioCtx.state === 'suspended' && audioCtx.resume){ audioCtx.resume(); }
     if (analyser){
       analyser.getByteTimeDomainData(dataArray);
       var jumlah = 0;
@@ -1508,6 +1556,13 @@
       liveSuara = Math.max(25, Math.min(85, db));
       tampilSuara.textContent = liveSuara.toFixed(1);
       barSuara.style.width = ((liveSuara - 25) / 60 * 100) + '%';
+      if (liveSuara <= 25){
+        sunyiBerkali++;
+        if (sunyiBerkali === 10){ tunjukGalatRekam('Microphone is silent (25.0 dB) — the browser paused the audio. Tap "Stop microphone", then "Start microphone" again.'); }
+      } else {
+        if (sunyiBerkali >= 10){ tunjukGalatRekam(''); }
+        sunyiBerkali = 0;
+      }
     }
     if (sensorAktif && lightSensor && lightSensor.illuminance !== null && lightSensor.illuminance !== undefined){
       liveCahaya = Math.max(0, Math.min(600, Math.round(lightSensor.illuminance)));
@@ -1542,20 +1597,46 @@
     // no echo cancellation. The browser's defaults boost quiet sounds, which
     // made a quiet room read above 40 dB. If a device rejects these
     // constraints, fall back to the plain microphone request.
+    // Create the audio graph now, inside the tap, so the browser treats
+    // it as started by the user. Creating it later (after the permission
+    // prompt) leaves it suspended on mobile browsers, and a suspended
+    // graph feeds the analyser silence — the meter then sticks at 25.0 dB
+    // even with music playing. The graph is resumed again after the
+    // microphone stream arrives, and on every reading while it runs.
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e){ audioCtx = null; }
+    if (audioCtx && audioCtx.resume){ audioCtx.resume(); }
     navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}}).catch(function(err){
       if (err && err.name === 'OverconstrainedError'){ return navigator.mediaDevices.getUserMedia({audio: true}); }
       throw err;
     }).then(function(stream){
       micStream = stream;
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (!audioCtx){
+        try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e){ audioCtx = null; }
+      }
+      if (!audioCtx){
+        stream.getTracks().forEach(function(t){ t.stop(); });
+        micStream = null;
+        tunjukGalatRekam('This browser cannot start audio here. Try Chrome on this device.');
+        return;
+      }
+      if (audioCtx.resume){ audioCtx.resume(); }
       var sumber = audioCtx.createMediaStreamSource(stream);
       analyser = audioCtx.createAnalyser();
       analyser.fftSize = 2048;
       sumber.connect(analyser);
+      // Keep the graph running on mobile browsers (some pause a graph
+      // with no output): route the analyser through a silent gain node.
+      try {
+        var peredam = audioCtx.createGain();
+        peredam.gain.value = 0;
+        analyser.connect(peredam);
+        peredam.connect(audioCtx.destination);
+      } catch (e){}
       dataArray = new Uint8Array(analyser.fftSize);
       tombolMikrofon.textContent = 'Stop microphone';
       mulaiLive();
     }).catch(function(err){
+      if (audioCtx){ try { audioCtx.close(); } catch (e){} audioCtx = null; }
       if (err && err.name === 'NotAllowedError'){ tunjukGalatRekam(pesanIzin('microphone')); }
       else if (err && err.name === 'NotFoundError'){ tunjukGalatRekam('No microphone was found on this device.'); }
       else if (err && err.name === 'NotReadableError'){ tunjukGalatRekam('The microphone is busy — close any other app using it, then try again.'); }
@@ -1569,6 +1650,7 @@
     if (micStream){ micStream.getTracks().forEach(function(t){ t.stop(); }); micStream = null; }
     if (audioCtx){ audioCtx.close(); audioCtx = null; }
     analyser = null; dataArray = null; liveSuara = null;
+    sunyiBerkali = 0; tunjukGalatRekam('');
     tampilSuara.textContent = '—'; barSuara.style.width = '0%';
     tombolMikrofon.textContent = 'Start microphone';
     hentikanLive();
@@ -2109,16 +2191,18 @@
       } else {
         daftarTerbaru.innerHTML = data.slice(0, 5).map(function(item){
           var jam = new Date(item.waktu).toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit'});
-          return '<div class="baris-prediksi"><span>' + jam + '</span><span>' + Math.round(item.cahaya) + ' Lux · ' + Math.round(item.suara) + ' dB</span><span class="pil ' + (item.kelas === 'Terisi' ? 'terisi' : 'kosong') + '">' + terjemahKelas(item.kelas) + '</span></div>';
+          return '<div class="baris-prediksi"><span>' + jam + '</span><span>' + Math.round(item.cahaya) + ' Lux · ' + (typeof item.suara === 'number' ? item.suara.toFixed(1) : item.suara) + ' dB</span><span class="pil ' + (item.kelas === 'Terisi' ? 'terisi' : 'kosong') + '">' + terjemahKelas(item.kelas) + '</span></div>';
         }).join('');
       }
     }
   }
   window.tampilkanRingkasan = tampilkanRingkasan;
 
-  // Step chart of the last 12 experiments: Occupied = 100%, Empty = 0%.
-  // Drawn from the experiment history only — with fewer than 2 entries
-  // there is no trend to show.
+  // Sound (dB) of the last 12 experiments against the 42.10 dB threshold.
+  // X is the real time of each experiment, so a gap in time shows as a
+  // gap on the chart; dots are coloured by the model's call (rose =
+  // Occupied, amber = Empty). With fewer than 2 entries there is no
+  // trend to show.
   function gambarTren(data){
     var cv = document.getElementById('grafik-tren');
     if (!cv) return;
@@ -2137,35 +2221,79 @@
     cv.style.height = tinggi + 'px';
     var ctx = cv.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var m = {kiri: 38, kanan: 10, atas: 12, bawah: 26};
+    var m = {kiri: 44, kanan: 12, atas: 14, bawah: 26};
     var pw = lebar - m.kiri - m.kanan, ph = tinggi - m.atas - m.bawah;
-    ctx.strokeStyle = '#f0d5d8'; ctx.fillStyle = '#8a6f73'; ctx.font = '11px Trebuchet MS, sans-serif';
-    [0, 50, 100].forEach(function(p){
-      var y = m.atas + ph - (ph * p / 100);
-      ctx.beginPath(); ctx.moveTo(m.kiri, y); ctx.lineTo(lebar - m.kanan, y); ctx.stroke();
-      ctx.textAlign = 'right'; ctx.fillText(p + '%', m.kiri - 6, y + 4);
-    });
+    var AMBANG = 42.10;
+    var mn = AMBANG, mx = AMBANG;
+    ambil.forEach(function(item){ mn = Math.min(mn, item.suara); mx = Math.max(mx, item.suara); });
+    mn = Math.max(25, Math.floor(mn - 4));
+    mx = Math.min(85, Math.ceil(mx + 4));
+    if (mx - mn < 8){ mn = Math.max(25, mn - 4); mx = Math.min(85, mx + 4); }
+    var t0 = NaN, t1 = NaN;
+    ambil.forEach(function(item){ var t = new Date(item.waktu).getTime(); if (!isNaN(t)){ if (isNaN(t0) || t < t0) t0 = t; if (isNaN(t1) || t > t1) t1 = t; } });
+    var samawaktu = isNaN(t0) || isNaN(t1) || t1 === t0;
     var n = ambil.length;
-    function px(i){ return m.kiri + (n === 1 ? pw / 2 : pw * i / (n - 1)); }
-    function py(v){ return m.atas + ph - (ph * v); }
-    ctx.fillStyle = '#8a6f73'; ctx.textAlign = 'center';
-    ambil.forEach(function(item, i){
-      var jam = '';
-      try { var d = new Date(item.waktu); if (!isNaN(d.getTime())){ jam = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); } } catch (e){}
-      if (i % 2 === 0 || i === n - 1) ctx.fillText(jam, px(i), tinggi - 8);
-    });
+    function px(i){
+      if (samawaktu) return m.kiri + (n === 1 ? pw / 2 : pw * i / (n - 1));
+      var t = new Date(ambil[i].waktu).getTime();
+      if (isNaN(t)) return m.kiri + pw * i / (n - 1);
+      return m.kiri + pw * (t - t0) / (t1 - t0);
+    }
+    function py(db){ return m.atas + ph - (ph * (db - mn) / (mx - mn)); }
+    function jamLabel(t){
+      var d = new Date(t);
+      return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+    }
+    ctx.fillStyle = 'rgba(201,58,82,0.06)';
+    ctx.fillRect(m.kiri, m.atas, pw, py(AMBANG) - m.atas);
+    ctx.strokeStyle = '#f0d5d8'; ctx.fillStyle = '#8a6f73'; ctx.font = '11px Trebuchet MS, sans-serif';
+    var langkah = (mx - mn) / 4;
+    for (var g = 0; g <= 4; g++){
+      var db = mn + langkah * g;
+      var y = py(db);
+      ctx.beginPath(); ctx.moveTo(m.kiri, y); ctx.lineTo(lebar - m.kanan, y); ctx.stroke();
+      ctx.textAlign = 'right'; ctx.fillText(Math.round(db) + '', m.kiri - 6, y + 4);
+    }
+    var yt = py(AMBANG);
+    ctx.save();
+    ctx.setLineDash([6, 4]);
+    ctx.strokeStyle = '#c93a52'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(m.kiri, yt); ctx.lineTo(lebar - m.kanan, yt); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = '#c93a52'; ctx.textAlign = 'left'; ctx.font = 'bold 11px Trebuchet MS, sans-serif';
+    ctx.fillText('Threshold 42.10 dB', m.kiri + 4, Math.max(m.atas + 10, yt - 6));
+    ctx.fillStyle = '#8a6f73'; ctx.font = '11px Trebuchet MS, sans-serif';
+    if (samawaktu){
+      ctx.textAlign = 'center';
+      ambil.forEach(function(item, i){
+        if (i % 2 === 0 || i === n - 1) ctx.fillText(jamLabel(item.waktu), px(i), tinggi - 8);
+      });
+    } else {
+      var ticks = 5;
+      for (var k = 0; k < ticks; k++){
+        var tt = t0 + (t1 - t0) * k / (ticks - 1);
+        var xx = m.kiri + pw * k / (ticks - 1);
+        ctx.textAlign = k === 0 ? 'left' : (k === ticks - 1 ? 'right' : 'center');
+        ctx.fillText(jamLabel(tt), xx, tinggi - 8);
+      }
+    }
     ctx.beginPath();
+    ambil.forEach(function(item, i){ var x = px(i), y = py(item.suara); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+    ctx.strokeStyle = '#8f2b3d'; ctx.lineWidth = 2; ctx.stroke();
     ambil.forEach(function(item, i){
-      var x = px(i), y = py(item.kelas === 'Terisi' ? 1 : 0);
-      if (i === 0) ctx.moveTo(x, y);
-      else { ctx.lineTo(px(i - 1), y); ctx.lineTo(x, y); }
-    });
-    ctx.strokeStyle = '#c93a52'; ctx.lineWidth = 2; ctx.stroke();
-    ctx.lineTo(px(n - 1), m.atas + ph); ctx.lineTo(px(0), m.atas + ph); ctx.closePath();
-    ctx.fillStyle = 'rgba(201,58,82,0.10)'; ctx.fill();
-    ambil.forEach(function(item, i){
+      var x = px(i), y = py(item.suara);
       ctx.fillStyle = item.kelas === 'Terisi' ? '#c93a52' : '#d9a441';
-      ctx.beginPath(); ctx.arc(px(i), py(item.kelas === 'Terisi' ? 1 : 0), 3, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fffdf9'; ctx.lineWidth = 1.5; ctx.stroke();
+      var tabrakan = ambil.some(function(o, j){ return j < i && Math.abs(px(j) - x) < 16 && Math.abs(py(o.suara) - y) < 16; });
+      if (!tabrakan){
+        ctx.fillStyle = '#3d2b2e'; ctx.font = '11px Trebuchet MS, sans-serif';
+        var lx = x, align = 'center';
+        if (lx - 14 < m.kiri){ lx = m.kiri; align = 'left'; }
+        if (lx + 14 > lebar - m.kanan){ lx = lebar - m.kanan; align = 'right'; }
+        ctx.textAlign = align;
+        ctx.fillText((Math.round(item.suara * 10) / 10) + '', lx, y - 9);
+      }
     });
   }
 
