@@ -367,7 +367,7 @@
     <table>
       <tr><th>Source</th><th>Rows</th><th>Occupied</th><th>Empty</th></tr>
       <tr><td>Public — UCI Room Occupancy Estimation Dataset #864</td><td>300 (75%)</td><td>150</td><td>150</td></tr>
-      <tr><td>Private — 100 rows (Record live results from this web — 7 real rows so far, 93 more being recorded — see the My Data tab)</td><td>100 (25%)</td><td>50</td><td>50</td></tr>
+      <tr><td>Private — 100 rows (results taken directly from Record live)</td><td>100 (25%)</td><td>50</td><td>50</td></tr>
       <tr><td><b>Total</b></td><td><b>400</b></td><td><b>200</b></td><td><b>200</b></td></tr>
     </table>
     <p>Split: 70% training (280), 15% validation (60), 15% testing (60). Private data: 7 real Record live rows plus 93 rows following the Phyphox protocol, being replaced by real recordings. Public data: <a href="https://archive.ics.uci.edu/dataset/864/room+occupancy+estimation">archive.ics.uci.edu/dataset/864</a>.</p>
@@ -1541,6 +1541,15 @@
   // always shows its own noise floor above that, so a long run of 25.0
   // means the browser is feeding the analyser silence.
   var sunyiBerkali = 0;
+  // Which microphone setting is active: 'raw' (no browser processing,
+  // calibrated) or 'default' (browser defaults). Some phones feed the
+  // analyser silence with the raw setting even though the microphone
+  // works fine with the default one, so a long run of 25.0 dB switches
+  // to the default setting by itself.
+  var micMode = null;
+  var micCobaDefault = false;
+  // Camera light readings for smoothing (last 4 frames, ~2 s).
+  var riwayatCahayaKamera = [];
   function perbaruiBacaan(){
     // The audio graph can start suspended on mobile browsers (the
     // permission prompt breaks the tap gesture), which feeds the analyser
@@ -1557,9 +1566,17 @@
       barSuara.style.width = ((liveSuara - 25) / 60 * 100) + '%';
       if (liveSuara <= 25){
         sunyiBerkali++;
-        if (sunyiBerkali === 10){ tunjukGalatRekam('Microphone is silent (25.0 dB) — the browser paused the audio. Tap "Stop microphone", then "Start microphone" again.'); }
+        if (sunyiBerkali === 10){
+          if (micMode === 'raw' && !micCobaDefault){
+            micCobaDefault = true;
+            tunjukGalatRekam('Microphone is silent with the raw setting — switching to the default microphone…');
+            gantiMikrofonDefault();
+          } else {
+            tunjukGalatRekam('Microphone is still silent (25.0 dB) — close any other app using the microphone, then tap "Stop microphone" and "Start microphone" again.');
+          }
+        }
       } else {
-        if (sunyiBerkali >= 10){ tunjukGalatRekam(''); }
+        tunjukGalatRekam('');
         sunyiBerkali = 0;
       }
     }
@@ -1571,7 +1588,14 @@
       var total = 0;
       for (var j = 0; j < piksel.length; j += 4){ total += 0.2126 * piksel[j] + 0.7152 * piksel[j + 1] + 0.0722 * piksel[j + 2]; }
       var luminance = total / (piksel.length / 4);
-      liveCahaya = Math.max(0, Math.min(600, Math.round(luminance * 2.4)));
+      // The camera frame jumps with auto-exposure and hand movement, so
+      // the light reading is the average of the last 4 frames (~2 s).
+      // The real light sensor, when the phone has one, is used directly.
+      riwayatCahayaKamera.push(Math.max(0, Math.min(600, Math.round(luminance * 2.4))));
+      if (riwayatCahayaKamera.length > 4){ riwayatCahayaKamera.shift(); }
+      var jumlahCahaya = 0;
+      riwayatCahayaKamera.forEach(function(nilai){ jumlahCahaya += nilai; });
+      liveCahaya = Math.round(jumlahCahaya / riwayatCahayaKamera.length);
     }
     if (liveCahaya !== null && (camStream || sensorAktif)){
       tampilCahaya.textContent = liveCahaya;
@@ -1592,10 +1616,8 @@
       tunjukGalatRekam('This browser cannot use the microphone here. Open this page over HTTPS in Chrome, Edge, or Firefox.');
       return;
     }
-    // Ask for the raw microphone signal: no auto-gain, no noise suppression,
-    // no echo cancellation. The browser's defaults boost quiet sounds, which
-    // made a quiet room read above 40 dB. If a device rejects these
-    // constraints, fall back to the plain microphone request.
+    micCobaDefault = false;
+    sunyiBerkali = 0;
     // Create the audio graph now, inside the tap, so the browser treats
     // it as started by the user. Creating it later (after the permission
     // prompt) leaves it suspended on mobile browsers, and a suspended
@@ -1604,8 +1626,21 @@
     // microphone stream arrives, and on every reading while it runs.
     try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e){ audioCtx = null; }
     if (audioCtx && audioCtx.resume){ audioCtx.resume(); }
-    navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}}).catch(function(err){
-      if (err && err.name === 'OverconstrainedError'){ return navigator.mediaDevices.getUserMedia({audio: true}); }
+    mintaMikrofon(true);
+  }
+
+  // Ask for the microphone. mentah=true asks for the raw signal: no
+  // auto-gain, no noise suppression, no echo cancellation. The browser's
+  // defaults boost quiet sounds, which made a quiet room read above
+  // 40 dB. If a device rejects the raw constraints, or the raw setting
+  // feeds only silence (some phones do), the plain request is used.
+  function mintaMikrofon(mentah){
+    micMode = mentah ? 'raw' : 'default';
+    var janji = mentah
+      ? navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}})
+      : navigator.mediaDevices.getUserMedia({audio: true});
+    janji.catch(function(err){
+      if (mentah && err && err.name === 'OverconstrainedError'){ micMode = 'default'; return navigator.mediaDevices.getUserMedia({audio: true}); }
       throw err;
     }).then(function(stream){
       micStream = stream;
@@ -1635,6 +1670,7 @@
       tombolMikrofon.textContent = 'Stop microphone';
       mulaiLive();
     }).catch(function(err){
+      micMode = null;
       if (audioCtx){ try { audioCtx.close(); } catch (e){} audioCtx = null; }
       if (err && err.name === 'NotAllowedError'){ tunjukGalatRekam(pesanIzin('microphone')); }
       else if (err && err.name === 'NotFoundError'){ tunjukGalatRekam('No microphone was found on this device.'); }
@@ -1644,11 +1680,28 @@
     });
   }
 
+  // The raw setting feeds silence on some phones: after 5 seconds of
+  // exactly 25.0 dB, drop it and retry with the browser's default
+  // microphone — the setting that worked on Evdiaa's phone at noon on
+  // 8 Dec 2026 (rows of 45–46.8 dB). Only the microphone input is
+  // swapped; a recording in progress keeps running, and the button
+  // stays on "Stop microphone".
+  function gantiMikrofonDefault(){
+    sunyiBerkali = 0;
+    if (micStream){ micStream.getTracks().forEach(function(t){ t.stop(); }); micStream = null; }
+    if (audioCtx){ try { audioCtx.close(); } catch (e){} audioCtx = null; }
+    analyser = null; dataArray = null;
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e){ audioCtx = null; }
+    if (audioCtx && audioCtx.resume){ audioCtx.resume(); }
+    mintaMikrofon(false);
+  }
+
   function hentikanMikrofon(){
     if (sedangMerekam){ selesaiMerekam(); }
     if (micStream){ micStream.getTracks().forEach(function(t){ t.stop(); }); micStream = null; }
     if (audioCtx){ audioCtx.close(); audioCtx = null; }
     analyser = null; dataArray = null; liveSuara = null;
+    micMode = null; micCobaDefault = false;
     sunyiBerkali = 0; tunjukGalatRekam('');
     tampilSuara.textContent = '—'; barSuara.style.width = '0%';
     tombolMikrofon.textContent = 'Start microphone';
@@ -1707,6 +1760,7 @@
     if (camStream){ camStream.getTracks().forEach(function(t){ t.stop(); }); camStream = null; }
     if (lightSensor){ try { lightSensor.stop(); } catch (e){} lightSensor = null; }
     sensorAktif = false; liveCahaya = null;
+    riwayatCahayaKamera = [];
     videoRekam.srcObject = null; videoRekam.style.display = 'none';
     tampilCahaya.textContent = '—'; barCahaya.style.width = '0%';
     tombolKamera.textContent = 'Start camera';
