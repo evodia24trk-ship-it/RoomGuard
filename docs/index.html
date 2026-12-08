@@ -237,6 +237,10 @@
       <button class="ringan" id="tombol-unduh-semua-video" type="button">Download all videos</button>
       <button class="ringan" id="tombol-bersihkan-video" type="button">Clear videos</button>
     </div>
+    <h3>Or upload a video file</h3>
+    <p class="kecil">Add a video you downloaded from another device, for example from your phone. Stored in this browser only.</p>
+    <input id="video-unggah" type="file" accept="video/*">
+    <p class="kecil" id="video-unggah-status"></p>
   </section>
 <section class="kartu" id="foto-tersimpan">
     <h2>Saved photos</h2>
@@ -652,9 +656,24 @@
       });
       barisServer = bersih;
       modeServer = true;
-      if (catatanPrivat){ catatanPrivat.textContent = 'Recordings from Record live, saved automatically as light (Lux) and sound (dB). Stored on the server, so they appear on every device.'; }
+      mulaiPollingServer();
+      if (catatanPrivat){ catatanPrivat.textContent = 'Recordings from Record live, saved automatically as light (Lux) and sound (dB). Stored on the server, so they appear on every device. Updates automatically.'; }
       tampilkanPrivat();
     }).catch(function(){ /* no backend: stay local-only, silently */ });
+  }
+
+  // Realtime on hosting: once the server answers, re-fetch the shared
+  // rows and media every 10 seconds, so a recording made on the phone
+  // appears on the laptop by itself, without reloading. On GitHub Pages
+  // the server never answers, so no polling ever starts.
+  var pollingServer = null;
+  function mulaiPollingServer(){
+    if (pollingServer !== null) return;
+    pollingServer = setInterval(function(){
+      if (document.hidden) return;
+      muatDariServer();
+      muatMediaDariServer();
+    }, 10000);
   }
 
   // Fire-and-forget: a failed POST must never block the local save.
@@ -767,6 +786,7 @@
   var perekamVideo = null, potonganVideo = [], mimeVideo = '', tungguVideoBerhenti = null;
   var daftarVideo = document.getElementById('daftar-video');
   var urlVideoPerId = {};
+  var namaVideoPerId = {};
 
   function bukaDBVideo(){
     return new Promise(function(resolve, reject){
@@ -862,6 +882,7 @@
       try { URL.revokeObjectURL(urlVideoPerId[id]); } catch (e){}
     });
     urlVideoPerId = {};
+    namaVideoPerId = {};
     muatVideoDB().then(function(list){
       // Local items first, then server items that are not already here
       // (the same recording, uploaded from this browser) — deduped by
@@ -869,7 +890,7 @@
       var kunciLokal = {};
       list.forEach(function(v){ kunciLokal[kunciMedia('video', v.cahaya, v.suara, v.waktuMs ? new Date(v.waktuMs) : v.waktu)] = true; });
       var gabung = list.map(function(v){
-        return {lokal: true, id: v.id, waktu: v.waktu, waktuMs: v.waktuMs || 0, cahaya: v.cahaya, suara: v.suara, label: v.label, hasil: v.hasil, ukuran: v.ukuran, blob: v.blob, url: ''};
+        return {lokal: true, id: v.id, waktu: v.waktu, waktuMs: v.waktuMs || 0, cahaya: v.cahaya, suara: v.suara, label: v.label, hasil: v.hasil, ukuran: v.ukuran, blob: v.blob, url: '', diunggah: !!v.diunggah, nama: v.nama || ''};
       });
       mediaServer.forEach(function(s){
         if (s.kind !== 'video') return;
@@ -884,9 +905,18 @@
           try { url = URL.createObjectURL(v.blob); } catch (e){ url = ''; }
         }
         if (url) urlVideoPerId[v.id] = url;
+        if (v.lokal) namaVideoPerId[v.id] = v.nama || ('roomguard-' + v.id + '.webm');
+        // Uploaded videos have no sensor readings, so they show no
+        // light/sound/label — just the date, size and an "uploaded" mark.
+        var metaVideo = v.waktu + ' — ';
+        if (v.diunggah){
+          metaVideo += formatUkuran(v.ukuran) + ' <span class="kecil">· uploaded</span>';
+        } else {
+          metaVideo += v.cahaya + ' Lux, ' + v.suara + ' dB — Label: ' + terjemahKelas(v.label) + ' — Model: ' + terjemahKelas(v.hasil) + ' — ' + formatUkuran(v.ukuran) + (v.lokal ? '' : ' <span class="kecil">· server</span>');
+        }
         return '<div class="video-item">' +
           (url ? '<video controls preload="metadata" src="' + url + '"></video>' : '') +
-          '<p class="meta">' + v.waktu + ' — ' + v.cahaya + ' Lux, ' + v.suara + ' dB — Label: ' + terjemahKelas(v.label) + ' — Model: ' + terjemahKelas(v.hasil) + ' — ' + formatUkuran(v.ukuran) + (v.lokal ? '' : ' <span class="kecil">· server</span>') + '</p>' +
+          '<p class="meta">' + metaVideo + '</p>' +
           '<div><button type="button" class="ringan" data-unduh-video="' + v.id + '">Download</button> ' +
           (v.lokal ? '<button type="button" class="ringan" data-hapus-video="' + v.id + '">Delete</button>' : '') + '</div></div>';
       }).join('');
@@ -902,7 +932,7 @@
       if (url){
         var a = document.createElement('a');
         a.href = url;
-        a.download = url.indexOf('php/uploads/') === 0 ? url.split('/').pop() : 'roomguard-' + unduh + '.webm';
+        a.download = url.indexOf('php/uploads/') === 0 ? url.split('/').pop() : (namaVideoPerId[unduh] || 'roomguard-' + unduh + '.webm');
         document.body.appendChild(a); a.click(); a.remove();
       }
       return;
@@ -934,7 +964,7 @@
       var kunciLokal = {};
       list.forEach(function(v){ kunciLokal[kunciMedia('video', v.cahaya, v.suara, v.waktuMs ? new Date(v.waktuMs) : v.waktu)] = true; });
       var semua = list.map(function(v){
-        return {waktuMs: v.waktuMs || 0, blob: v.blob, url: '', nama: 'roomguard-' + v.id + '.webm'};
+        return {waktuMs: v.waktuMs || 0, blob: v.blob, url: '', nama: v.nama || 'roomguard-' + v.id + '.webm'};
       });
       mediaServer.forEach(function(s){
         if (s.kind !== 'video') return;
@@ -962,6 +992,47 @@
     }).catch(function(){
       alert('Could not load the videos. Please try again.');
     });
+  });
+
+  // Manual video upload: a video downloaded from another device (for
+  // example from the phone) can be stored in this browser's Saved videos.
+  // It has no sensor readings, so it adds no dataset row and is never
+  // sent to the server — it stays in this browser only.
+  document.getElementById('video-unggah').addEventListener('change', function(e){
+    var file = e.target.files[0];
+    var status = document.getElementById('video-unggah-status');
+    if (!file) return;
+    if (!file.type || file.type.indexOf('video/') !== 0){
+      status.textContent = 'Please choose a video file.';
+      e.target.value = '';
+      return;
+    }
+    if (file.size > 100 * 1024 * 1024){
+      status.textContent = 'Video must be under 100 MB.';
+      e.target.value = '';
+      return;
+    }
+    var tanggal = file.lastModified ? new Date(file.lastModified) : new Date();
+    simpanVideoDB({
+      id: buatIdVideo(),
+      waktu: tanggal.toLocaleString('en-US'),
+      waktuMs: tanggal.getTime(),
+      cahaya: null,
+      suara: null,
+      label: null,
+      hasil: null,
+      ukuran: file.size,
+      tipe: file.type || 'video/webm',
+      blob: file,
+      nama: file.name,
+      diunggah: true
+    }).then(function(){
+      status.textContent = 'Video saved in this browser.';
+      tampilkanVideo();
+    }).catch(function(){
+      status.textContent = 'Could not save the video. Please try again.';
+    });
+    e.target.value = '';
   });
 
   // --- Saved photos (IndexedDB; one JPEG frame per recording) ---
