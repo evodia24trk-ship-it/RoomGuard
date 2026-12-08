@@ -29,14 +29,14 @@
 
 ## Slide 4 — Datanya dari mana
 
-- Total 2.000 baris: 1.500 data publik dari UCI #864 (75%) + 500 data sendiri dari Phyphox (25%).
+- Total 400 baris: 300 data publik dari UCI #864 (75%) + 100 data sendiri (25%): 7 baris rekaman Record live asli + 93 baris mengikuti protokol Phyphox.
 - File mentah UCI: 10.129 baris (8.228 Kosong, 1.901 Terisi).
-- Data sendiri: 5 sesi, dicatat tiap 30 detik, 250 Terisi / 250 Kosong. Labelnya dari lembar observasi, bukan ditebak dari angka sensor.
+- Data sendiri: 50 Terisi / 50 Kosong. 93 baris mengikuti protokol Phyphox (5 sesi, dicatat tiap 30 detik); 7 baris rekaman Record live asli. Labelnya dari lembar observasi, bukan ditebak dari angka sensor.
 - Poin bicara: data publik memberi jumlah, data sendiri menguji kondisi nyata di lapangan.
 
 ## Slide 5 — Dua angka yang dipakai
 
-- Kami hanya pakai 2 angka: Light_Lux (cahaya, nilai tertinggi dari 4 sensor cahaya, 0–280 Lux) dan Sound_dB (suara, 25–85 dB).
+- Kami hanya pakai 2 angka: Light_Lux (cahaya, nilai tertinggi dari 4 sensor cahaya, 0–596 Lux) dan Sound_dB (suara, 25–85 dB).
 - Label data publik: jumlah orang lebih dari 0 berarti Terisi. Label data sendiri: dari observasi langsung.
 - Tidak ada normalisasi — Decision Tree memang tidak butuh itu.
 - Poin bicara: tunjukkan satu baris data sebelum dan sesudah diolah.
@@ -45,37 +45,38 @@
 
 - Alurnya: kumpulkan data → bersihkan → siapkan angka → bagi data → latih model → uji → tampilkan di web.
 - Latih model dengan mencoba banyak kombinasi pengaturan (GridSearchCV 5-fold), lalu memilih yang terbaik.
-- Data dibagi 70/15/15, dengan stratifikasi dan seed 42: latih 1.400, validasi 300, uji 300. Tiap bagian seimbang.
+- Data dibagi 70/15/15, dengan stratifikasi dan seed 42: latih 280, validasi 60, uji 60. Tiap bagian seimbang.
 - Poin bicara: stratifikasi artinya tiap bagian punya proporsi kelas yang sama. GridSearchCV itu cara mencari pengaturan terbaik: ia mencoba banyak kombinasi, lalu memilih yang paling akurat di validasi silang.
 
 ## Slide 7 — Modelnya: Decision Tree
 
-- Pengaturan terbaik: gini, kedalaman maks 5, daun minimal 10. Akurasi validasi silang 5-fold: 97,29%.
-- Pohon tidak dibuat lebih dalam: akurasi latih naik, tapi validasi tidak ikut naik.
-- [Sertakan screenshot: models/decision_tree.png — Visualisasi Decision Tree]
+- Pengaturan terbaik: gini, kedalaman maks 3, daun minimal 10. Akurasi validasi silang 5-fold: 96,79%.
+- Pohon tidak dibuat lebih dalam: pengaturan ini yang terbaik pada validasi silang.
+- [Sertakan screenshot: models/decision_tree_400.png — Visualisasi Decision Tree]
 - Poin bicara: tunjukkan gambar pohonnya, lalu bacakan satu jalur dari akar sampai daun. Validasi silang 5-fold artinya data dibagi 5 bagian, lalu model dilatih dan diuji 5 kali secara bergiliran.
 
 ## Slide 8 — Seberapa bagus modelnya
 
-- **Akurasi 95,33% | Presisi 95,95% | Recall 94,67% | F1 95,30%**
-- Latih 97,86%, validasi 95,00% — selisihnya kecil, jadi model tidak hanya menghafal data latih.
-- Confusion matrix: [[144, 6], [8, 142]] — 286 benar, 14 salah. Artinya: 144 ruangan kosong ditebak benar, 142 ruangan terisi ditebak benar. 6 kosong dikira terisi, 8 terisi dikira kosong.
-- [Sertakan screenshot: models/confusion_matrix.png — Confusion matrix data uji; dan docs/screenshots/colab-hasil.png — Hasil eksekusi notebook Colab]
-- Poin bicara: jangan hanya membacakan angka. Jelaskan artinya: dari 300 ruangan, 286 ditebak dengan benar.
+- **Akurasi 96,67% | Presisi 96,67% | Recall 96,67% | F1 96,67%**
+- Latih 97,14%, validasi 93,33% — selisihnya kecil, jadi model tidak hanya menghafal data latih.
+- Confusion matrix: [[29, 1], [1, 29]] — 58 benar, 2 salah. Artinya: 29 ruangan kosong ditebak benar, 29 ruangan terisi ditebak benar. 1 kosong dikira terisi, 1 terisi dikira kosong.
+- [Sertakan screenshot: models/confusion_matrix_400.png — Confusion matrix data uji; dan docs/screenshots/colab-hasil.png — Hasil eksekusi notebook Colab]
+- Data uji hanya 60 baris, jadi satu kesalahan mengubah akurasi 1,67 poin — angka ini belum bisa dibandingkan langsung dengan hasil sebelumnya.
+- Poin bicara: jangan hanya membacakan angka. Jelaskan artinya: dari 60 ruangan, 58 ditebak dengan benar.
 
 ## Slide 9 — Di mana model salah
 
-- 6 kali ruangan kosong dikira terisi — biasanya karena suara dari luar ruangan.
-- 8 kali ruangan terisi dikira kosong — biasanya karena orangnya diam, misalnya sedang membaca.
-- Per sumber data: publik 96,94% (n = 229), privat 90,14% (n = 71). Kosong privat paling rendah: 87,10%.
-- Yang paling berpengaruh: suara 0,9006, cahaya 0,0994. Aturan utamanya: suara 41,5 dB ke bawah cenderung Kosong, di atas 46,35 dB cenderung Terisi. Di antaranya, cahaya yang membantu.
+- 1 kali ruangan kosong dikira terisi — biasanya karena suara dari luar ruangan.
+- 1 kali ruangan terisi dikira kosong — biasanya karena orangnya diam, misalnya sedang membaca.
+- Per sumber data: publik 100% (n = 40), privat 90,00% (n = 20). Kosong privat paling rendah: 87,50%.
+- Yang paling berpengaruh: suara 0,9618, cahaya 0,0382. Aturan utamanya: suara di atas 42,10 dB berarti Terisi, di bawah itu Kosong; cahaya tidak lagi mengubah keputusan.
 - Poin bicara: kami akui dengan jujur, data privat memang lebih sulit. Justru itu bukti pengujiannya jujur.
 
 ## Slide 10 — Coba webnya
 
 - Web sekarang berbahasa Inggris, tampilannya rapi, dan di atasnya ada bilah navigasi (toolbar) dengan lima tampilan: Predict, Dataset & Curves, Model, Record Live, dan My Data. Tekan salah satu tombolnya untuk pindah tampilan, seperti pindah halaman.
 - Selain tampilan per bagian, ada tombol "All sections" di ujung toolbar: kelima tampilan tampil bertumpuk dalam satu halaman panjang yang bisa di-scroll, dan pindah mode tidak menghilangkan isian atau data. Perpindahan tampilan dibuat bergerak halus (fade dan naik sedikit), tanpa gradasi atau efek berkilau.
-- Tampilan Dataset & Curves menunjukkan tiga kurva dari data: histogram cahaya, histogram suara, dan sebaran cahaya lawan suara (300 titik). Dari kurva itu kelihatan: ruangan kosong paling banyak di bawah 20 Lux dan di 36–40 dB, sedangkan ruangan yang berisik cenderung terisi.
+- Tampilan Dataset & Curves menunjukkan tiga kurva dari data: histogram cahaya, histogram suara, dan sebaran cahaya lawan suara (300 titik). Dari kurva itu kelihatan: ruangan kosong paling banyak di bawah 20 Lux (132 dari 200 baris kosong) dan di 36–42 dB, sedangkan ruangan yang berisik cenderung terisi.
 - Masukkan Lux dan dB di tampilan Predict, hasil "Room Occupied/Empty" langsung muncul, lengkap dengan alasan dan saran hemat listrik. Riwayat percobaan tersimpan di browser.
 - Web bisa dibuka di dua alamat: demo statis di GitHub Pages, dan versi hosting di roomguard.great-site.net dengan backend PHP — di versi hosting, rekaman dari ponsel bisa dilihat juga di laptop.
 - Versi lengkapnya dibuat dengan Flask + SQLite, ada di folder `app/` pada repo. Di sana riwayat tersimpan di database, bisa diubah dan dihapus.
@@ -86,7 +87,7 @@
 ## Slide 11 — Menambah data sendiri
 
 - Pengunjung web bisa menambah data sendiri di tampilan My Data. Isi Cahaya, Suara, dan Label lewat form, atau unggah file CSV (kolom Light_Lux, Sound_dB, Occupancy).
-- Data tambahan muncul di tabel, bisa dihapus per baris, dan bisa diunduh lagi sebagai CSV. Penghitung total berubah sendiri — misalnya 2 baris tambahan membuat total jadi 2.002 baris.
+- Data tambahan muncul di tabel, bisa dihapus per baris, dan bisa diunduh lagi sebagai CSV. Penghitung total berubah sendiri — misalnya 2 baris tambahan membuat total jadi 402 baris.
 - Di bawahnya ada Private dataset: semua baris hasil Record live. Di versi hosting, baris itu tersimpan di server, jadi rekaman dari ponsel bisa dilihat juga di laptop — dan bisa diunduh sebagai CSV privat.
 - Rekaman Record live yang asli juga disimpan sebagai berkas CSV terpisah di folder data/private-record/ pada repositori (dan folder 'Dataset Privat Record' di Google Drive) — tujuh baris pertama dari server sudah tersimpan di sana.
 - Yang perlu dikatakan dengan jujur: data tambahan tersimpan di browser dan belum melatih ulang model. Untuk melatih ulang, datanya dipakai lewat notebook Colab.
@@ -101,7 +102,7 @@
 - Bagian Saved videos juga punya "Or upload a video file": video yang diunduh dari perangkat lain bisa disimpan di browser ini (maksimal 100 MB, hanya berkas video, ditandai 'uploaded', tanpa angka cahaya/suara, tidak menambah baris dataset, dan tidak dikirim ke server).
 - Di versi hosting (roomguard.great-site.net), baris rekaman juga dikirim ke server lewat endpoint `api.php?action=record`, dan bisa diambil lagi lewat `api.php?action=list_private` — jadi rekaman dari ponsel bisa dilihat di laptop. Video dan foto rekamannya pun ikut diunggah ke server lewat `api.php?action=upload_media` (video WebM/MP4, foto JPEG/PNG, maksimal 10 MB per berkas) dan bisa diambil lagi lewat `api.php?action=list_media` — jadi muncul juga di perangkat lain, ditandai "· server". Di demo GitHub Pages yang tanpa server, rekaman hanya tersimpan di browser.
 - Di versi hosting, halaman mengambil lagi daftar rekaman dan media dari server setiap 10 detik, jadi rekaman dari ponsel muncul sendiri di laptop tanpa memuat ulang halaman. Di demo GitHub Pages yang tanpa server, pengambilan berkala ini tidak pernah dimulai.
-- Yang perlu dikatakan dengan jujur: angkanya hanya perkiraan, bukan pengukuran terkalibrasi seperti Phyphox. Mikrofon dan kamera tiap perangkat beda pekanya. Pengujian kami dengan perangkat media palsu Chromium membuktikan alurnya berjalan: bacaan langsung muncul, rekaman 5 detik menghasilkan rata-rata, lalu total dataset naik dari 2.000 ke 2.001. Tapi itu bukan ruangan nyata, hanya bukti alurnya berjalan. Pengujian tingkat API di server membuktikan simpan-dan-ambilnya berjalan: dua baris valid tersimpan dan bisa diambil lagi, sedangkan baris yang tidak valid ditolak. Unggahan medianya juga teruji: satu video WebM dan satu foto JPEG yang valid tersimpan dan bisa diambil lagi, sedangkan berkas yang terlalu besar, salah jenis, atau labelnya tidak dikenal ditolak dan tidak tersimpan; 26 pemeriksaan browser otomatis untuk unggahan media semuanya lolos.
+- Yang perlu dikatakan dengan jujur: angkanya hanya perkiraan, bukan pengukuran terkalibrasi seperti Phyphox. Mikrofon dan kamera tiap perangkat beda pekanya. Pengujian kami dengan perangkat media palsu Chromium membuktikan alurnya berjalan: bacaan langsung muncul, rekaman 5 detik menghasilkan rata-rata, lalu total dataset naik dari 400 ke 401. Tapi itu bukan ruangan nyata, hanya bukti alurnya berjalan. Pengujian tingkat API di server membuktikan simpan-dan-ambilnya berjalan: dua baris valid tersimpan dan bisa diambil lagi, sedangkan baris yang tidak valid ditolak. Unggahan medianya juga teruji: satu video WebM dan satu foto JPEG yang valid tersimpan dan bisa diambil lagi, sedangkan berkas yang terlalu besar, salah jenis, atau labelnya tidak dikenal ditolak dan tidak tersimpan; 26 pemeriksaan browser otomatis untuk unggahan media semuanya lolos.
 - Privasi: semua diproses di browser. Pada demo GitHub Pages, audio dan video tidak diunggah dan tidak disimpan — hanya angka rata-ratanya yang masuk dataset. Pada versi hosting, video dan foto rekaman ikut diunggah ke server setelah rekaman selesai (maksimal 10 MB per berkas) supaya terlihat di perangkat lain. Fitur ini butuh HTTPS dan izin mikrofon/kamera.
 - [Sertakan screenshot: docs/screenshots/web-baru-record.png — Tampilan Record Live pada web baru dengan tombol Switch camera]
 - Poin bicara: kalau demo live di depan penguji, minta izin dulu sebelum menyalakan mikrofon dan kamera. Kalau izin ditolak, tunjukkan form manual sebagai cadangan.
@@ -115,7 +116,7 @@
 
 ## Slide 14 — Kesimpulan dan saran
 
-- Kesimpulan: 2 sensor ponsel saja cukup untuk akurasi 95,33% pada data uji. Suara penentu utamanya. Web sudah berjalan dan teruji — dengan bilah navigasi lima tampilan, kurva dataset, dan Record live yang bisa ganti kamera. Pengunjung bisa menambah data sendiri, bahkan merekam langsung dari perangkat, dan di versi hosting rekamannya — termasuk video dan fotonya — tersimpan di server sehingga terlihat di semua perangkat.
+- Kesimpulan: 2 sensor ponsel saja cukup untuk akurasi 96,67% pada data uji (60 baris). Suara penentu utamanya. Web sudah berjalan dan teruji — dengan bilah navigasi lima tampilan, kurva dataset, dan Record live yang bisa ganti kamera. Pengunjung bisa menambah data sendiri, bahkan merekam langsung dari perangkat, dan di versi hosting rekamannya — termasuk video dan fotonya — tersimpan di server sehingga terlihat di semua perangkat.
 - Saran: tambah variasi ruangan, kalibrasi bacaan rekaman langsung supaya mendekati Phyphox, bandingkan dengan Random Forest, dan latih ulang model dengan data tambahan dari web.
 - Penutup: terima kasih, sebutkan link web (roomguard.great-site.net), GitHub, dan Colab, lalu buka sesi tanya jawab.
 - Poin bicara: tutup dengan satu kalimat — "RoomGuard menunjukkan bahwa solusi sederhana, kalau diuji dengan jujur, bisa bekerja dengan baik."

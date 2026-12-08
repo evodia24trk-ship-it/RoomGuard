@@ -1,82 +1,39 @@
 <?php
 // RoomGuard — Decision Tree model, ported 1:1 from the trained model.
-// Trained in Colab: Decision Tree (gini, max_depth=5, min_samples_leaf=10)
-// on 2,000 rows (1,500 UCI 864 + 500 Phyphox), features Light_Lux + Sound_dB.
+// Trained in Colab: Decision Tree (gini, max_depth=3, min_samples_leaf=10)
+// on 400 rows (300 UCI 864 + 100 private: 7 real Record live + 93
+// protocol-based), features Light_Lux + Sound_dB.
 // The if/else tree below was generated from the saved .pkl file, so every
 // threshold and leaf probability is exactly the trained model's —
 // predictions here match the Flask app and the Colab notebook.
 declare(strict_types=1);
 
 const METRICS = [
-    'cv_accuracy' => 0.9729,
+    'cv_accuracy' => 0.9679,
     'test' => [
-        'accuracy' => 0.9533, 'precision' => 0.9595,
-        'recall' => 0.9467, 'f1' => 0.953, 'n' => 300,
+        'accuracy' => 0.9667, 'precision' => 0.9667,
+        'recall' => 0.9667, 'f1' => 0.9667, 'n' => 60,
     ],
-    'confusion_matrix_test' => [[144, 6], [8, 142]],
-    'feature_importance' => ['Light_Lux' => 0.0994, 'Sound_dB' => 0.9006],
+    'confusion_matrix_test' => [[29, 1], [1, 29]],
+    'feature_importance' => ['Light_Lux' => 0.0382, 'Sound_dB' => 0.9618],
 ];
 
 function predict_tree(float $light, float $sound): array {
-    if ($sound <= 41.5) {
-        if ($light <= 110.5) {
-            if ($light <= 23.5) {
-                return ['label' => 'Empty', 'label_id' => 0, 'probability' => 1];
+    if ($sound <= 42.10000038146973) {
+        if ($light <= 103.0) {
+            if ($light <= 55.5) {
+                return ['label' => 'Empty', 'label_id' => 0, 'probability' => 1.0];
             } else {
-                if ($light <= 25.5) {
-                    return ['label' => 'Empty', 'label_id' => 0, 'probability' => 0.8181818181818182];
-                } else {
-                    if ($sound <= 39.85000038146973) {
-                        return ['label' => 'Empty', 'label_id' => 0, 'probability' => 0.9925925925925926];
-                    } else {
-                        return ['label' => 'Empty', 'label_id' => 0, 'probability' => 0.9591836734693877];
-                    }
-                }
+                return ['label' => 'Empty', 'label_id' => 0, 'probability' => 0.9230769230769231];
             }
         } else {
-            if ($sound <= 36.85000038146973) {
-                return ['label' => 'Empty', 'label_id' => 0, 'probability' => 1];
-            } else {
-                if ($light <= 130) {
-                    return ['label' => 'Occupied', 'label_id' => 1, 'probability' => 0.9545454545454546];
-                } else {
-                    if ($light <= 210) {
-                        return ['label' => 'Empty', 'label_id' => 0, 'probability' => 0.625];
-                    } else {
-                        return ['label' => 'Occupied', 'label_id' => 1, 'probability' => 0.8];
-                    }
-                }
-            }
+            return ['label' => 'Empty', 'label_id' => 0, 'probability' => 0.5454545454545454];
         }
     } else {
-        if ($sound <= 46.35000038146973) {
-            if ($light <= 66.5) {
-                if ($light <= 30) {
-                    return ['label' => 'Empty', 'label_id' => 0, 'probability' => 0.5714285714285714];
-                } else {
-                    return ['label' => 'Empty', 'label_id' => 0, 'probability' => 1];
-                }
-            } else {
-                if ($light <= 156.5) {
-                    return ['label' => 'Occupied', 'label_id' => 1, 'probability' => 1];
-                } else {
-                    if ($light <= 222) {
-                        return ['label' => 'Occupied', 'label_id' => 1, 'probability' => 0.6470588235294118];
-                    } else {
-                        return ['label' => 'Occupied', 'label_id' => 1, 'probability' => 0.9545454545454546];
-                    }
-                }
-            }
+        if ($light <= 23.5) {
+            return ['label' => 'Occupied', 'label_id' => 1, 'probability' => 0.8];
         } else {
-            if ($light <= 43.5) {
-                if ($sound <= 50.84999847412109) {
-                    return ['label' => 'Occupied', 'label_id' => 1, 'probability' => 0.75];
-                } else {
-                    return ['label' => 'Occupied', 'label_id' => 1, 'probability' => 1];
-                }
-            } else {
-                return ['label' => 'Occupied', 'label_id' => 1, 'probability' => 1];
-            }
+            return ['label' => 'Occupied', 'label_id' => 1, 'probability' => 1.0];
         }
     }
 }

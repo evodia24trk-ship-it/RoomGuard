@@ -103,7 +103,7 @@
 <header>
   <div class="bungkus">
     <h1>RoomGuard <svg class="bebek" viewBox="0 0 48 40" aria-hidden="true"><path d="M10 26 L3 21 L5 29 Z" fill="#f5c04e"/><ellipse cx="24" cy="27" rx="15" ry="9" fill="#f5c04e"/><circle cx="34" cy="15" r="8" fill="#f5c04e"/><path d="M41 12 h6 q3 2 0 5 l-6 1 z" fill="#d9a441"/><circle cx="36" cy="13" r="1.7" fill="#123f2b"/><ellipse cx="21" cy="27" rx="7" ry="4.5" fill="#d9a441"/></svg></h1>
-    <p>Decides if a room is occupied or empty, from light (Lux) and sound (dB). Decision Tree, trained on 2,000 rows.</p>
+    <p>Decides if a room is occupied or empty, from light (Lux) and sound (dB). Decision Tree, trained on 400 rows.</p>
     <p class="kecil" style="color:#d8e4d8">Machine Learning for IoT Workshop · <a href="https://github.com/evodia24trk-ship-it/RoomGuard">GitHub repo</a> · <a href="https://colab.research.google.com/github/evodia24trk-ship-it/RoomGuard/blob/main/notebooks/RoomGuard_UAS_Colab.ipynb">Open in Colab</a></p>
     <p class="kecil" style="color:#d8e4d8;margin-top:10px"><a href="#record">Record live</a> · <a href="#data">My Data</a></p>
   </div>
@@ -154,56 +154,56 @@
     <h2>Where the data comes from</h2>
     <table>
       <tr><th>Source</th><th>Rows</th><th>Occupied</th><th>Empty</th></tr>
-      <tr><td>Public — UCI Room Occupancy Estimation Dataset #864</td><td>1,500 (75%)</td><td>750</td><td>750</td></tr>
-      <tr><td>Private — original 500 rows (real Record live rows are replacing them — see the My Data tab)</td><td>500 (25%)</td><td>250</td><td>250</td></tr>
-      <tr><td><b>Total</b></td><td><b>2,000</b></td><td><b>1,000</b></td><td><b>1,000</b></td></tr>
+      <tr><td>Public — UCI Room Occupancy Estimation Dataset #864</td><td>300 (75%)</td><td>150</td><td>150</td></tr>
+      <tr><td>Private — 100 rows (7 real Record live + 93 protocol-based, being replaced — see the My Data tab)</td><td>100 (25%)</td><td>50</td><td>50</td></tr>
+      <tr><td><b>Total</b></td><td><b>400</b></td><td><b>200</b></td><td><b>200</b></td></tr>
     </table>
-    <p>Split: 70% training (1,400), 15% validation (300), 15% testing (300). Private labels come from a manual observation sheet every 30 seconds. Public data: <a href="https://archive.ics.uci.edu/dataset/864/room+occupancy+estimation">archive.ics.uci.edu/dataset/864</a>.</p>
-    <p class="kecil">Model: Decision Tree (gini, max depth 5, min samples per leaf 10). 5-fold cross-validation: 97.29%. Private test accuracy is 90.14% (public: 96.94%) — phone data is noisier.</p>
+    <p>Split: 70% training (280), 15% validation (60), 15% testing (60). Private data: 7 real Record live rows plus 93 rows following the Phyphox protocol, being replaced by real recordings. Public data: <a href="https://archive.ics.uci.edu/dataset/864/room+occupancy+estimation">archive.ics.uci.edu/dataset/864</a>.</p>
+    <p class="kecil">Model: Decision Tree (gini, max depth 3, min samples per leaf 10). 5-fold cross-validation: 96.79%. Private test accuracy is 90.00% (public: 100%) — phone data is noisier.</p>
   </section>
   <section class="kartu" id="kurva">
     <h2>Dataset curves</h2>
-    <p>What the 2,000 rows look like. Green is Occupied, gold is Empty.</p>
+    <p>What the 400 rows look like. Green is Occupied, gold is Empty.</p>
     <h3>Light (Lux) — how bright each room was</h3>
     <canvas id="grafik-cahaya" class="grafik" width="640" height="260" aria-label="Histogram of light levels for occupied and empty rooms"></canvas>
     <p class="legenda"><span class="titik hijau"></span>Occupied <span class="titik kuning"></span>Empty</p>
-    <p class="kecil">Empty rooms are mostly dark: 631 of 1,000 empty rows are below 20 Lux. Occupied rooms spread across the whole range.</p>
+    <p class="kecil">Empty rooms are mostly dark: 132 of 200 empty rows are below 20 Lux. Occupied rooms spread across the whole range.</p>
     <h3>Sound (dB) — how loud each room was</h3>
     <canvas id="grafik-suara" class="grafik" width="640" height="260" aria-label="Histogram of sound levels for occupied and empty rooms"></canvas>
     <p class="legenda"><span class="titik hijau"></span>Occupied <span class="titik kuning"></span>Empty</p>
-    <p class="kecil">Empty rooms stay quiet (mostly 36–40 dB). Occupied rooms are louder and spread wider, up to 76 dB.</p>
+    <p class="kecil">Empty rooms stay quiet (mostly 36–42 dB). Occupied rooms are louder and spread wider, up to 74 dB.</p>
     <h3>Light vs sound — every room in one picture</h3>
     <canvas id="grafik-sebar" class="grafik" width="640" height="300" aria-label="Scatter plot of light versus sound, coloured by occupied or empty"></canvas>
     <p class="legenda"><span class="titik hijau"></span>Occupied <span class="titik kuning"></span>Empty</p>
-    <p class="kecil">300 rooms sampled from the 2,000 rows (150 occupied, 150 empty). Loud rooms are occupied; quiet, dark rooms are empty — the overlap in the middle is why a decision tree is needed.</p>
+    <p class="kecil">300 rooms sampled from the 400 rows (150 occupied, 150 empty). Loud rooms are occupied; quiet, dark rooms are empty — the overlap in the middle is why a decision tree is needed.</p>
   </section>
   </div>
 
   <div class="pandangan" id="view-model">
 <section class="kartu">
     <h2>How good is the model</h2>
-    <p>Test data (300 rows): 286 correct.</p>
+    <p>Test data (60 rows): 58 correct.</p>
     <div class="angka">
-      <div class="stat"><b>95.33%</b><span>Accuracy (test data)</span></div>
-      <div class="stat"><b>95.95%</b><span>Precision</span></div>
-      <div class="stat"><b>94.67%</b><span>Recall</span></div>
-      <div class="stat"><b>95.30%</b><span>F1-score</span></div>
+      <div class="stat"><b>96.67%</b><span>Accuracy (test data)</span></div>
+      <div class="stat"><b>96.67%</b><span>Precision</span></div>
+      <div class="stat"><b>96.67%</b><span>Recall</span></div>
+      <div class="stat"><b>96.67%</b><span>F1-score</span></div>
     </div>
-    <div class="bar-metrik"><span>Accuracy</span><div class="bar-metrik-luar"><div class="bar-metrik-dalam" style="width:95.33%"></div></div><b>95.33%</b></div>
-    <div class="bar-metrik"><span>Precision</span><div class="bar-metrik-luar"><div class="bar-metrik-dalam" style="width:95.95%"></div></div><b>95.95%</b></div>
-    <div class="bar-metrik"><span>Recall</span><div class="bar-metrik-luar"><div class="bar-metrik-dalam" style="width:94.67%"></div></div><b>94.67%</b></div>
-    <div class="bar-metrik"><span>F1-score</span><div class="bar-metrik-luar"><div class="bar-metrik-dalam" style="width:95.30%"></div></div><b>95.30%</b></div>
-    <h3>Confusion matrix (test data, n = 300)</h3>
-    <div class="matriks-grid" role="img" aria-label="Confusion matrix: 144 empty rooms predicted empty, 6 empty rooms predicted occupied, 8 occupied rooms predicted empty, 142 occupied rooms predicted occupied">
+    <div class="bar-metrik"><span>Accuracy</span><div class="bar-metrik-luar"><div class="bar-metrik-dalam" style="width:96.67%"></div></div><b>96.67%</b></div>
+    <div class="bar-metrik"><span>Precision</span><div class="bar-metrik-luar"><div class="bar-metrik-dalam" style="width:96.67%"></div></div><b>96.67%</b></div>
+    <div class="bar-metrik"><span>Recall</span><div class="bar-metrik-luar"><div class="bar-metrik-dalam" style="width:96.67%"></div></div><b>96.67%</b></div>
+    <div class="bar-metrik"><span>F1-score</span><div class="bar-metrik-luar"><div class="bar-metrik-dalam" style="width:96.67%"></div></div><b>96.67%</b></div>
+    <h3>Confusion matrix (test data, n = 60)</h3>
+    <div class="matriks-grid" role="img" aria-label="Confusion matrix: 29 empty rooms predicted empty, 1 empty room predicted occupied, 1 occupied room predicted empty, 29 occupied rooms predicted occupied">
       <div class="matriks-kepala"></div><div class="matriks-kepala">Predicted Empty</div><div class="matriks-kepala">Predicted Occupied</div>
-      <div class="matriks-kepala">Actually Empty</div><div class="matriks-sel benar">144</div><div class="matriks-sel salah">6</div>
-      <div class="matriks-kepala">Actually Occupied</div><div class="matriks-sel salah">8</div><div class="matriks-sel benar">142</div>
+      <div class="matriks-kepala">Actually Empty</div><div class="matriks-sel benar">29</div><div class="matriks-sel salah">1</div>
+      <div class="matriks-kepala">Actually Occupied</div><div class="matriks-sel salah">1</div><div class="matriks-sel benar">29</div>
     </div>
-    <p class="kecil">6 empty rooms read as occupied, 8 occupied rooms read as empty. Errors are mostly on the private data: a bright empty room, or a quiet occupied room.</p>
+    <p class="kecil">1 empty room read as occupied, 1 occupied room read as empty. Both errors are on protocol rows: a bright empty room just above the sound threshold, and a quiet occupied room. The test set is only 60 rows, so one error moves accuracy by 1.67 points.</p>
     <h3>What matters most</h3>
-    <p>Sound 90.06% · Light 9.94%. Sound above 46.35 dB means occupied right away; below 41.5 dB, light decides.</p>
-    <div class="bar-metrik"><span>Sound</span><div class="bar-metrik-luar"><div class="bar-metrik-dalam" style="width:90.06%"></div></div><b>90.06%</b></div>
-    <div class="bar-metrik"><span>Light</span><div class="bar-metrik-luar"><div class="bar-metrik-dalam" style="width:9.94%"></div></div><b>9.94%</b></div>
+    <p>Sound 96.18% · Light 3.82%. Sound above 42.10 dB means occupied right away; below that, empty.</p>
+    <div class="bar-metrik"><span>Sound</span><div class="bar-metrik-luar"><div class="bar-metrik-dalam" style="width:96.18%"></div></div><b>96.18%</b></div>
+    <div class="bar-metrik"><span>Light</span><div class="bar-metrik-luar"><div class="bar-metrik-dalam" style="width:3.82%"></div></div><b>3.82%</b></div>
 
   </section>
   </div>
@@ -327,19 +327,11 @@
   var daftarRiwayat = document.getElementById('riwayat');
 
   function klasifikasi(cahaya, suara){
-    // Trained Decision Tree rules (gini, max_depth 5).
-    if (suara <= 41.5){
-      if (cahaya <= 110.5){ return {kelas:'Kosong', alasan:'Sound is ' + suara + ' dB, still below 41.5 dB, and light is only ' + cahaya + ' Lux, so the room reads as empty.'}; }
-      if (suara <= 36.85){ return {kelas:'Kosong', alasan:'The light is bright (' + cahaya + ' Lux), but the sound is only ' + suara + ' dB — too quiet for an occupied room.'}; }
-      if (cahaya <= 130){ return {kelas:'Terisi', alasan:'Sound ' + suara + ' dB is above 36.85 dB, and light ' + cahaya + ' Lux fits a room in use.'}; }
-      if (cahaya <= 210){ return {kelas:'Kosong', alasan:'The light is very bright (' + cahaya + ' Lux) but the sound is only ' + suara + ' dB — most likely an empty room that just happens to be bright.'}; }
-      return {kelas:'Terisi', alasan:'Sound at ' + suara + ' dB and light at ' + cahaya + ' Lux are both high, so the room reads as occupied.'};
-    }
-    if (suara <= 46.35){
-      if (cahaya <= 66.5){ return {kelas:'Kosong', alasan:'Sound ' + suara + ' dB is just above 41.5 dB and light is only ' + cahaya + ' Lux — not enough to call it occupied.'}; }
-      return {kelas:'Terisi', alasan:'Sound at ' + suara + ' dB is above 41.5 dB and light at ' + cahaya + ' Lux is bright enough, so the room reads as occupied.'};
-    }
-    return {kelas:'Terisi', alasan:'Sound ' + suara + ' dB is above 46.35 dB — occupied right away.'};
+    // Trained Decision Tree rules (gini, max_depth 3, 400 rows).
+    // The tree effectively uses one threshold: sound above 42.10 dB
+    // means occupied; below it, empty (light does not change the call).
+    if (suara > 42.10){ return {kelas:'Terisi', alasan:'Sound at ' + suara + ' dB is above 42.10 dB — occupied right away.'}; }
+    return {kelas:'Kosong', alasan:'Sound is ' + suara + ' dB, still below 42.10 dB, so the room reads as empty.'};
   }
 
   function terjemahKelas(kelas){ return kelas === 'Terisi' ? 'Occupied' : 'Empty'; }
@@ -452,7 +444,7 @@
   function tampilkanDataset(){
     var data = muatDataset();
     var terisi = data.filter(function(d){ return d.label === 'Terisi'; }).length;
-    penghitung.textContent = 'Initial dataset: 2,000 rows (1,000 Occupied / 1,000 Empty). Added data: ' + data.length + ' row' + (data.length === 1 ? '' : 's') + ' (' + terisi + ' Occupied / ' + (data.length - terisi) + ' Empty). Total: ' + (2000 + data.length).toLocaleString('en-US') + ' rows.';
+    penghitung.textContent = 'Initial dataset: 400 rows (200 Occupied / 200 Empty). Added data: ' + data.length + ' row' + (data.length === 1 ? '' : 's') + ' (' + terisi + ' Occupied / ' + (data.length - terisi) + ' Empty). Total: ' + (400 + data.length).toLocaleString('en-US') + ' rows.';
     if (!data.length){ tabelTambah.innerHTML = '<p class="kecil">No added data yet.</p>'; return; }
     var html = '<table><tr><th>No</th><th>Light (Lux)</th><th>Sound (dB)</th><th>Label</th><th></th></tr>';
     data.forEach(function(d, i){
@@ -587,7 +579,7 @@
   function tampilkanPrivat(){
     var data = gabungPrivat();
     var terisi = data.filter(function(d){ return d.label === 'Terisi'; }).length;
-    penghitungPrivat.textContent = 'Original private dataset: 500 rows (250 Occupied / 250 Empty). Recorded' + (modeServer ? ' (this browser + server)' : ' here') + ': ' + data.length + ' row' + (data.length === 1 ? '' : 's') + ' (' + terisi + ' Occupied / ' + (data.length - terisi) + ' Empty). Private total: ' + (500 + data.length).toLocaleString('en-US') + ' rows.';
+    penghitungPrivat.textContent = 'Original private dataset: 100 rows (50 Occupied / 50 Empty). Recorded' + (modeServer ? ' (this browser + server)' : ' here') + ': ' + data.length + ' row' + (data.length === 1 ? '' : 's') + ' (' + terisi + ' Occupied / ' + (data.length - terisi) + ' Empty). Private total: ' + (100 + data.length).toLocaleString('en-US') + ' rows.';
     if (!data.length){ tabelPrivat.innerHTML = '<p class="kecil">No private recordings yet.</p>'; return; }
     var html = '<table><tr><th>No</th><th>Light (Lux)</th><th>Sound (dB)</th><th>Label</th><th></th></tr>';
     data.forEach(function(d, i){
@@ -1796,7 +1788,7 @@
 </script>
 
 <script>
-var DATA_KURVA = {"luxTepi":[0,20,40,60,80,100,120,140,160,180,200,220,240,260,280,300,320,340,360,380,400,420],"luxTerisi":[21,62,28,9,12,94,100,16,57,137,27,223,125,62,3,10,6,2,3,2,1],"luxKosong":[631,159,87,53,23,5,4,5,11,6,5,7,3,1,0,0,0,0,0,0,0],"dbTepi":[26,28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,58,60,62,64,66,68,70,72,74,76,78,80],"dbTerisi":[0,0,0,0,1,17,36,35,52,40,37,53,62,62,80,88,98,74,83,47,36,46,43,7,2,1,0],"dbKosong":[0,19,21,30,84,244,353,209,22,9,5,2,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0],"sebar":[[0,40.0,0],[32,38.0,0],[253,60.2,1],[177,40.8,1],[227,57.3,1],[232,63.8,1],[57,58.8,1],[264,66.0,1],[0,35.6,0],[55,38.1,0],[249,59.6,1],[119,51.1,1],[227,56.4,1],[124,42.3,1],[50,55.8,1],[0,36.9,0],[0,38.1,0],[12,35.6,0],[0,36.9,0],[188,69.6,1],[123,40.0,1],[27,39.1,1],[0,36.9,0],[236,46.8,1],[128,38.9,0],[0,39.1,0],[24,40.0,1],[0,36.9,0],[0,35.6,0],[45,40.0,0],[56,53.1,1],[242,43.5,1],[0,36.9,0],[0,35.6,0],[0,36.9,0],[0,38.1,0],[0,35.6,0],[0,36.9,0],[35,56.3,1],[248,63.5,1],[0,40.0,0],[231,51.1,1],[163,36.7,0],[43,48.0,0],[119,66.8,1],[0,39.1,0],[0,36.9,0],[0,38.1,0],[0,38.1,0],[46,35.4,0],[0,38.1,0],[175,60.3,1],[0,36.9,0],[233,44.6,1],[278,68.6,1],[242,55.3,1],[0,35.6,0],[0,36.9,0],[0,35.6,0],[0,36.9,0],[3,35.3,0],[120,48.3,1],[239,65.4,1],[239,69.9,1],[118,44.1,1],[238,65.4,1],[120,40.0,1],[228,48.0,1],[124,64.2,1],[277,64.6,1],[0,38.1,0],[236,63.2,1],[136,40.5,0],[0,40.0,0],[0,36.9,0],[266,56.8,1],[28,36.2,0],[0,36.9,0],[44,40.8,0],[124,55.8,1],[27,40.8,0],[236,54.6,1],[119,46.4,1],[0,35.6,0],[238,36.9,1],[226,52.5,1],[0,36.9,0],[191,50.6,1],[234,69.2,1],[28,40.0,0],[0,38.1,0],[0,38.1,0],[266,68.8,1],[3,38.4,0],[9,35.4,0],[277,52.0,1],[0,39.1,0],[235,71.0,1],[73,40.0,0],[119,50.1,1],[33,38.1,0],[228,62.4,1],[18,41.6,1],[46,40.8,0],[150,36.9,0],[230,53.1,1],[222,67.7,1],[0,38.1,0],[180,57.1,1],[36,55.6,1],[206,71.2,1],[180,39.1,1],[260,42.0,1],[120,49.5,1],[278,58.8,1],[0,36.9,0],[119,47.6,1],[50,37.2,0],[0,36.9,0],[192,52.3,1],[214,40.1,1],[185,65.6,1],[17,39.7,0],[0,36.9,0],[0,35.6,0],[118,42.3,1],[239,66.8,1],[51,39.1,0],[0,35.6,0],[0,40.0,0],[163,65.2,1],[235,64.6,1],[0,38.1,0],[315,66.4,1],[236,47.2,1],[80,57.1,1],[40,54.7,1],[0,38.1,0],[3,38.5,0],[115,37.9,0],[236,58.1,1],[230,60.8,1],[0,39.1,0],[177,50.6,1],[0,38.1,0],[34,34.3,0],[0,36.9,0],[254,68.3,1],[2,39.1,0],[239,62.2,1],[210,46.4,1],[0,39.1,0],[119,53.4,1],[0,36.9,0],[23,31.4,0],[236,71.3,1],[249,51.8,1],[50,67.7,1],[0,36.9,0],[185,57.8,1],[116,36.9,1],[249,57.6,1],[4,35.6,0],[195,66.2,1],[0,36.9,0],[10,40.0,0],[176,39.1,1],[48,40.0,0],[236,62.9,1],[0,38.1,0],[0,36.9,0],[0,38.1,0],[0,36.9,0],[0,39.1,0],[52,61.5,1],[325,43.3,1],[12,38.1,0],[35,70.1,1],[239,61.6,1],[24,35.0,0],[111,38.0,0],[239,67.8,1],[118,38.1,1],[0,38.1,0],[277,54.2,1],[0,40.0,0],[0,36.9,0],[51,38.1,0],[246,49.2,1],[158,50.3,1],[48,40.0,0],[117,61.7,1],[57,48.9,1],[31,38.1,0],[20,37.0,0],[179,58.5,1],[54,38.1,0],[0,38.1,0],[176,59.5,1],[0,40.0,0],[0,38.1,0],[32,58.9,1],[35,54.8,1],[185,61.3,1],[183,52.9,1],[187,53.0,1],[32,39.1,0],[0,38.1,0],[90,34.7,0],[216,59.1,1],[45,39.1,0],[234,58.7,1],[176,42.3,1],[0,35.6,0],[20,62.7,1],[188,58.1,1],[119,46.8,1],[183,48.0,1],[227,55.4,1],[229,42.0,1],[0,40.0,0],[119,38.1,1],[3,43.8,0],[0,40.0,0],[14,56.0,1],[0,36.9,0],[30,55.1,1],[117,42.9,1],[0,38.1,0],[249,62.4,1],[0,38.1,0],[254,54.8,1],[31,45.6,0],[0,39.1,0],[39,45.4,0],[75,39.1,0],[25,31.1,0],[27,40.8,0],[64,29.6,0],[161,36.4,1],[15,60.8,1],[124,46.4,1],[0,36.9,0],[53,38.1,0],[0,40.0,0],[0,39.1,0],[252,71.2,1],[243,57.5,1],[0,38.1,0],[304,64.8,1],[234,55.6,1],[65,38.1,0],[185,50.9,1],[50,39.1,0],[249,56.3,1],[0,39.1,0],[0,36.9,0],[233,30.7,0],[252,63.5,1],[179,51.1,1],[275,58.4,1],[180,44.6,1],[119,44.1,1],[65,38.1,0],[0,38.1,0],[120,38.1,1],[0,40.0,0],[33,41.9,0],[25,28.0,0],[331,56.4,1],[0,50.6,0],[119,41.6,1],[44,38.1,0],[20,36.7,0],[332,56.4,1],[118,39.1,1],[121,59.9,1],[0,36.9,0],[20,36.9,0],[50,51.4,1],[23,48.0,1],[269,69.6,1],[5,40.0,0],[55,36.8,0],[0,40.0,0],[0,36.9,0],[3,31.0,0],[199,56.5,1],[198,47.9,1],[233,54.0,1],[56,43.5,0],[0,39.1,0],[123,36.9,1],[171,42.3,0],[23,31.3,0],[248,43.5,1],[0,38.1,0],[84,57.2,1],[0,40.8,0],[15,58.8,1]]};
+var DATA_KURVA = {"luxTepi": [0, 20, 40, 60, 80, 100, 120, 140, 160, 180, 200, 220, 240, 260, 280, 300, 320, 340, 360, 380, 400, 420, 440, 460, 480, 500, 520, 540, 560, 580, 600], "luxTerisi": [5, 16, 4, 0, 2, 11, 21, 3, 13, 27, 3, 50, 22, 14, 2, 1, 1, 0, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2], "luxKosong": [132, 23, 20, 14, 1, 0, 1, 2, 3, 1, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], "dbTepi": [24, 26, 28, 30, 32, 34, 36, 38, 40, 42, 44, 46, 48, 50, 52, 54, 56, 58, 60, 62, 64, 66, 68, 70, 72, 74, 76, 78, 80], "dbTerisi": [0, 0, 0, 0, 0, 0, 2, 7, 2, 9, 15, 6, 12, 15, 10, 24, 20, 15, 13, 14, 9, 8, 10, 8, 0, 1, 0, 0], "dbKosong": [1, 0, 3, 1, 4, 19, 51, 73, 45, 2, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "sebar": [[56, 36.9, 0], [0, 40.0, 0], [236, 51.7, 1], [0, 39.1, 0], [15, 43.8, 0], [162, 58.1, 1], [239, 58.3, 1], [32, 28.0, 0], [254, 68.3, 1], [88, 35.6, 0], [38, 38.1, 0], [0, 39.1, 0], [0, 36.9, 0], [179, 65.7, 1], [0, 39.1, 0], [10, 41.4, 0], [205, 66.0, 1], [262, 69.5, 1], [24, 42.3, 1], [0, 36.9, 0], [0, 35.6, 0], [0, 39.1, 0], [27, 32.9, 0], [72, 40.0, 0], [3, 37.3, 0], [0, 39.1, 0], [180, 46.4, 1], [123, 59.8, 1], [21, 40.0, 0], [7, 66.1, 1], [22, 43.5, 1], [197, 63.0, 1], [234, 56.0, 1], [20, 37.0, 0], [0, 39.1, 0], [55, 40.0, 0], [0, 38.1, 0], [23, 51.9, 1], [0, 36.9, 0], [120, 55.4, 1], [5, 66.9, 1], [254, 63.6, 1], [277, 64.6, 1], [315, 66.4, 1], [0, 38.1, 0], [118, 45.1, 1], [0, 35.6, 0], [33, 57.4, 1], [16, 36.9, 0], [56, 38.1, 1], [198, 69.7, 1], [150, 43.7, 1], [30, 39.7, 0], [234, 55.6, 1], [235, 44.6, 1], [177, 55.7, 1], [145, 42.5, 1], [236, 68.0, 1], [0, 40.0, 0], [0, 40.0, 0], [249, 66.9, 1], [0, 36.9, 0], [37, 38.1, 0], [0, 36.9, 0], [195, 55.8, 1], [12, 39.1, 0], [47, 36.2, 0], [277, 50.7, 1], [177, 48.6, 1], [0, 36.9, 0], [33, 51.1, 1], [19, 37.0, 0], [21, 42.3, 1], [18, 38.1, 0], [195, 64.3, 1], [124, 44.6, 1], [153, 34.9, 0], [46, 40.8, 0], [237, 52.0, 1], [0, 38.1, 0], [287, 45.5, 1], [123, 59.4, 1], [57, 36.5, 0], [0, 36.9, 0], [596, 25.0, 0], [0, 40.0, 0], [226, 59.3, 1], [234, 56.9, 1], [0, 36.9, 0], [0, 36.9, 0], [0, 39.1, 0], [124, 54.8, 1], [62, 32.4, 0], [236, 63.7, 1], [234, 47.2, 1], [236, 68.6, 1], [238, 36.9, 1], [50, 36.9, 0], [0, 50.6, 0], [186, 52.7, 1], [235, 49.8, 1], [50, 74.4, 1], [33, 39.1, 0], [2, 40.0, 0], [227, 46.4, 1], [180, 42.9, 1], [0, 35.6, 0], [0, 38.1, 0], [285, 45.1, 1], [9, 34.5, 0], [0, 36.9, 0], [0, 38.1, 0], [0, 39.1, 0], [0, 38.1, 0], [63, 40.5, 0], [207, 38.0, 1], [20, 36.9, 0], [103, 62.1, 1], [9, 40.5, 0], [0, 36.9, 0], [236, 62.9, 1], [268, 44.6, 1], [123, 40.0, 1], [29, 54.0, 1], [41, 38.1, 0], [0, 39.1, 0], [244, 48.0, 1], [0, 38.1, 0], [0, 38.1, 0], [0, 38.1, 0], [0, 36.9, 0], [234, 58.0, 1], [3, 35.3, 0], [119, 38.1, 1], [269, 69.6, 1], [0, 38.1, 0], [0, 36.9, 0], [55, 54.3, 1], [234, 36.8, 0], [51, 39.1, 0], [206, 71.2, 1], [243, 56.9, 1], [235, 54.3, 1], [31, 63.7, 1], [75, 39.1, 0], [124, 58.1, 1], [46, 38.6, 0], [48, 40.0, 0], [272, 56.9, 1], [230, 45.9, 1], [119, 49.2, 1], [0, 36.9, 0], [10, 38.1, 0], [253, 57.4, 1], [0, 36.9, 0], [65, 38.1, 0], [47, 40.1, 0], [0, 36.9, 0], [33, 30.2, 0], [124, 55.3, 1], [0, 40.0, 0], [242, 50.1, 1], [124, 55.8, 1], [18, 37.6, 0], [187, 59.3, 1], [0, 36.9, 0], [1, 38.1, 0], [234, 54.3, 1], [0, 35.6, 0], [36, 51.1, 1], [0, 38.1, 0], [118, 38.1, 1], [234, 65.5, 1], [156, 46.8, 1], [120, 53.1, 1], [0, 38.1, 0], [235, 69.4, 1], [332, 56.4, 1], [14, 39.5, 0], [0, 40.0, 0], [117, 45.6, 1], [0, 40.0, 0], [171, 37.5, 0], [389, 60.7, 1], [0, 38.1, 0], [184, 69.5, 1], [0, 36.9, 0], [242, 61.4, 1], [239, 69.9, 1], [0, 40.0, 0], [0, 40.8, 0], [236, 53.4, 1], [244, 59.4, 1], [0, 40.0, 0], [0, 40.0, 0], [12, 39.1, 0], [0, 36.9, 0], [37, 28.8, 0], [59, 38.1, 0], [0, 36.9, 0], [0, 36.9, 0], [27, 38.1, 0], [0, 40.0, 0], [177, 51.2, 1], [248, 57.6, 1], [236, 71.2, 1], [33, 41.9, 0], [364, 48.7, 1], [0, 40.0, 0], [234, 50.6, 1], [180, 45.6, 1], [392, 64.3, 1], [116, 45.6, 1], [183, 58.6, 1], [0, 38.1, 0], [237, 50.4, 1], [0, 39.1, 0], [0, 38.1, 0], [235, 53.3, 1], [7, 35.7, 0], [270, 61.6, 1], [180, 38.1, 1], [0, 35.6, 0], [183, 57.9, 1], [0, 40.0, 0], [192, 54.0, 1], [150, 36.9, 0], [37, 50.6, 1], [0, 39.1, 0], [45, 38.1, 0], [136, 40.5, 0], [0, 38.1, 0], [236, 51.8, 1], [3, 34.9, 0], [275, 43.5, 1], [235, 48.6, 1], [0, 35.6, 0], [268, 53.1, 1], [4, 39.2, 0], [53, 36.9, 0], [161, 62.1, 1], [0, 36.9, 0], [0, 35.6, 0], [0, 38.1, 0], [23, 55.6, 1], [233, 54.0, 1], [0, 38.1, 0], [236, 63.2, 1], [239, 60.8, 1], [235, 65.5, 1], [0, 38.1, 0], [116, 54.5, 1], [42, 39.4, 0], [63, 35.1, 0], [47, 38.1, 0], [118, 62.4, 1], [228, 59.6, 1], [595, 46.5, 1], [199, 42.9, 1], [0, 35.6, 0], [186, 68.4, 1], [0, 40.0, 0], [228, 48.0, 1], [123, 64.2, 1], [177, 50.2, 1], [0, 40.0, 0], [244, 57.9, 1], [0, 40.0, 0], [3, 36.3, 0], [39, 57.8, 1], [248, 71.3, 1], [245, 54.6, 1], [176, 60.2, 1], [237, 52.9, 1], [30, 39.1, 0], [139, 45.0, 1], [0, 36.9, 0], [271, 61.2, 1], [0, 36.9, 0], [274, 44.6, 1], [232, 55.6, 1], [0, 40.0, 0], [236, 57.1, 1], [180, 63.3, 1], [242, 55.3, 1], [33, 38.0, 0], [19, 50.1, 1], [0, 36.9, 0], [192, 48.6, 1], [250, 57.1, 1], [56, 40.0, 0], [6, 34.3, 0], [180, 56.1, 1], [73, 40.8, 0], [239, 61.1, 1], [33, 55.3, 1], [0, 38.1, 0], [242, 60.5, 1], [124, 64.2, 1], [231, 57.6, 1]]};
 </script>
 <script>
 (function(){
@@ -1932,10 +1924,10 @@ var DATA_KURVA = {"luxTepi":[0,20,40,60,80,100,120,140,160,180,200,220,240,260,2
     var ctx = g.ctx, W = g.lebar, H = g.tinggi;
     var m = {kiri: 38, kanan: 10, atas: 10, bawah: 26};
     var pw = W - m.kiri - m.kanan, ph = H - m.atas - m.bawah;
-    var xMin = 0, xMaks = 420, yMin = 25, yMaks = 80;
+    var xMin = 0, xMaks = 600, yMin = 25, yMaks = 80;
     ctx.strokeStyle = GARIS; ctx.fillStyle = ABU; ctx.font = '11px Georgia, serif';
     var gx, gy;
-    for (gx = 0; gx <= 400; gx += 100){
+    for (gx = 0; gx <= 600; gx += 100){
       var x = m.kiri + pw * (gx - xMin) / (xMaks - xMin);
       ctx.beginPath(); ctx.moveTo(x, m.atas); ctx.lineTo(x, m.atas + ph); ctx.stroke();
       ctx.textAlign = 'center'; ctx.fillText(String(gx), x, H - 10);

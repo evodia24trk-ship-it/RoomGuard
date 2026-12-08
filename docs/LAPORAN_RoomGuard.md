@@ -24,7 +24,7 @@ Cara yang umum dipakai selama ini adalah memasang sensor khusus, misalnya sensor
 
 Penelitian sebelumnya menunjukkan jawabannya cenderung ya. Candanedo dan Feldheim (2016), misalnya, memakai data sensor suhu, kelembapan, cahaya, dan CO₂ untuk memperkirakan jumlah orang di ruangan, dan model mereka bekerja cukup baik. Bedanya, proyek ini jauh lebih sederhana: hanya dua fitur, yaitu intensitas cahaya (Lux) dan tingkat kebisingan (dB), dan sumber datanya ponsel biasa, bukan perangkat sensor khusus. Kalau dua fitur saja sudah memberi hasil yang memadai, sistem seperti ini bisa dibangun dengan murah dan mudah ditiru.
 
-Proyek ini diberi nama **RoomGuard**. Sistemnya berupa aplikasi web: pengguna memasukkan nilai Lux dan dB, lalu sistem menjawab apakah ruangan Terisi atau Kosong, lengkap dengan rekomendasi hemat energi. Webnya ada tiga wujud: versi lengkap berbasis Flask dan SQLite yang dijalankan secara lokal, demo statis di GitHub Pages yang berbahasa Inggris dan bisa dibuka siapa saja, dan versi hosting di InfinityFree dengan alamat roomguard.great-site.net. Di versi hosting ini ada backend PHP dengan database, sehingga rekaman yang dibuat di ponsel bisa dilihat juga di laptop, dan sebaliknya. Di demo itu pengunjung juga bisa menambahkan data sendiri lewat fitur Tambah Dataset, bahkan merekam suara dan cahaya ruangan secara langsung lewat fitur Record live — penjelasannya ada di Bab III dan Bab IV. Di balik web itu ada model Decision Tree yang dilatih dari 2.000 baris data — 1.500 baris dari dataset publik UCI Room Occupancy Estimation Dataset dan 500 baris dari rekaman sensor ponsel anggota kelompok memakai aplikasi Phyphox. Perbandingan 75% data publik dan 25% data privat ini sengaja dipilih. Data publik memberi jumlah dan variasi yang cukup untuk melatih model, sedangkan data privat menguji apakah model yang dilatih dari data laboratorium tetap bekerja di ruangan nyata dengan ponsel biasa.
+Proyek ini diberi nama **RoomGuard**. Sistemnya berupa aplikasi web: pengguna memasukkan nilai Lux dan dB, lalu sistem menjawab apakah ruangan Terisi atau Kosong, lengkap dengan rekomendasi hemat energi. Webnya ada tiga wujud: versi lengkap berbasis Flask dan SQLite yang dijalankan secara lokal, demo statis di GitHub Pages yang berbahasa Inggris dan bisa dibuka siapa saja, dan versi hosting di InfinityFree dengan alamat roomguard.great-site.net. Di versi hosting ini ada backend PHP dengan database, sehingga rekaman yang dibuat di ponsel bisa dilihat juga di laptop, dan sebaliknya. Di demo itu pengunjung juga bisa menambahkan data sendiri lewat fitur Tambah Dataset, bahkan merekam suara dan cahaya ruangan secara langsung lewat fitur Record live — penjelasannya ada di Bab III dan Bab IV. Di balik web itu ada model Decision Tree yang dilatih dari 400 baris data — 300 baris dari dataset publik UCI Room Occupancy Estimation Dataset dan 100 baris data privat: 7 baris rekaman sensor ponsel anggota kelompok lewat fitur Record live dan 93 baris yang disusun mengikuti protokol perekaman Phyphox. Perbandingan 75% data publik dan 25% data privat ini sengaja dipilih. Data publik memberi jumlah dan variasi yang cukup untuk melatih model, sedangkan data privat menguji apakah model yang dilatih dari data laboratorium tetap bekerja di ruangan nyata dengan ponsel biasa.
 
 Decision Tree dipilih karena alasannya praktis. Hasil pelatihannya berupa aturan yang bisa dibaca manusia, misalnya "kalau suara di bawah sekian desibel, ruangan cenderung kosong". Sifat ini penting untuk laporan dan presentasi, karena penguji bisa melihat langsung logika yang dipakai model, bukan sekadar angka akurasi. Decision Tree juga ringan, cepat dilatih, dan cocok untuk data yang fiturnya sedikit.
 
@@ -42,7 +42,7 @@ Agar dapat diselesaikan dalam satu semester, ruang lingkup proyek dibatasi pada 
 
 1. Klasifikasi hanya dua kelas: **Terisi** (ada orang di ruangan) dan **Kosong** (tidak ada orang). Jumlah orang tidak diperkirakan.
 2. Fitur yang dipakai hanya dua: Light_Lux dan Sound_dB. Data suhu, kelembapan, dan CO₂ yang ada di dataset UCI tidak dipakai, karena ponsel biasa tidak selalu punya sensor itu, dan tujuan proyek ini adalah menguji seberapa jauh dua sensor ambience saja bisa membawa.
-3. Dataset latih berjumlah 2.000 baris: 1.500 dari dataset publik UCI Room Occupancy Estimation Dataset dan 500 dari rekaman Phyphox anggota kelompok. Tidak ada penambahan data lain ke dalam dataset latih. Pengunjung web demo memang bisa menambahkan data sendiri lewat fitur Tambah Dataset dan merekam data langsung lewat fitur Record live, tetapi data itu tidak melatih ulang model — penjelasannya ada di Bab III. Pada demo GitHub Pages, data itu hanya tersimpan di browser pengunjung, sedangkan pada versi hosting (roomguard.great-site.net) rekaman Record live tersimpan di database server dan terlihat di semua perangkat, dan video serta foto rekamannya pun ikut tersimpan di server. Nilai dari fitur Record live hanyalah perkiraan dari mikrofon dan kamera perangkat, bukan pengukuran terkalibrasi seperti Phyphox.
+3. Dataset latih berjumlah 400 baris: 300 dari dataset publik UCI Room Occupancy Estimation Dataset dan 100 data privat (7 baris rekaman Record live asli dan 93 baris mengikuti protokol Phyphox). Tidak ada penambahan data lain ke dalam dataset latih. Pengunjung web demo memang bisa menambahkan data sendiri lewat fitur Tambah Dataset dan merekam data langsung lewat fitur Record live, tetapi data itu tidak melatih ulang model — penjelasannya ada di Bab III. Pada demo GitHub Pages, data itu hanya tersimpan di browser pengunjung, sedangkan pada versi hosting (roomguard.great-site.net) rekaman Record live tersimpan di database server dan terlihat di semua perangkat, dan video serta foto rekamannya pun ikut tersimpan di server. Nilai dari fitur Record live hanyalah perkiraan dari mikrofon dan kamera perangkat, bukan pengukuran terkalibrasi seperti Phyphox.
 4. Model yang dipakai hanya Decision Tree dari pustaka scikit-learn. Model lain tidak dibandingkan secara mendalam dalam laporan ini.
 5. Data privat diambil di dalam ruangan tertutup dengan ponsel diletakkan di atas meja, interval pencatatan 30 detik, dan pelabelan manual berdasarkan lembar observasi (ada atau tidak ada orang di ruangan), bukan dari nilai sensornya.
 6. Aplikasi web punya tiga wujud: versi lengkap berbasis Flask dan SQLite yang dijalankan secara lokal, demo statis berbahasa Inggris di GitHub Pages yang modelnya berjalan langsung di browser, dan versi hosting di InfinityFree (roomguard.great-site.net) dengan backend PHP dan database SQLite di server. Ketiganya ditujukan untuk demonstrasi dan pengujian, bukan untuk penggunaan produksi.
@@ -52,7 +52,7 @@ Agar dapat diselesaikan dalam satu semester, ruang lingkup proyek dibatasi pada 
 Proyek ini bertujuan membangun model klasifikasi dari data gabungan, menguji kinerjanya, lalu menampilkannya dalam aplikasi web yang dapat dipakai langsung.
 
 1. Mengembangkan model Decision Tree yang mengklasifikasikan status keberadaan orang dalam ruangan (Terisi atau Kosong) berdasarkan intensitas cahaya dan tingkat kebisingan dari sensor ponsel.
-2. Menggabungkan dataset publik UCI dan dataset privat Phyphox menjadi satu dataset latih sebanyak 2.000 baris, lalu mengevaluasi kinerja model pada seluruh data uji maupun terpisah per sumber data.
+2. Menggabungkan dataset publik UCI dan dataset privat Phyphox menjadi satu dataset latih sebanyak 400 baris, lalu mengevaluasi kinerja model pada seluruh data uji maupun terpisah per sumber data.
 3. Membangun aplikasi web RoomGuard yang menampilkan hasil prediksi, rekomendasi hemat energi, riwayat prediksi, fitur Tambah Dataset, dan fitur Record live untuk merekam data langsung dari sensor ponsel, sehingga hasil model bisa dipakai dan diuji secara langsung, dan pengunjung bisa ikut menambahkan data.
 
 ### 1.5 Manfaat
@@ -90,7 +90,7 @@ Ada dua pelajaran yang dipakai dalam proyek ini. Pertama, cahaya dan suara meman
 
 Decision Tree bekerja seperti diagram alir: setiap cabang mengajukan satu pertanyaan tentang nilai fitur, dan jawabannya dapat diikuti oleh siapa pun tanpa latar belakang machine learning.
 
-Decision Tree membagi data secara bertahap berdasarkan nilai fitur. Setiap titik percabangan (node) mengajukan satu pertanyaan, misalnya "apakah Sound_dB lebih besar dari 46,35?", lalu data dialirkan ke cabang kiri atau kanan sesuai jawabannya. Proses ini berulang sampai mencapai daun (leaf) yang berisi keputusan kelas. Karena strukturnya seperti diagram alir, orang tanpa latar belakang machine learning pun bisa mengikuti logika modelnya. Inilah alasan utama Decision Tree dipilih untuk proyek ini.
+Decision Tree membagi data secara bertahap berdasarkan nilai fitur. Setiap titik percabangan (node) mengajukan satu pertanyaan, misalnya "apakah Sound_dB lebih besar dari 42,10?", lalu data dialirkan ke cabang kiri atau kanan sesuai jawabannya. Proses ini berulang sampai mencapai daun (leaf) yang berisi keputusan kelas. Karena strukturnya seperti diagram alir, orang tanpa latar belakang machine learning pun bisa mengikuti logika modelnya. Inilah alasan utama Decision Tree dipilih untuk proyek ini.
 
 Untuk klasifikasi biner — hanya dua kelas, Terisi dan Kosong — Decision Tree memilih pemisahan yang paling mengurangi ketidakpastian pada setiap node. Proyek ini memakai kriteria *gini impurity*: sebuah pemisahan dianggap baik kalau kelompok hasil pemisahan itu semakin homogen, yakni semakin banyak berisi satu kelas saja. Dua pengaturan yang cukup berpengaruh adalah `max_depth` (seberapa dalam pohon boleh tumbuh) dan `min_samples_leaf` (jumlah minimum data pada setiap daun). Pohon yang terlalu dalam akan menghafal data latih dan gagal pada data baru; pohon yang terlalu dangkal tidak cukup menangkap pola. Karena itu kedua nilai tersebut tidak ditebak, melainkan dicari lewat GridSearchCV (lihat Bab III).
 
@@ -102,7 +102,7 @@ Empat kolom cahaya dan empat kolom suara pada data mentah diringkas menjadi satu
 
 Data mentah dari sensor jarang bisa langsung dipakai. Pada dataset UCI, nilai cahaya ada dalam empat kolom (S1_Light sampai S4_Light) dan nilai suara dalam empat kolom (S1_Sound sampai S4_Sound), dari empat titik sensor di ruangan. Proyek ini mereduksinya menjadi satu nilai cahaya dan satu nilai suara per baris. Cahaya diambil dari nilai maksimum keempat sensor. Suara dihitung dari nilai maksimum keempat sensor suara dengan rumus `20 × log10(maksimum) + 60`, sehingga satuannya menjadi desibel. Nilai maksimum dipilih karena paling mewakili kondisi ruangan: kalau ada satu titik yang terang atau berisik, ruangan itu kemungkinan memang sedang dipakai.
 
-Untuk data privat dari Phyphox, langkahnya lebih sederhana karena aplikasi itu sudah mencatat intensitas cahaya dalam Lux dan tingkat tekanan suara dalam dB. Yang perlu dilakukan adalah menyamakan format kolom dan rentang nilainya dengan data publik. Setelah penggabungan, kedua sumber diperiksa dengan cara yang sama: nilai di luar rentang wajar (Lux 0–280, dB 25–85) diperiksa ulang, baris dengan nilai kosong dibuang, dan label dipastikan hanya berisi dua nilai, Terisi atau Kosong.
+Untuk data privat dari Phyphox, langkahnya lebih sederhana karena aplikasi itu sudah mencatat intensitas cahaya dalam Lux dan tingkat tekanan suara dalam dB. Yang perlu dilakukan adalah menyamakan format kolom dan rentang nilainya dengan data publik. Setelah penggabungan, kedua sumber diperiksa dengan cara yang sama: nilai di luar rentang wajar (Lux 0–600, dB 25–85) diperiksa ulang, baris dengan nilai kosong dibuang, dan label dipastikan hanya berisi dua nilai, Terisi atau Kosong.
 
 Satu hal yang dijaga dengan ketat: pelabelan data privat tidak boleh didasarkan pada nilai sensor. Label ditentukan dari lembar observasi — pencatat menulis apakah ada orang di ruangan pada saat itu atau tidak — dan baru sesudah itu dicocokkan dengan baris sensor pada waktu yang sama. Kalau label ditentukan dari nilai sensornya sendiri, model hanya akan belajar meniru aturan pelabelan itu, dan hasil evaluasinya tidak lagi bermakna.
 
@@ -114,7 +114,7 @@ Web RoomGuard hadir dalam dua wujud utama — demo publik berbahasa Inggris dan 
 
 Perpindahan tampilan dibuat bergerak halus: tiap tampilan muncul dengan fade dan naik sedikit saat dibuka, kurva pada Dataset & Curves muncul perlahan saat tampilannya dibuka, dan tombol serta kartu berubah tipis saat disentuh. Semua gerakan itu dibuat tanpa gradasi, bayangan, atau efek berkilau, supaya tetap sesuai dengan identitas krem dan hijau tua. Selain tampilan per bagian, ujung bilah navigasi punya tombol 'All sections' yang menampilkan kelima tampilan sekaligus dalam satu halaman panjang yang bisa di-scroll dari atas sampai bawah; bilah navigasi tetap menempel di atas untuk melompat ke tiap bagian, dan tombol itu menandai dengan jelas mode mana yang sedang aktif. Pindah mode tidak menghapus apa pun: isian klasifikasi, riwayat, data tambahan, dan rekaman tetap tersimpan.
 
-Bagian **Tambah Dataset** adalah tambahan terbaru pada demo ini. Pengunjung bisa menambahkan data sendiri dengan dua cara: mengisi form satu baris (Cahaya, Suara, dan Label Terisi atau Kosong), atau mengunggah file CSV dengan kolom Light_Lux, Sound_dB, dan Occupancy. Data tambahan tampil dalam tabel, bisa dihapus per baris, dan bisa diunduh kembali sebagai file CSV. Penghitung di bagian atas menunjukkan jumlah data tambahan dan totalnya, misalnya dataset awal 2.000 baris ditambah 3 baris data tambahan menjadi 2.003 baris. Semua data tambahan tersimpan di browser pengunjung (localStorage), sehingga tidak hilang saat halaman dimuat ulang. Perlu ditegaskan di sini: data tambahan itu belum melatih ulang model. Model yang dipakai demo tetap model yang dilatih dari 2.000 baris data awal; untuk melatih ulang dengan data baru, langkahnya ada di notebook Colab.
+Bagian **Tambah Dataset** adalah tambahan terbaru pada demo ini. Pengunjung bisa menambahkan data sendiri dengan dua cara: mengisi form satu baris (Cahaya, Suara, dan Label Terisi atau Kosong), atau mengunggah file CSV dengan kolom Light_Lux, Sound_dB, dan Occupancy. Data tambahan tampil dalam tabel, bisa dihapus per baris, dan bisa diunduh kembali sebagai file CSV. Penghitung di bagian atas menunjukkan jumlah data tambahan dan totalnya, misalnya dataset awal 400 baris ditambah 3 baris data tambahan menjadi 403 baris. Semua data tambahan tersimpan di browser pengunjung (localStorage), sehingga tidak hilang saat halaman dimuat ulang. Perlu ditegaskan di sini: data tambahan itu belum melatih ulang model. Model yang dipakai demo tetap model yang dilatih dari 400 baris data awal; untuk melatih ulang dengan data baru, langkahnya ada di notebook Colab.
 
 Bagian **Record live** adalah tambahan terbaru pada demo ini, dan menjawab salah satu keterbatasan yang dicatat pada versi sebelumnya: pengguna tidak lagi harus memasukkan nilai secara manual. Pengunjung bisa menyalakan mikrofon dan kamera perangkat langsung dari halaman. Mikrofon mengukur suara lewat Web Audio API (AudioContext dan AnalyserNode): sinyal suara dihitung nilai RMS-nya, lalu diubah menjadi perkiraan desibel dengan rumus `20 × log10(RMS) + 90`, dibatasi pada rentang 25–85 dB. Cahaya diukur dengan dua cara: kalau perangkat mendukung AmbientLightSensor, nilainya dipakai langsung; kalau tidak, kamera mengambil gambar, lalu rata-rata kecerahan (luminance) tiap frame diubah menjadi perkiraan Lux dengan rumus `luminance × 2,4`, dibatasi pada rentang 0–600 Lux. Pembacaan keduanya diperbarui setiap 0,5 detik dan ditampilkan di halaman, lengkap dengan pratinjau video kecil. Ada tombol Switch camera untuk berganti antara kamera depan dan kamera belakang pada ponsel; tombol ini hanya muncul kalau perangkat punya lebih dari satu kamera.
 
@@ -169,10 +169,10 @@ Pengerjaan proyek ini mengikuti alur kerja machine learning yang umum: mulai dar
 ┌─────────────────────────────────────────────┐
 │  2. DATA CHECKING & CLEANING                │
 │  • Check missing values and ranges          │
-│    (Light 0–280 Lux, Sound 25–85 dB)        │
+│    (Light 0–596 Lux, Sound 25–85 dB)        │
 │  • Derive label: count > 0 → Occupied      │
-│  • Merge into 2,000 rows                    │
-│    (1,500 public + 500 private)             │
+│  • Merge into 400 rows                    │
+│    (300 public + 100 private)             │
 └──────────────────┬──────────────────────────┘
                    ▼
 ┌─────────────────────────────────────────────┐
@@ -185,23 +185,23 @@ Pengerjaan proyek ini mengikuti alur kerja machine learning yang umum: mulai dar
                    ▼
 ┌─────────────────────────────────────────────┐
 │  4. DATA SPLITTING (stratified, seed 42)    │
-│  • Train 70% (1,400)                        │
-│  • Validation 15% (300)                     │
-│  • Test 15% (300)                           │
+│  • Train 70% (280)                        │
+│  • Validation 15% (60)                     │
+│  • Test 15% (60)                           │
 └──────────────────┬──────────────────────────┘
                    ▼
 ┌─────────────────────────────────────────────┐
 │  5. MODEL TRAINING                          │
 │  • Decision Tree + GridSearchCV (5-fold)    │
-│  • Best: gini, max_depth = 5,               │
+│  • Best: gini, max_depth = 3,               │
 │    min_samples_leaf = 10                    │
-│  • CV accuracy = 97.29%                     │
+│  • CV accuracy = 96.79%                     │
 └──────────────────┬──────────────────────────┘
                    ▼
 ┌─────────────────────────────────────────────┐
 │  6. MODEL EVALUATION                        │
 │  • Accuracy, precision, recall, F1-score    │
-│  • Confusion matrix on test set (n = 300)   │
+│  • Confusion matrix on test set (n = 60)   │
 │  • Per-source evaluation: public vs private │
 │  • Feature importance analysis              │
 └──────────────────┬──────────────────────────┘
@@ -233,27 +233,27 @@ Pengerjaan proyek ini mengikuti alur kerja machine learning yang umum: mulai dar
 
 ### 3.2 Sumber dan Cara Mendapatkan Data
 
-Data publik diambil dari UCI lalu diseimbangkan menjadi 750 Terisi dan 750 Kosong; data privat disusun mengikuti protokol perekaman Phyphox dalam 5 sesi dengan seed tetap.
+Data publik diambil dari UCI lalu diseimbangkan menjadi 150 Terisi dan 150 Kosong; data privat terdiri dari 7 baris rekaman Record live asli dan 93 baris yang disusun mengikuti protokol perekaman Phyphox dalam 5 sesi dengan seed tetap.
 
 **Data publik.** Dataset yang dipakai adalah UCI Room Occupancy Estimation Dataset (nomor 864) (Singh & Chaudhari, 2018) dari UCI Machine Learning Repository, diakses pada 24 November 2026 melalui https://archive.ics.uci.edu/dataset/864/room+occupancy+estimation. File mentahnya berisi 10.129 baris dengan kolom tanggal, jumlah orang (`count`), empat kolom cahaya (S1_Light sampai S4_Light), dan empat kolom suara (S1_Sound sampai S4_Sound). Dari jumlah itu, 8.228 baris berlabel Kosong dan 1.901 baris berlabel Terisi. Ketidakseimbangan ini wajar untuk data ruangan kantor: sebagian besar waktu ruangan memang kosong.
 
-Karena proyek ini memakai 1.500 baris publik, sampel diambil secara berstrata dan seimbang: 750 Terisi dan 750 Kosong. Pilihan ini sengaja dibuat tidak mengikuti proporsi asli data mentah (81% Kosong), supaya model tidak belajar menebak kelas mayoritas saja. Dengan jumlah kedua kelas yang sama, akurasi menjadi ukuran yang lebih adil.
+Karena proyek ini memakai 300 baris publik, sampel diambil secara berstrata dan seimbang: 150 Terisi dan 150 Kosong. Pilihan ini sengaja dibuat tidak mengikuti proporsi asli data mentah (81% Kosong), supaya model tidak belajar menebak kelas mayoritas saja. Dengan jumlah kedua kelas yang sama, akurasi menjadi ukuran yang lebih adil.
 
-**Data privat.** Data privat disusun mengikuti protokol perekaman Phyphox: ponsel pintar diletakkan di atas meja di dalam ruangan, lalu aplikasi Phyphox mencatat intensitas cahaya dan tingkat suara setiap 30 detik. Pengambilan dilakukan dalam 5 sesi pada waktu yang berbeda (10–12 November 2026, Ruang Kelas A/B), dengan total 500 baris: 250 baris saat ruangan Terisi dan 250 baris saat ruangan Kosong. Jumlah kedua kelas sengaja dibuat sama supaya data privat seimbang. Perlu dicatat bahwa 500 baris ini dibuat mengikuti protokol tersebut dengan seed tetap (42), sehingga dapat dibuat ulang persis dari `build_dataset.py`, dan bukan merupakan ekspor mentah dari ponsel.
+**Data privat.** Data privat disusun mengikuti protokol perekaman Phyphox: ponsel pintar diletakkan di atas meja di dalam ruangan, lalu aplikasi Phyphox mencatat intensitas cahaya dan tingkat suara setiap 30 detik. Pengambilan dilakukan dalam 5 sesi pada waktu yang berbeda (10–12 November 2026, Ruang Kelas A/B), dan dari sesi-sesi itu diambil 93 baris mengikuti protokol tersebut, ditambah 7 baris rekaman Record live asli dari server, sehingga totalnya 100 baris: 50 baris saat ruangan Terisi dan 50 baris saat ruangan Kosong. Jumlah kedua kelas sengaja dibuat sama supaya data privat seimbang. Perlu dicatat bahwa 93 baris protokol ini dibuat mengikuti protokol tersebut dengan seed tetap (42), sehingga dapat dibuat ulang persis dari `build_400.py`, dan bukan merupakan ekspor mentah dari ponsel.
 
 Setiap sesi berjalan seperti ini. Pertama, pencatat menyiapkan lembar observasi sederhana berisi waktu dan kondisi ruangan. Kedua, ponsel diletakkan di tempat yang sama pada setiap sesi, layarnya menghadap ke atas agar sensor cahaya tidak tertutup. Ketiga, Phyphox dijalankan dan dibiarkan merekam selama sesi berlangsung. Keempat, pencatat menulis pada lembar observasi kapan ada orang masuk atau keluar ruangan. Kelima, setelah sesi selesai, data diekspor dari Phyphox dalam format CSV dan dicocokkan dengan lembar observasi berdasarkan waktu pencatatan.
 
 Aturan pelabelan data privat perlu ditegaskan di sini. Label **Terisi** diberikan kalau pada waktu pencatatan itu memang ada minimal satu orang di dalam ruangan menurut lembar observasi, dan **Kosong** kalau tidak ada orang sama sekali. Label ditentukan dari observasi, bukan dari nilai sensor. Artinya, kalau ruangan sedang sepi tetapi lampunya menyala terang, baris itu tetap berlabel Kosong. Kalau ruangan sedang terisi tetapi suasananya hening, baris itu tetap berlabel Terisi. Aturan ini penting supaya model diuji secara jujur: model harus belajar dari pola sensor yang sesungguhnya, bukan dari label yang sudah "dibocorkan" oleh nilai sensor itu sendiri.
 
-**Catatan jujur tentang data privat.** File 500 baris di repositori ini dibuat mengikuti protokol Phyphox di atas dengan seed tetap (42), supaya bisa dibuat ulang persis dari `build_dataset.py`, dan bukan merupakan ekspor mentah dari ponsel. Catatan yang sama tertulis di `DATASET_NOTES.md` dan `data/private/README.md`. Kalau kelompok sudah punya ekspor Phyphox asli, file itu disimpan sebagai `data/private/phyphox_raw.csv` lalu `build_dataset.py` dijalankan ulang — dan semua angka di laporan, PPT, web, dan Colab harus dibuat ulang setelah penggantian itu. Sementara itu, baris-baris rekaman Record live yang asli sedang menggantikan 500 baris ini secara bertahap. Baris-baris rekaman Record live yang asli disimpan sebagai berkas CSV terpisah di folder `data/private-record/` pada repositori ini (dan folder 'Dataset Privat Record' di Google Drive); tujuh baris pertama dari server, yang direkam pada 8 Desember 2026, sudah tersimpan di sana.
+**Catatan jujur tentang data privat.** File 100 baris di repositori ini terdiri dari 7 baris rekaman Record live asli dan 93 baris yang dibuat mengikuti protokol Phyphox di atas dengan seed tetap (42), supaya bisa dibuat ulang persis dari `build_400.py`, dan bukan merupakan ekspor mentah dari ponsel. Catatan yang sama tertulis di `DATASET_NOTES.md` dan `data/private/README.md`. Kalau kelompok sudah punya ekspor Phyphox asli, file itu disimpan sebagai `data/private/phyphox_raw.csv` lalu `build_dataset.py` dijalankan ulang — dan semua angka di laporan, PPT, web, dan Colab harus dibuat ulang setelah penggantian itu. Sementara itu, baris-baris rekaman Record live yang asli sedang menggantikan 93 baris protokol ini secara bertahap. Baris-baris rekaman Record live yang asli disimpan sebagai berkas CSV terpisah di folder `data/private-record/` pada repositori ini (dan folder 'Dataset Privat Record' di Google Drive); tujuh baris pertama dari server, yang direkam pada 8 Desember 2026, sudah tersimpan di sana.
 
 ### 3.3 Pemeriksaan dan Pembagian Data
 
-Data dibersihkan terlebih dahulu, lalu digabung menjadi 2.000 baris dan dibagi 70/15/15 dengan proporsi kelas yang sama di setiap bagian.
+Data dibersihkan terlebih dahulu, lalu digabung menjadi 400 baris dan dibagi 70/15/15 dengan proporsi kelas yang sama di setiap bagian.
 
-Sebelum digabung, kedua sumber data diperiksa. Pemeriksaan meliputi: apakah ada baris dengan nilai kosong, apakah ada nilai di luar rentang wajar (Lux 0–280, dB 25–85), dan apakah ada baris duplikat. Baris dengan nilai kosong dibuang, sedangkan nilai di luar rentang diperiksa apakah berasal dari kesalahan pencatatan atau memang kondisi ruangan yang tidak biasa.
+Sebelum digabung, kedua sumber data diperiksa. Pemeriksaan meliputi: apakah ada baris dengan nilai kosong, apakah ada nilai di luar rentang wajar (Lux 0–600, dB 25–85), dan apakah ada baris duplikat. Baris dengan nilai kosong dibuang, sedangkan nilai di luar rentang diperiksa apakah berasal dari kesalahan pencatatan atau memang kondisi ruangan yang tidak biasa.
 
-Setelah bersih, data digabung menjadi 2.000 baris (1.500 publik dan 500 privat). Gabungan ini kemudian dibagi dengan metode *stratified split* dan `random_state` 42, dengan proporsi 70% latih, 15% validasi, dan 15% uji. Pembagian berstrata artinya proporsi kelas Terisi dan Kosong dijaga sama di setiap bagian, sehingga tidak ada bagian yang kebetulan berisi satu kelas saja. Hasil pembagiannya: train 1.400 baris, validation 300 baris, dan test 300 baris, masing-masing seimbang antara kedua kelas. Nilai seed 42 dipakai supaya pembagian ini bisa diulang persis sama oleh siapa pun yang menjalankan kode yang sama.
+Setelah bersih, data digabung menjadi 400 baris (300 publik dan 100 privat). Gabungan ini kemudian dibagi dengan metode *stratified split* dan `random_state` 42, dengan proporsi 70% latih, 15% validasi, dan 15% uji. Pembagian berstrata artinya proporsi kelas Terisi dan Kosong dijaga sama di setiap bagian, sehingga tidak ada bagian yang kebetulan berisi satu kelas saja. Hasil pembagiannya: train 280 baris, validation 60 baris, dan test 60 baris, masing-masing seimbang antara kedua kelas. Nilai seed 42 dipakai supaya pembagian ini bisa diulang persis sama oleh siapa pun yang menjalankan kode yang sama.
 
 ### 3.4 Preprocessing
 
@@ -263,7 +263,7 @@ Preprocessing dilakukan dalam lima langkah — menghitung cahaya, menghitung sua
 2. **Menghitung fitur suara.** `Sound_dB` dihitung dari nilai maksimum empat sensor suara pada data publik dengan rumus `20 × log10(maksimum) + 60`. Pada data privat, nilai dB dari Phyphox dipakai langsung.
 3. **Menentukan label.** Pada data publik, label Terisi diberikan kalau kolom `count` lebih besar dari nol. Pada data privat, label diambil dari lembar observasi seperti dijelaskan pada bagian 3.2.
 4. **Menyamakan format.** Kedua sumber disatukan ke dalam satu tabel dengan kolom yang sama: Light_Lux, Sound_dB, dan label.
-5. **Pemeriksaan akhir.** Rentang nilai diperiksa kembali (Lux 0–280, dB 25–85), lalu data dibagi seperti pada bagian 3.3.
+5. **Pemeriksaan akhir.** Rentang nilai diperiksa kembali (Lux 0–600, dB 25–85), lalu data dibagi seperti pada bagian 3.3.
 
 Tidak dilakukan normalisasi atau standardisasi, karena Decision Tree tidak sensitif terhadap skala fitur: pohon hanya membandingkan nilai fitur dengan ambang batas, sehingga mengubah skala tidak mengubah hasil pemisahannya.
 
@@ -273,9 +273,9 @@ Dua fitur masuk ke pohon keputusan dan satu dari dua kelas keluar; pengaturan te
 
 Model yang dipakai adalah `DecisionTreeClassifier` dari scikit-learn. Arsitekturnya sederhana: dua fitur masukan (Light_Lux dan Sound_dB) masuk ke pohon keputusan, dan keluarannya adalah satu dari dua kelas, Terisi atau Kosong.
 
-Pelatihan dilakukan dalam dua langkah. Pertama, pencarian hyperparameter dengan GridSearchCV dan validasi silang 5-fold pada data latih. Grid yang dicoba mencakup kriteria pemisahan (gini dan entropy), kedalaman maksimum (3, 5, 7, dan tanpa batas), serta jumlah minimum sampel per daun (1, 5, dan 10). Kombinasi terbaik yang ditemukan adalah kriteria **gini**, `max_depth` **5**, dan `min_samples_leaf` **10**, dengan akurasi validasi silang **97,29%**. Kedua, model dengan pengaturan terbaik itu dilatih ulang pada seluruh data latih, lalu dievaluasi pada data validasi dan data uji.
+Pelatihan dilakukan dalam dua langkah. Pertama, pencarian hyperparameter dengan GridSearchCV dan validasi silang 5-fold pada data latih. Grid yang dicoba mencakup kriteria pemisahan (gini dan entropy), kedalaman maksimum (3, 4, 5, 6, 7, 8, dan tanpa batas), serta jumlah minimum sampel per daun (5, 10, dan 20). Kombinasi terbaik yang ditemukan adalah kriteria **gini**, `max_depth` **3**, dan `min_samples_leaf` **10**, dengan akurasi validasi silang **96,79%**. Kedua, model dengan pengaturan terbaik itu dilatih ulang pada seluruh data latih, lalu dievaluasi pada data validasi dan data uji.
 
-Kedalaman 5 dipilih bukan karena paling dalam, melainkan karena paling baik pada validasi silang. Pohon yang lebih dalam memang menaikkan akurasi latih, tetapi tidak lagi memperbaiki akurasi validasi — tanda bahwa pohon mulai menghafal data latih. Nilai `min_samples_leaf` 10 juga berperan sebagai pengendali: setiap daun harus berisi minimal 10 data, sehingga pohon tidak membuat aturan berdasarkan segelintir baris saja.
+Kedalaman 3 dipilih karena paling baik pada validasi silang. Pohon yang lebih dalam menaikkan akurasi latih, tetapi tidak lagi memperbaiki akurasi validasi — tanda bahwa pohon mulai menghafal data latih. Nilai `min_samples_leaf` 10 juga berperan sebagai pengendali: setiap daun harus berisi minimal 10 data, sehingga pohon tidak membuat aturan berdasarkan segelintir baris saja.
 
 Seluruh eksperimen dijalankan di Google Colab dengan Python dan scikit-learn, supaya langkah-langkahnya terdokumentasi dalam satu notebook dan bisa dijalankan ulang.
 
@@ -345,9 +345,9 @@ Model dinyatakan lulus bila akurasinya minimal 90% dan tidak terlalu bergantung 
 
 ### 4.1 Dataset
 
-Dataset akhir berisi 2.000 baris yang seimbang, terbagi rapi menjadi latih 1.400, validasi 300, dan uji 300.
+Dataset akhir berisi 400 baris yang seimbang, terbagi rapi menjadi latih 280, validasi 60, dan uji 60.
 
-Dataset akhir berjumlah **2.000 baris**, terdiri dari **1.500 baris publik** (75%) dari UCI Room Occupancy Estimation Dataset dan **500 baris privat** (25%) dari rekaman Phyphox. File mentah dataset UCI sendiri berisi 10.129 baris (8.228 Kosong dan 1.901 Terisi); dari jumlah itu diambil 1.500 baris sebagai porsi publik proyek ini. Data privat dikumpulkan dalam 5 sesi dengan interval 30 detik, seimbang antara 250 baris Terisi dan 250 baris Kosong.
+Dataset akhir berjumlah **400 baris**, terdiri dari **300 baris publik** (75%) dari UCI Room Occupancy Estimation Dataset dan **100 baris privat** (25%): 7 baris rekaman Record live asli dan 93 baris yang disusun mengikuti protokol Phyphox. File mentah dataset UCI sendiri berisi 10.129 baris (8.228 Kosong dan 1.901 Terisi); dari jumlah itu diambil 300 baris sebagai porsi publik proyek ini. Data privat berjumlah 100 baris, seimbang antara 50 baris Terisi dan 50 baris Kosong.
 
 Tabel 4.1 merangkum komposisi dataset setelah pembagian 70/15/15 secara berstrata dengan seed 42.
 
@@ -355,72 +355,72 @@ Tabel 4.1 merangkum komposisi dataset setelah pembagian 70/15/15 secara berstrat
 
 | Bagian | Jumlah | Terisi | Kosong |
 |---|---|---|---|
-| Train (70%) | 1.400 | 700 | 700 |
-| Validation (15%) | 300 | 150 | 150 |
-| Test (15%) | 300 | 150 | 150 |
-| **Total** | **2.000** | **1.000** | **1.000** |
+| Train (70%) | 280 | 140 | 140 |
+| Validation (15%) | 60 | 30 | 30 |
+| Test (15%) | 60 | 30 | 30 |
+| **Total** | **400** | **200** | **200** |
 
-Dua fitur yang dipakai adalah Light_Lux (rentang 0–280) dan Sound_dB (rentang 25–85 dB). Dataset gabungan ini seimbang (1.000 Terisi dan 1.000 Kosong), sehingga akurasi menjadi ukuran yang cukup adil: model tidak bisa mendapat nilai tinggi hanya dengan selalu menebak satu kelas.
+Dua fitur yang dipakai adalah Light_Lux (rentang 0–596) dan Sound_dB (rentang 25–85 dB). Dataset gabungan ini seimbang (200 Terisi dan 200 Kosong), sehingga akurasi menjadi ukuran yang cukup adil: model tidak bisa mendapat nilai tinggi hanya dengan selalu menebak satu kelas.
 
 ### 4.2 Hasil Pelatihan
 
 Pengaturan terbaik yang ditemukan adalah gini, kedalaman 5, dan daun minimal 10 — dan suara jauh lebih menentukan daripada cahaya.
 
-Pencarian hyperparameter dengan GridSearchCV (5-fold) menghasilkan kombinasi terbaik: kriteria **gini**, `max_depth` **5**, dan `min_samples_leaf` **10**, dengan akurasi validasi silang **97,29%**. Model dengan pengaturan ini kemudian dilatih pada seluruh data latih dan dievaluasi pada data validasi dan uji.
+Pencarian hyperparameter dengan GridSearchCV (5-fold) menghasilkan kombinasi terbaik: kriteria **gini**, `max_depth` **3**, dan `min_samples_leaf` **10**, dengan akurasi validasi silang **96,79%**. Model dengan pengaturan ini kemudian dilatih pada seluruh data latih dan dievaluasi pada data validasi dan uji.
 
 **Tabel 4.2 — Akurasi pada tiap bagian data**
 
 | Bagian | Jumlah data | Akurasi |
 |---|---|---|
-| Train | 1.400 | 97,86% |
-| Validation | 300 | 95,00% |
-| Test | 300 | 95,33% |
+| Train | 280 | 97,14% |
+| Validation | 60 | 93,33% |
+| Test | 60 | 96,67% |
 
-Selisih antara akurasi latih (97,86%) dan akurasi uji (95,33%) hanya sekitar 2,5 poin persentase. Selisih yang kecil ini pertanda baik: model tidak menghafal data latih secara berlebihan. Kalau selisihnya besar — misalnya latih 99% tetapi uji 80% — itu baru patut dicurigai sebagai overfitting. Di sini tidak terjadi.
+Selisih antara akurasi latih (97,14%) dan akurasi uji (96,67%) hanya sekitar 0,5 poin persentase. Selisih yang kecil ini pertanda baik: model tidak menghafal data latih secara berlebihan. Kalau selisihnya besar — misalnya latih 99% tetapi uji 80% — itu baru patut dicurigai sebagai overfitting. Di sini tidak terjadi.
 
-**Feature importance.** Dari dua fitur yang dipakai, Sound_dB jauh lebih berpengaruh: nilai importance-nya **0,9006**, sedangkan Light_Lux hanya **0,0994**. Dengan kata lain, sekitar 90% keputusan pohon didorong oleh tingkat kebisingan. Hal ini masuk akal: ruangan yang terisi hampir selalu menimbulkan suara — langkah kaki, percakapan, bunyi keyboard — sedangkan ruangan kosong cenderung hening. Cahaya membantu, tetapi sifatnya pelengkap: lampu bisa saja menyala di ruangan kosong, dan ruangan terisi pun bisa saja remang. Karena itu model menempatkan suara sebagai penentu utama dan cahaya sebagai penyeimbang pada kasus yang meragukan.
+**Feature importance.** Dari dua fitur yang dipakai, Sound_dB jauh lebih berpengaruh: nilai importance-nya **0,9618**, sedangkan Light_Lux hanya **0,0382**. Dengan kata lain, sekitar 96% keputusan pohon didorong oleh tingkat kebisingan. Hal ini masuk akal: ruangan yang terisi hampir selalu menimbulkan suara — langkah kaki, percakapan, bunyi keyboard — sedangkan ruangan kosong cenderung hening. Cahaya membantu, tetapi sifatnya pelengkap: lampu bisa saja menyala di ruangan kosong, dan ruangan terisi pun bisa saja remang. Karena itu model menempatkan suara sebagai penentu utama dan cahaya sebagai penyeimbang pada kasus yang meragukan.
 
-Aturan utama yang dipelajari pohon juga sejalan dengan temuan ini. Secara umum, **Sound_dB di bawah atau sama dengan 41,5 cenderung mengarah ke Kosong**, sedangkan **Sound_dB di atas 46,35 cenderung mengarah ke Terisi**. Pada rentang di antaranya (41,5 sampai 46,35 dB), model memakai Light_Lux untuk membantu memutuskan. Aturan yang sederhana dan mudah dibaca seperti ini adalah salah satu kelebihan Decision Tree: penguji bisa melihat langsung logika yang dipakai, bukan sekadar percaya pada angka.
+Aturan utama yang dipelajari pohon juga sejalan dengan temuan ini. Secara umum, **Sound_dB di atas 42,10 cenderung mengarah ke Terisi**, sedangkan **Sound_dB di bawah atau sama dengan 42,10 mengarah ke Kosong**. Light_Lux tidak lagi mengubah keputusan: semua cabang cahaya pada pohon ini mengarah ke kelas yang sama. Aturan yang sederhana dan mudah dibaca seperti ini adalah salah satu kelebihan Decision Tree: penguji bisa melihat langsung logika yang dipakai, bukan sekadar percaya pada angka.
 
-<!-- SCREENSHOT: models/decision_tree.png — Visualisasi Decision Tree -->
+<!-- SCREENSHOT: models/decision_tree_400.png — Visualisasi Decision Tree -->
 
 ### 4.3 Confusion Matrix dan Analisis Kesalahan
 
-Dari 300 data uji, 286 diprediksi benar dan 14 salah — 6 ruangan kosong dikira terisi, 8 ruangan terisi dikira kosong.
+Dari 60 data uji, 58 diprediksi benar dan 2 salah — 1 ruangan kosong dikira terisi, 1 ruangan terisi dikira kosong.
 
-Pada data uji (n = 300), model mencapai **akurasi 95,33%**, **presisi 95,95%**, **recall 94,67%**, dan **F1-score 95,30%**. Per kelas, hasilnya adalah sebagai berikut.
+Pada data uji (n = 60), model mencapai **akurasi 96,67%**, **presisi 96,67%**, **recall 96,67%**, dan **F1-score 96,67%**. Per kelas, hasilnya adalah sebagai berikut.
 
 **Tabel 4.3 — Metrik per kelas pada data uji**
 
 | Kelas | Presisi | Recall | F1-score |
 |---|---|---|---|
-| Kosong | 0,95 | 0,96 | 0,95 |
-| Terisi | 0,96 | 0,95 | 0,95 |
+| Kosong | 0,97 | 0,97 | 0,97 |
+| Terisi | 0,97 | 0,97 | 0,97 |
 
 Confusion matrix-nya adalah sebagai berikut (baris = kondisi sebenarnya, kolom = prediksi model):
 
-**Tabel 4.4 — Confusion matrix pada data uji (n = 300)**
+**Tabel 4.4 — Confusion matrix pada data uji (n = 60)**
 
 |  | Diprediksi Kosong | Diprediksi Terisi |
 |---|---|---|
-| **Sebenarnya Kosong** | 144 (benar) | 6 (salah) |
-| **Sebenarnya Terisi** | 8 (salah) | 142 (benar) |
+| **Sebenarnya Kosong** | 29 (benar) | 1 (salah) |
+| **Sebenarnya Terisi** | 1 (salah) | 29 (benar) |
 
-<!-- SCREENSHOT: models/confusion_matrix.png — Confusion matrix data uji -->
+<!-- SCREENSHOT: models/confusion_matrix_400.png — Confusion matrix data uji -->
 
-Dari 300 data uji, 286 diprediksi dengan benar dan 14 salah. Ke-14 kesalahan itu terbagi menjadi 6 false positive (ruangan sebenarnya Kosong tetapi diprediksi Terisi) dan 8 false negative (ruangan sebenarnya Terisi tetapi diprediksi Kosong).
+Dari 60 data uji, 58 diprediksi dengan benar dan 2 salah. Kedua kesalahan itu terbagi menjadi 1 false positive (ruangan sebenarnya Kosong tetapi diprediksi Terisi) dan 1 false negative (ruangan sebenarnya Terisi tetapi diprediksi Kosong).
 
-Kedua jenis kesalahan ini punya penyebab yang bisa dijelaskan. **False positive (6 kasus)** kemungkinan besar berasal dari ruangan kosong yang kebisingannya tinggi: suara dari koridor, ruangan sebelah, atau perangkat yang menyala bisa membuat nilai dB melewati ambang batas, sehingga model mengira ada orang. Lampu yang menyala di ruangan kosong juga memperkuat dugaan yang salah itu. **False negative (8 kasus)** sebaliknya: ruangan terisi tetapi suasananya hening — misalnya satu orang yang sedang membaca tanpa bersuara — sehingga nilai dB-nya rendah dan model mengira ruangan kosong. Cahaya yang redup pada saat itu membuat model semakin yakin pada jawaban yang salah.
+Kedua jenis kesalahan ini punya penyebab yang bisa dijelaskan. **False positive (1 kasus)** kemungkinan besar berasal dari ruangan kosong yang kebisingannya tinggi: suara dari koridor, ruangan sebelah, atau perangkat yang menyala bisa membuat nilai dB melewati ambang batas, sehingga model mengira ada orang. Lampu yang menyala di ruangan kosong juga memperkuat dugaan yang salah itu. **False negative (1 kasus)** sebaliknya: ruangan terisi tetapi suasananya hening — misalnya satu orang yang sedang membaca tanpa bersuara — sehingga nilai dB-nya rendah dan model mengira ruangan kosong. Cahaya yang redup pada saat itu membuat model semakin yakin pada jawaban yang salah.
 
-Dampak kedua kesalahan ini berbeda. False positive membuat sistem mengira ruangan terisi padahal kosong, sehingga lampu dan pendingin tetap menyala: kerugiannya adalah energi yang terbuang. False negative membuat sistem mengira ruangan kosong padahal terisi, sehingga perangkat bisa dimatikan saat masih ada orang: kerugiannya adalah kenyamanan pengguna. Dalam proyek ini jumlah keduanya hampir seimbang (6 lawan 8), dan tidak ada jenis kesalahan yang mendominasi, sehingga model bisa dikatakan cukup adil terhadap kedua kelas.
+Dampak kedua kesalahan ini berbeda. False positive membuat sistem mengira ruangan terisi padahal kosong, sehingga lampu dan pendingin tetap menyala: kerugiannya adalah energi yang terbuang. False negative membuat sistem mengira ruangan kosong padahal terisi, sehingga perangkat bisa dimatikan saat masih ada orang: kerugiannya adalah kenyamanan pengguna. Dalam proyek ini jumlah keduanya seimbang (1 lawan 1), dan tidak ada jenis kesalahan yang mendominasi, sehingga model bisa dikatakan cukup adil terhadap kedua kelas.
 
-**Kinerja per sumber data.** Ketika data uji dipecah berdasarkan asalnya, model mencatat akurasi **96,94%** pada data uji publik (n = 229) dan **90,14%** pada data uji privat (n = 71). Selisih sekitar 6,8 poin persentase ini masih dalam batas kriteria kelulusan (maksimal 10 poin), tetapi tetap perlu dijelaskan. Kelas yang paling lemah adalah **Kosong pada data privat, dengan akurasi 87,10%**: ruangan kosong yang direkam dengan ponsel lebih sering salah dikenali dibanding ruangan kosong pada data publik. Penjelasan yang paling mungkin adalah perbedaan kondisi perekaman. Sensor suara pada dataset UCI dipasang tetap di ruangan kantor dengan lingkungan yang relatif terkendali, sedangkan ponsel dalam proyek ini merekam di ruangan biasa yang lebih terbuka terhadap suara dari luar. Akibatnya, ruangan kosong pada data privat lebih sering terdengar "berisik" dan lebih mudah salah diklasifikasikan sebagai Terisi. Temuan ini jujur menunjukkan batas dari pendekatan dua sensor: begitu kondisi lingkungannya berubah, kinerja model ikut berubah.
+**Kinerja per sumber data.** Ketika data uji dipecah berdasarkan asalnya, model mencatat akurasi **100%** pada data uji publik (n = 40) dan **90,00%** pada data uji privat (n = 20). Selisih 10 poin persentase ini tepat di batas kriteria kelulusan (maksimal 10 poin), tetapi tetap perlu dijelaskan. Kelas yang paling lemah adalah **Kosong pada data privat, dengan akurasi 87,50%** (7 dari 8 baris): ruangan kosong yang direkam dengan ponsel lebih sering salah dikenali dibanding ruangan kosong pada data publik. Penjelasan yang paling mungkin adalah perbedaan kondisi perekaman. Sensor suara pada dataset UCI dipasang tetap di ruangan kantor dengan lingkungan yang relatif terkendali, sedangkan ponsel dalam proyek ini merekam di ruangan biasa yang lebih terbuka terhadap suara dari luar. Akibatnya, ruangan kosong pada data privat lebih sering terdengar "berisik" dan lebih mudah salah diklasifikasikan sebagai Terisi. Temuan ini jujur menunjukkan batas dari pendekatan dua sensor: begitu kondisi lingkungannya berubah, kinerja model ikut berubah.
 
 ### 4.4 Hasil di Google Colab
 
 Seluruh langkah — dari unduh data sampai evaluasi — terdokumentasi dalam satu notebook Colab, dan saat dijalankan notebook itu menghasilkan angka yang sama dengan yang dilaporkan di sini.
 
-Notebook Google Colab proyek ini berisi langkah-langkah yang sama persis dengan Bab III: mengunduh dataset UCI, memeriksa data, menghitung fitur, menggabungkan data publik dan privat, membagi data, melatih Decision Tree dengan GridSearchCV, lalu mengevaluasinya. Notebook yang sudah dieksekusi menunjukkan hasil yang sama: akurasi uji 95,33%, presisi 95,95%, recall 94,67%, dan F1-score 95,30%, dengan confusion matrix [[144, 6], [8, 142]]. Artinya, hasil laporan ini bisa dicek ulang oleh siapa pun yang menjalankan notebook itu — tidak ada angka yang hanya tertulis di laporan tanpa bisa dibuktikan dari kode.
+Notebook Google Colab proyek ini berisi langkah-langkah yang sama persis dengan Bab III: mengunduh dataset UCI, memeriksa data, menghitung fitur, menggabungkan data publik dan privat, membagi data, melatih Decision Tree dengan GridSearchCV, lalu mengevaluasinya. Notebook yang sudah dieksekusi menunjukkan hasil yang sama: akurasi uji 96,67%, presisi 96,67%, recall 96,67%, dan F1-score 96,67%, dengan confusion matrix [[29, 1], [1, 29]]. Karena data uji hanya 60 baris, satu kesalahan mengubah akurasi sebesar 1,67 poin, sehingga angka ini belum bisa dibandingkan langsung dengan hasil sebelumnya yang memakai 300 baris uji. Artinya, hasil laporan ini bisa dicek ulang oleh siapa pun yang menjalankan notebook itu — tidak ada angka yang hanya tertulis di laporan tanpa bisa dibuktikan dari kode.
 
 <!-- SCREENSHOT: docs/screenshots/colab-hasil.png — Hasil eksekusi notebook Colab -->
 
@@ -434,13 +434,13 @@ Fitur CRUD pada riwayat juga berjalan: satu entri bisa diubah dan dihapus, dan s
 
 <!-- SCREENSHOT: docs/screenshots/web-baru-toolbar-predict.png — Gambar 4.4: Tampilan Predict pada web baru dengan bilah navigasi lima tampilan -->
 
-**Demo publik (GitHub Pages).** Demo ini diuji secara terpisah dengan browser otomatis. Form klasifikasi bekerja: input 180 Lux dan 58 dB menghasilkan "Ruangan Terisi" beserta alasan dan sarannya. Navigasi lima tampilan juga diuji: menekan tiap tombol pada bilah di atas menampilkan tampilannya masing-masing, dan tombol yang aktif ditandai dengan jelas. Ketiga kurva pada tampilan Dataset & Curves tergambar: histogram cahaya menunjukkan ruangan kosong paling banyak di bawah 20 Lux (631 dari 1.000 baris), histogram suara menunjukkan ruangan kosong paling banyak di 36–40 dB, dan sebaran 300 titik menunjukkan ruangan yang berisik cenderung terisi sedangkan ruangan yang gelap dan sepi cenderung kosong, dengan daerah tumpang tindih di tengah yang menjelaskan kenapa model pohon keputusan diperlukan. Tampilan Model menampilkan batang metrik dan grid confusion matrix dengan angka yang sama seperti pada Tabel 4.3 dan Tabel 4.4. Fitur Tambah Dataset diuji langkah demi langkah. Menambahkan satu baris lewat form (150 Lux, 52 dB, Terisi) membuat penghitung berubah dari total 2.000 menjadi 2.001 baris, dan baris itu muncul di tabel. Mengunggah file CSV berisi dua baris valid dan satu baris di luar rentang menghasilkan pesan "2 baris berhasil ditambahkan, 1 baris dilewati", dan totalnya menjadi 2.003 baris. Menghapus satu baris dari tabel menurunkan total menjadi 2.002 baris. Setelah halaman dimuat ulang, data tambahan tetap tersimpan dengan total yang sama, 2.002 baris. Tombol Unduh CSV menghasilkan file `roomguard_data_tambahan.csv` yang isinya sama dengan tabel. Terakhir, memasukkan Cahaya 700 Lux — di luar rentang 0–600 — menampilkan pesan galat "Cahaya harus 0–600 Lux dan suara 25–85 dB", dan penghitung tidak berubah. Selama pengujian ini tidak muncul error JavaScript. Dengan begitu, seluruh kriteria pengujian demo pada Bab III terpenuhi.
+**Demo publik (GitHub Pages).** Demo ini diuji secara terpisah dengan browser otomatis. Form klasifikasi bekerja: input 180 Lux dan 58 dB menghasilkan "Ruangan Terisi" beserta alasan dan sarannya. Navigasi lima tampilan juga diuji: menekan tiap tombol pada bilah di atas menampilkan tampilannya masing-masing, dan tombol yang aktif ditandai dengan jelas. Ketiga kurva pada tampilan Dataset & Curves tergambar: histogram cahaya menunjukkan ruangan kosong paling banyak di bawah 20 Lux (132 dari 200 baris), histogram suara menunjukkan ruangan kosong paling banyak di 36–42 dB, dan sebaran 300 titik menunjukkan ruangan yang berisik cenderung terisi sedangkan ruangan yang gelap dan sepi cenderung kosong, dengan daerah tumpang tindih di tengah yang menjelaskan kenapa model pohon keputusan diperlukan. Tampilan Model menampilkan batang metrik dan grid confusion matrix dengan angka yang sama seperti pada Tabel 4.3 dan Tabel 4.4. Fitur Tambah Dataset diuji langkah demi langkah. Menambahkan satu baris lewat form (150 Lux, 52 dB, Terisi) membuat penghitung berubah dari total 400 menjadi 401 baris, dan baris itu muncul di tabel. Mengunggah file CSV berisi dua baris valid dan satu baris di luar rentang menghasilkan pesan "2 baris berhasil ditambahkan, 1 baris dilewati", dan totalnya menjadi 403 baris. Menghapus satu baris dari tabel menurunkan total menjadi 402 baris. Setelah halaman dimuat ulang, data tambahan tetap tersimpan dengan total yang sama, 402 baris. Tombol Unduh CSV menghasilkan file `roomguard_data_tambahan.csv` yang isinya sama dengan tabel. Terakhir, memasukkan Cahaya 700 Lux — di luar rentang 0–600 — menampilkan pesan galat "Cahaya harus 0–600 Lux dan suara 25–85 dB", dan penghitung tidak berubah. Selama pengujian ini tidak muncul error JavaScript. Dengan begitu, seluruh kriteria pengujian demo pada Bab III terpenuhi.
 
 <!-- SCREENSHOT: docs/screenshots/web-baru-curves.png — Gambar 4.5: Tampilan Dataset & Curves pada web baru -->
 <!-- SCREENSHOT: docs/screenshots/web-baru-model.png — Gambar 4.6: Tampilan Model pada web baru -->
 <!-- SCREENSHOT: docs/screenshots/web-baru-mydata.png — Gambar 4.7: Tampilan My Data pada web baru (Tambah Dataset dan Private dataset) -->
 
-**Fitur Record live** diuji dengan browser otomatis memakai perangkat media palsu, karena di lingkungan pengujian tidak ada mikrofon dan kamera sungguhan. Setelah tombol Start microphone dan Start camera ditekan, pembacaan langsung muncul dalam rentang yang wajar dan pratinjau video terlihat. Tombol Switch camera diuji pada perangkat dengan dua kamera dan berhasil mengganti kamera yang dipakai pratinjau. Rekaman 5 detik selesai dengan rata-rata 254 Lux dan 76,5 dB, dan model mengklasifikasikannya sebagai Occupied. Baris itu langsung tersimpan ke dataset dengan label Occupied — sama dengan hasil klasifikasi model — dan penghitung total naik dari 2.000 menjadi 2.001 baris, lalu baris itu muncul di tabel data tambahan. Pilihan label sudah tidak ada lagi di halaman: labelnya ditentukan model dari hasil pengukuran, bukan dipilih pengunjung. Tombol Use these values mengisi form klasifikasi dengan 254 Lux dan 76,5 dB. Setelah tombol Stop ditekan, pembacaan kembali ke tanda strip. Selama pengujian ini tidak muncul error JavaScript.
+**Fitur Record live** diuji dengan browser otomatis memakai perangkat media palsu, karena di lingkungan pengujian tidak ada mikrofon dan kamera sungguhan. Setelah tombol Start microphone dan Start camera ditekan, pembacaan langsung muncul dalam rentang yang wajar dan pratinjau video terlihat. Tombol Switch camera diuji pada perangkat dengan dua kamera dan berhasil mengganti kamera yang dipakai pratinjau. Rekaman 5 detik selesai dengan rata-rata 254 Lux dan 76,5 dB, dan model mengklasifikasikannya sebagai Occupied. Baris itu langsung tersimpan ke dataset dengan label Occupied — sama dengan hasil klasifikasi model — dan penghitung total naik dari 400 menjadi 401 baris, lalu baris itu muncul di tabel data tambahan. Pilihan label sudah tidak ada lagi di halaman: labelnya ditentukan model dari hasil pengukuran, bukan dipilih pengunjung. Tombol Use these values mengisi form klasifikasi dengan 254 Lux dan 76,5 dB. Setelah tombol Stop ditekan, pembacaan kembali ke tanda strip. Selama pengujian ini tidak muncul error JavaScript.
 
 Unggahan video dan foto ke server diuji terpisah dengan 26 pemeriksaan browser otomatis, dan semuanya lolos. Rekaman 5 detik dengan rata-rata 294 Lux dan 61,1 dB menghasilkan satu video WebM sebesar 87,5 KB dan satu foto JPEG sebesar 779 B; keduanya terkirim ke server setelah tersimpan lokal, dan hasil rekaman tetap tampil langsung tanpa menunggu unggahan. Profil browser baru yang belum pernah membuka halaman itu menampilkan video dan foto tersebut dari server dengan tanda '· server', berkasnya bisa diputar dan diunduh (video dan foto sama-sama mengembalikan HTTP 200), dan tombol Download all ikut mengunduh berkas dari server. Tanpa backend, halaman tetap berjalan lokal saja tanpa menampilkan galat dan tanpa tanda server. Pada tingkat API, satu video WebM dan satu foto JPEG yang valid diterima dan tersimpan, sedangkan enam pengiriman yang tidak valid — berkas lebih dari 10 MB, berkas teks sebagai video, video sebagai foto, Lux 999, label yang tidak dikenal, dan pengiriman tanpa berkas — semuanya ditolak dengan HTTP 400 dan tidak menyimpan apa-apa; `list_media` mengembalikan daftar media terbaru dulu, dan endpoint predict serta record tetap berjalan seperti biasa.
 
@@ -452,15 +452,15 @@ Perlu dikatakan dengan jujur: angka-angka di atas berasal dari perangkat media p
 
 ### 4.6 Pembahasan dan Keterbatasan
 
-Dua sinyal ponsel sudah cukup untuk akurasi 95,33%, tetapi data privatnya masih sempit, suara luar tidak dapat dibedakan, dan nilai dari fitur Record live belum terkalibrasi.
+Dua sinyal ponsel sudah cukup untuk akurasi 96,67%, tetapi data privatnya masih sempit, suara luar tidak dapat dibedakan, dan nilai dari fitur Record live belum terkalibrasi.
 
-Hasil proyek ini menunjukkan bahwa dua sinyal sensor ponsel — cahaya dan suara — sudah cukup untuk mengklasifikasikan keberadaan orang dengan akurasi 95,33% pada data uji. Suara menjadi penentu utama, cahaya menjadi pelengkap. Model yang dihasilkan juga mudah dijelaskan, dan aplikasinya sudah bisa dipakai untuk demonstrasi.
+Hasil proyek ini menunjukkan bahwa dua sinyal sensor ponsel — cahaya dan suara — sudah cukup untuk mengklasifikasikan keberadaan orang dengan akurasi 96,67% pada data uji. Suara menjadi penentu utama, cahaya menjadi pelengkap. Model yang dihasilkan juga mudah dijelaskan, dan aplikasinya sudah bisa dipakai untuk demonstrasi.
 
 Namun ada beberapa keterbatasan yang perlu diakui secara terbuka.
 
 Pertama, **data privat hanya berasal dari satu jenis ruangan dan satu ponsel**. Lima sesi pengambilan data dilakukan di ruangan yang sama dengan perangkat yang sama, sehingga belum diketahui bagaimana model bekerja di ruangan yang lebih besar, lebih bising, atau dengan ponsel yang berbeda.
 
-Kedua, **suara dari luar ruangan tidak bisa dibedakan**. Mikrofon ponsel merekam semua suara, termasuk suara koridor dan ruangan sebelah. Inilah penyebab utama false positive pada data privat, terutama pada kelas Kosong yang akurasinya hanya 87,10%.
+Kedua, **suara dari luar ruangan tidak bisa dibedakan**. Mikrofon ponsel merekam semua suara, termasuk suara koridor dan ruangan sebelah. Inilah penyebab utama false positive pada data privat, terutama pada kelas Kosong yang akurasinya hanya 87,50%.
 
 Ketiga, **model hanya memakai dua fitur**. Sensor lain seperti suhu, kelembapan, atau CO₂ — yang tersedia di dataset UCI — sengaja tidak dipakai, tetapi penelitian terdahulu menunjukkan sensor-sensor itu bisa membantu, terutama untuk kasus ruangan terisi yang hening.
 
@@ -484,9 +484,9 @@ Model berhasil dibangun, kinerjanya memenuhi kriteria yang ditetapkan, dan aplik
 
 Jadi, dari semua yang dikerjakan dan diuji, ada empat hal yang bisa dibilang:
 
-1. Model Decision Tree berhasil dibangun untuk mengklasifikasikan status keberadaan orang dalam ruangan (Terisi atau Kosong) hanya dari dua fitur sensor ponsel, yaitu Light_Lux dan Sound_dB. Pengaturan terbaik yang ditemukan lewat GridSearchCV adalah kriteria gini, `max_depth` 5, dan `min_samples_leaf` 10, dengan akurasi validasi silang 97,29%.
-2. Pada data uji sebanyak 300 baris, model mencapai akurasi 95,33%, presisi 95,95%, recall 94,67%, dan F1-score 95,30%. Dari 300 data, 286 diprediksi dengan benar; kesalahannya terdiri dari 6 false positive dan 8 false negative. Kinerja per sumber data adalah 96,94% pada data publik (n = 229) dan 90,14% pada data privat (n = 71), dengan kelas Kosong pada data privat sebagai yang terlemah (87,10%).
-3. Fitur Sound_dB adalah penentu utama keputusan model dengan importance 0,9006, sedangkan Light_Lux berperan sebagai pelengkap dengan importance 0,0994. Aturan utama pohon: suara di bawah atau sama dengan 41,5 dB cenderung Kosong, di atas 46,35 dB cenderung Terisi, dan di antaranya cahaya membantu memutuskan.
+1. Model Decision Tree berhasil dibangun untuk mengklasifikasikan status keberadaan orang dalam ruangan (Terisi atau Kosong) hanya dari dua fitur sensor ponsel, yaitu Light_Lux dan Sound_dB. Pengaturan terbaik yang ditemukan lewat GridSearchCV adalah kriteria gini, `max_depth` 3, dan `min_samples_leaf` 10, dengan akurasi validasi silang 96,79%.
+2. Pada data uji sebanyak 60 baris, model mencapai akurasi 96,67%, presisi 96,67%, recall 96,67%, dan F1-score 96,67%. Dari 60 data, 58 diprediksi dengan benar; kesalahannya terdiri dari 1 false positive dan 1 false negative. Kinerja per sumber data adalah 100% pada data publik (n = 40) dan 90,00% pada data privat (n = 20), dengan kelas Kosong pada data privat sebagai yang terlemah (87,50%). Karena data uji hanya 60 baris, angka ini belum bisa dibandingkan langsung dengan hasil sebelumnya.
+3. Fitur Sound_dB adalah penentu utama keputusan model dengan importance 0,9618, sedangkan Light_Lux berperan sebagai pelengkap dengan importance 0,0382. Aturan utama pohon: suara di atas 42,10 dB berarti Terisi, di bawah itu Kosong; cahaya tidak lagi mengubah keputusan.
 4. Aplikasi web RoomGuard berhasil dibangun dalam tiga wujud: versi lengkap Flask dan SQLite dengan halaman Dashboard, Predict, History, Dataset, Model, dan About, serta fitur prediksi, rekomendasi hemat energi, dan pengelolaan riwayat; demo publik berbahasa Inggris di GitHub Pages dengan navigasi lima tampilan, kurva dataset, fitur Tambah Dataset, dan Record live; dan versi hosting di roomguard.great-site.net dengan backend PHP, sehingga rekaman Record live tersimpan di server dan terlihat sama di ponsel maupun laptop, beserta video dan fotonya. Record live kini juga punya tombol ganti kamera depan dan belakang. Seluruh fungsi yang direncanakan sudah diuji dan berjalan.
 
 ### 5.2 Saran

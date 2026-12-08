@@ -1,0 +1,54 @@
+{
+  "train": {
+    "n": 280,
+    "accuracy": 0.9714,
+    "precision": 0.9853,
+    "recall": 0.9571,
+    "f1": 0.971
+  },
+  "validation": {
+    "n": 60,
+    "accuracy": 0.9333,
+    "precision": 1.0,
+    "recall": 0.8667,
+    "f1": 0.9286
+  },
+  "test": {
+    "n": 60,
+    "accuracy": 0.9667,
+    "precision": 0.9667,
+    "recall": 0.9667,
+    "f1": 0.9667
+  },
+  "best_params": {
+    "criterion": "gini",
+    "max_depth": 3,
+    "min_samples_leaf": 10
+  },
+  "cv_accuracy": 0.9679,
+  "feature_importance": {
+    "Light_Lux": 0.0382,
+    "Sound_dB": 0.9618
+  },
+  "confusion_matrix_test": [
+    [
+      29,
+      1
+    ],
+    [
+      1,
+      29
+    ]
+  ],
+  "split": {
+    "train": 280,
+    "validation": 60,
+    "test": 60
+  },
+  "dataset": {
+    "total": 400,
+    "public": 300,
+    "private": 100
+  },
+  "tree_rules": "|--- Sound_dB <= 42.10\n|   |--- Light_Lux <= 103.00\n|   |   |--- Light_Lux <= 55.50\n|   |   |   |--- class: Kosong\n|   |   |--- Light_Lux >  55.50\n|   |   |   |--- class: Kosong\n|   |--- Light_Lux >  103.00\n|   |   |--- class: Kosong\n|--- Sound_dB >  42.10\n|   |--- Light_Lux <= 23.50\n|   |   |--- class: Terisi\n|   |--- Light_Lux >  23.50\n|   |   |--- class: Terisi\n"
+}

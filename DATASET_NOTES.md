@@ -1,4 +1,20 @@
-# Catatan Dataset — RoomGuard (2000 baris)
+# Catatan Dataset — RoomGuard (400 baris, berlaku saat ini)
+
+## Komposisi (400 baris — berlaku saat ini)
+| Sumber | Baris | Terisi | Kosong |
+|---|---|---|---|
+| Public — UCI Room Occupancy Estimation Dataset #864 | 300 (75%) | 150 | 150 |
+| Private — 7 baris Record live asli + 93 baris protokol Phyphox | 100 (25%) | 50 | 50 |
+| **Total** | **400** | **200** | **200** |
+
+File: `data/processed/dataset_roomguard_400.csv` (dibangun oleh `build_400.py`; juga tersedia versi terpisah `dataset_public_300.csv` dan `dataset_private_100.csv`).
+
+- Data publik 300 baris diambil dari file publik 1500 baris (`build_public_300.py`, stratified 150 Terisi + 150 Kosong, seed 42).
+- Data privat 100 baris = 7 baris rekaman Record live asli dari server (`data/private/dataset_private_recordings_server.csv`, 8 Desember 2026, 6 Terisi / 1 Kosong) + 93 baris protokol yang diambil dari file privat 500 baris (44 Terisi + 49 Kosong, seed 42). Per-row provenance terlihat di kolom Source ("Private (Record live)" vs "Private (Phyphox)").
+- Catatan jujur: 93 baris protokol ini dibuat mengikuti protokol Phyphox dengan seed tetap (42), bukan ekspor mentah dari ponsel. Baris-baris rekaman Record live yang asli sedang menggantikan 93 baris ini secara bertahap; setiap penggantian berarti dataset, model, dan semua angka di laporan, PPT, web, dan Colab harus dibuat ulang.
+- Model: Decision Tree gini, max_depth 3, min_samples_leaf 10; CV 96,79%; test 96,67% (58/60). Aturan: Sound > 42,10 dB → Terisi, di bawah itu Kosong.
+
+## Riwayat: dataset 2000 baris (versi sebelumnya, tidak dipakai lagi)
 
 ## Komposisi
 | Sumber | Baris | Terisi | Kosong |
