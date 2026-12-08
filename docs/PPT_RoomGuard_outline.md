@@ -90,7 +90,7 @@
 ## Slide 12 — Merekam langsung dari perangkat
 
 - Web kini punya bagian "Record live". Mikrofon mengukur suara dan kamera mengukur cahaya ruangan secara langsung, tanpa mengetik angka.
-- Cara kerja: suara dihitung dari RMS mikrofon, perkiraan dB = 20×log10(RMS) + 90 (25–85 dB). Cahaya dari AmbientLightSensor kalau ada, kalau tidak dari rata-rata terang frame video × 2,4 (0–600 Lux). Pilih Label (Occupied/Empty) dan durasi (5/10/30 detik), tekan "Record sample", lalu "Save to dataset" atau "Use these values".
+- Cara kerja: suara dihitung dari RMS mikrofon, perkiraan dB = 20×log10(RMS) + 90 (25–85 dB). Cahaya dari AmbientLightSensor kalau ada, kalau tidak dari rata-rata terang frame video × 2,4 (0–600 Lux). Pilih durasi (5/10/30 detik), tekan "Record sample", lalu "Stop & save": model mengklasifikasikan rata-rata Lux dan dB hasil rekaman menjadi Occupied atau Empty, dan baris itu langsung tersimpan dengan label hasil klasifikasi model. Tombol "Save to dataset" hanya pengaman, "Use these values" mengisi form klasifikasi.
 - Yang perlu dikatakan dengan jujur: angkanya hanya perkiraan, bukan pengukuran terkalibrasi seperti Phyphox. Mikrofon dan kamera tiap perangkat beda pekanya. Pengujian kami dengan perangkat media palsu Chromium membuktikan alurnya berjalan: bacaan langsung muncul, rekaman 5 detik menghasilkan rata-rata, lalu total dataset naik dari 2.000 ke 2.001. Tapi itu bukan ruangan nyata, hanya bukti alurnya berjalan.
 - Privasi: semua diproses di browser. Audio dan video tidak diunggah dan tidak disimpan — hanya angka rata-ratanya yang masuk dataset. Fitur ini butuh HTTPS dan izin mikrofon/kamera.
 - [Sertakan screenshot: docs/screenshots/web-record-live.png — Bagian Record live di web dengan bacaan langsung dan tombol Record sample]
