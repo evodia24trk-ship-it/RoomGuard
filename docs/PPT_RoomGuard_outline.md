@@ -73,40 +73,47 @@
 
 ## Slide 10 — Coba webnya
 
-- Web sekarang berbahasa Inggris dan tampilannya sederhana. Masukkan Lux dan dB, hasil "Room Occupied/Empty" langsung muncul, lengkap dengan alasan dan saran hemat listrik. Riwayat percobaan tersimpan di browser.
+- Web sekarang berbahasa Inggris, tampilannya rapi, dan di atasnya ada bilah navigasi (toolbar) dengan lima tampilan: Predict, Dataset & Curves, Model, Record Live, dan My Data. Tekan salah satu tombolnya untuk pindah tampilan, seperti pindah halaman.
+- Tampilan Dataset & Curves menunjukkan tiga kurva dari data: histogram cahaya, histogram suara, dan sebaran cahaya lawan suara (300 titik). Dari kurva itu kelihatan: ruangan kosong paling banyak di bawah 20 Lux dan di 36–40 dB, sedangkan ruangan yang berisik cenderung terisi.
+- Masukkan Lux dan dB di tampilan Predict, hasil "Room Occupied/Empty" langsung muncul, lengkap dengan alasan dan saran hemat listrik. Riwayat percobaan tersimpan di browser.
+- Web bisa dibuka di dua alamat: demo statis di GitHub Pages, dan versi hosting di roomguard.great-site.net dengan backend PHP — di versi hosting, rekaman dari ponsel bisa dilihat juga di laptop.
 - Versi lengkapnya dibuat dengan Flask + SQLite, ada di folder `app/` pada repo. Di sana riwayat tersimpan di database, bisa diubah dan dihapus.
 - Demo langsung: masukkan Lux dan dB, tampilkan hasil dan saran hemat listrik, lalu cek History.
-- [Sertakan screenshot: docs/screenshots/web-prediksi.png — Tampilan halaman prediksi web RoomGuard (180 Lux / 58 dB → Room Occupied)]
+- [Sertakan screenshot: docs/screenshots/web-baru-toolbar-predict.png — Tampilan Predict pada web baru dengan bilah navigasi lima tampilan; dan docs/screenshots/web-baru-curves.png — Tampilan Dataset & Curves dengan histogram cahaya, histogram suara, dan sebaran cahaya lawan suara]
 - Poin bicara: siapkan 2 contoh sebelum presentasi — satu yang jelas Terisi, satu yang jelas Kosong — supaya demo tidak gagal di depan penguji.
 
 ## Slide 11 — Menambah data sendiri
 
-- Pengunjung web bisa menambah data sendiri. Isi Cahaya, Suara, dan Label lewat form, atau unggah file CSV (kolom Light_Lux, Sound_dB, Occupancy).
+- Pengunjung web bisa menambah data sendiri di tampilan My Data. Isi Cahaya, Suara, dan Label lewat form, atau unggah file CSV (kolom Light_Lux, Sound_dB, Occupancy).
 - Data tambahan muncul di tabel, bisa dihapus per baris, dan bisa diunduh lagi sebagai CSV. Penghitung total berubah sendiri — misalnya 2 baris tambahan membuat total jadi 2.002 baris.
+- Di bawahnya ada Private dataset: semua baris hasil Record live. Di versi hosting, baris itu tersimpan di server, jadi rekaman dari ponsel bisa dilihat juga di laptop — dan bisa diunduh sebagai CSV privat.
 - Yang perlu dikatakan dengan jujur: data tambahan tersimpan di browser dan belum melatih ulang model. Untuk melatih ulang, datanya dipakai lewat notebook Colab.
-- [Sertakan screenshot: docs/screenshots/web-tambah-dataset.png — Bagian Tambah Dataset di web, dengan 2 baris tambahan (120 Lux / 60 dB / Terisi dan 15 Lux / 30 dB / Kosong), total 2.002 baris]
+- [Sertakan screenshot: docs/screenshots/web-baru-mydata.png — Tampilan My Data pada web baru: Tambah Dataset dan Private dataset]
 - Poin bicara: tunjukkan cara menambah satu baris, lalu tunjukkan penghitung totalnya berubah.
 
 ## Slide 12 — Merekam langsung dari perangkat
 
 - Web kini punya bagian "Record live". Mikrofon mengukur suara dan kamera mengukur cahaya ruangan secara langsung, tanpa mengetik angka.
 - Cara kerja: suara dihitung dari RMS mikrofon, perkiraan dB = 20×log10(RMS) + 90 (25–85 dB). Cahaya dari AmbientLightSensor kalau ada, kalau tidak dari rata-rata terang frame video × 2,4 (0–600 Lux). Pilih durasi (5/10/30 detik), tekan "Record sample", lalu "Stop & save": model mengklasifikasikan rata-rata Lux dan dB hasil rekaman menjadi Occupied atau Empty, dan baris itu langsung tersimpan dengan label hasil klasifikasi model. Tombol "Save to dataset" hanya pengaman, "Use these values" mengisi form klasifikasi.
-- Yang perlu dikatakan dengan jujur: angkanya hanya perkiraan, bukan pengukuran terkalibrasi seperti Phyphox. Mikrofon dan kamera tiap perangkat beda pekanya. Pengujian kami dengan perangkat media palsu Chromium membuktikan alurnya berjalan: bacaan langsung muncul, rekaman 5 detik menghasilkan rata-rata, lalu total dataset naik dari 2.000 ke 2.001. Tapi itu bukan ruangan nyata, hanya bukti alurnya berjalan.
-- Privasi: semua diproses di browser. Audio dan video tidak diunggah dan tidak disimpan — hanya angka rata-ratanya yang masuk dataset. Fitur ini butuh HTTPS dan izin mikrofon/kamera.
-- [Sertakan screenshot: docs/screenshots/web-record-live.png — Bagian Record live di web dengan bacaan langsung dan tombol Record sample]
+- Ada tombol "Switch camera" untuk berganti antara kamera depan dan kamera belakang pada ponsel. Tombol ini hanya muncul kalau perangkat punya lebih dari satu kamera.
+- Di versi hosting (roomguard.great-site.net), baris rekaman juga dikirim ke server lewat endpoint `api.php?action=record`, dan bisa diambil lagi lewat `api.php?action=list_private` — jadi rekaman dari ponsel bisa dilihat di laptop. Video dan foto rekamannya pun ikut diunggah ke server lewat `api.php?action=upload_media` (video WebM/MP4, foto JPEG/PNG, maksimal 10 MB per berkas) dan bisa diambil lagi lewat `api.php?action=list_media` — jadi muncul juga di perangkat lain, ditandai "· server". Di demo GitHub Pages yang tanpa server, rekaman hanya tersimpan di browser.
+- Yang perlu dikatakan dengan jujur: angkanya hanya perkiraan, bukan pengukuran terkalibrasi seperti Phyphox. Mikrofon dan kamera tiap perangkat beda pekanya. Pengujian kami dengan perangkat media palsu Chromium membuktikan alurnya berjalan: bacaan langsung muncul, rekaman 5 detik menghasilkan rata-rata, lalu total dataset naik dari 2.000 ke 2.001. Tapi itu bukan ruangan nyata, hanya bukti alurnya berjalan. Pengujian tingkat API di server membuktikan simpan-dan-ambilnya berjalan: dua baris valid tersimpan dan bisa diambil lagi, sedangkan baris yang tidak valid ditolak. Unggahan medianya juga teruji: satu video WebM dan satu foto JPEG yang valid tersimpan dan bisa diambil lagi, sedangkan berkas yang terlalu besar, salah jenis, atau labelnya tidak dikenal ditolak dan tidak tersimpan; 26 pemeriksaan browser otomatis untuk unggahan media semuanya lolos.
+- Privasi: semua diproses di browser. Pada demo GitHub Pages, audio dan video tidak diunggah dan tidak disimpan — hanya angka rata-ratanya yang masuk dataset. Pada versi hosting, video dan foto rekaman ikut diunggah ke server setelah rekaman selesai (maksimal 10 MB per berkas) supaya terlihat di perangkat lain. Fitur ini butuh HTTPS dan izin mikrofon/kamera.
+- [Sertakan screenshot: docs/screenshots/web-baru-record.png — Tampilan Record Live pada web baru dengan tombol Switch camera]
 - Poin bicara: kalau demo live di depan penguji, minta izin dulu sebelum menyalakan mikrofon dan kamera. Kalau izin ditolak, tunjukkan form manual sebagai cadangan.
 
 ## Slide 13 — Kekurangan kami
 
 - Data sendiri hanya dari satu ruangan dan satu ponsel. Suara dari luar tidak bisa dibedakan, jadi Kosong privat paling sering salah dikenali.
 - Hanya 2 angka yang dipakai. Web menebak per masukan, bukan memantau terus-menerus. Bacaan rekaman langsung hanya perkiraan dan butuh kalibrasi. Data tambahan di web belum melatih ulang model.
+- Versi hosting memakai paket gratis (InfinityFree): tidak ada cadangan otomatis di server, jadi salinan CSV data rekaman tetap disimpan di Google Drive sebagai cadangan. Berkas video dan foto dibatasi 10 MB per berkas.
 - Poin bicara: sampaikan dengan tenang dan jujur. Penguji lebih percaya pada kelompok yang tahu batas karyanya sendiri.
 
 ## Slide 14 — Kesimpulan dan saran
 
-- Kesimpulan: 2 sensor ponsel saja cukup untuk akurasi 95,33% pada data uji. Suara penentu utamanya. Web sudah berjalan dan teruji. Pengunjung bisa menambah data sendiri, bahkan merekam langsung dari perangkat.
+- Kesimpulan: 2 sensor ponsel saja cukup untuk akurasi 95,33% pada data uji. Suara penentu utamanya. Web sudah berjalan dan teruji — dengan bilah navigasi lima tampilan, kurva dataset, dan Record live yang bisa ganti kamera. Pengunjung bisa menambah data sendiri, bahkan merekam langsung dari perangkat, dan di versi hosting rekamannya — termasuk video dan fotonya — tersimpan di server sehingga terlihat di semua perangkat.
 - Saran: tambah variasi ruangan, kalibrasi bacaan rekaman langsung supaya mendekati Phyphox, bandingkan dengan Random Forest, dan latih ulang model dengan data tambahan dari web.
-- Penutup: terima kasih, sebutkan link GitHub dan Colab, lalu buka sesi tanya jawab.
+- Penutup: terima kasih, sebutkan link web (roomguard.great-site.net), GitHub, dan Colab, lalu buka sesi tanya jawab.
 - Poin bicara: tutup dengan satu kalimat — "RoomGuard menunjukkan bahwa solusi sederhana, kalau diuji dengan jujur, bisa bekerja dengan baik."
 
 ---
