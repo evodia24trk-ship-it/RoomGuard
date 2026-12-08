@@ -162,7 +162,7 @@
   </section>
   <section class="kartu" id="rekam">
     <h2>Record live</h2>
-    <p>Measure a room with this device: microphone for sound, camera for light. Processed locally — no audio or video leaves your browser. The averages and the recorded video are saved in this browser.</p>
+    <p>Measure a room with this device: microphone for sound, camera for light. Processed locally — nothing leaves your browser unless you connect Google Drive below. The averages and the recorded video are saved in this browser.</p>
     <p class="kecil">Estimates only — not calibrated like Phyphox. For the final report, use a calibrated tool or the form above.</p>
     <div>
       <button id="tombol-mikrofon" type="button">Start microphone</button>
@@ -225,6 +225,22 @@
       <button class="ringan" id="tombol-bersihkan-privat" type="button">Clear private data</button>
     </div>
     <p class="kecil"><a href="https://github.com/evodia24trk-ship-it/RoomGuard/tree/main/data/private">GitHub data/private folder</a> · <a href="https://drive.google.com/drive/folders/1K5VIf9G1k79epL15Bw3_Y0fOXRfonOYm">Drive Dataset Privat folder</a></p>
+  </section>
+
+  <section class="kartu" id="google-drive">
+    <h2>Google Drive</h2>
+    <p class="kecil">Send recordings straight to Drive, so they stay there even if you delete them from this page. Deleting here never deletes the Drive copy.</p>
+    <div>
+      <label for="drive-client-id">Google client ID</label>
+      <input id="drive-client-id" type="text" placeholder="123456789012-abcdefghij.apps.googleusercontent.com">
+      <button class="ringan" id="tombol-simpan-client-id" type="button">Save</button>
+    </div>
+    <div>
+      <button class="ringan" id="tombol-hubung-drive" type="button">Connect Google Drive</button>
+      <button class="ringan" id="tombol-sinkron-drive" type="button">Sync all to Drive</button>
+    </div>
+    <p class="kecil" id="drive-status">Not connected.</p>
+    <p class="kecil"><a href="https://drive.google.com/drive/folders/1pdZNkGuvAPT3T8_hVohRMJ_cZRhUGiKj">Drive Rekaman Record Live folder</a></p>
   </section>
 </main>
 
@@ -500,11 +516,8 @@
   });
 
   document.getElementById('tombol-unduh-privat').addEventListener('click', function(){
-    var data = muatPrivat();
-    if (!data.length){ alert('There are no private recordings to download yet.'); return; }
-    var csv = 'timestamp,Light_Lux,Sound_dB,Occupancy,Source,Session\n' + data.map(function(d){
-      return formatWaktuCSV(d.waktu) + ',' + d.cahaya + ',' + d.suara + ',' + d.label + ',Private (Record live),Record live';
-    }).join('\n');
+    var csv = buatCsvPrivat();
+    if (!csv){ alert('There are no private recordings to download yet.'); return; }
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'}));
     a.download = 'dataset_private_recordings.csv';
@@ -1235,11 +1248,208 @@
         simpanSelesai();
         if (videoId) tampilkanVideo();
         if (fotoId) tampilkanFoto();
+        unggahRekamanBaruKeDrive(videoId, fotoId);
       });
     } else {
       simpanSelesai();
     }
   }
+
+  // --- Google Drive (optional): upload recordings straight to Drive ---
+  // Needs a Google OAuth client ID (web application) with this page's origin
+  // allowed. Nothing leaves the browser until you connect Drive here.
+  // Deleting a video, photo or row on this page never deletes its Drive copy.
+  var FOLDER_DRIVE_REKAMAN = '1pdZNkGuvAPT3T8_hVohRMJ_cZRhUGiKj';
+  var FOLDER_DRIVE_PRIVAT = '1K5VIf9G1k79epL15Bw3_Y0fOXRfonOYm';
+  var KUNCI_DRIVE_CLIENT = 'roomguard_drive_client_id';
+  var KUNCI_DRIVE_UNGGAH = 'roomguard_drive_uploaded_v1';
+  var KUNCI_DRIVE_CSV = 'roomguard_drive_csv_id';
+  var tokenDrive = null, tokenDriveSampai = 0, gsiSiap = false, gsiMemuat = false;
+  var statusDrive = document.getElementById('drive-status');
+  var inputClientDrive = document.getElementById('drive-client-id');
+
+  function tulisStatusDrive(teks){ if (statusDrive) statusDrive.textContent = teks; }
+  function muatPetaUnggahDrive(){
+    try { return JSON.parse(localStorage.getItem(KUNCI_DRIVE_UNGGAH) || '{"video":{},"foto":{}}'); }
+    catch (e){ return {video: {}, foto: {}}; }
+  }
+  function simpanPetaUnggahDrive(peta){ try { localStorage.setItem(KUNCI_DRIVE_UNGGAH, JSON.stringify(peta)); } catch (e){} }
+
+  function buatCsvPrivat(){
+    var data = muatPrivat();
+    if (!data.length) return null;
+    return 'timestamp,Light_Lux,Sound_dB,Occupancy,Source,Session\n' + data.map(function(d){
+      return formatWaktuCSV(d.waktu) + ',' + d.cahaya + ',' + d.suara + ',' + d.label + ',Private (Record live),Record live';
+    }).join('\n');
+  }
+
+  function muatGsi(){
+    return new Promise(function(resolve){
+      if (gsiSiap){ resolve(true); return; }
+      if (window.google && window.google.accounts && window.google.accounts.oauth2){ gsiSiap = true; resolve(true); return; }
+      if (gsiMemuat){
+        var cek = setInterval(function(){ if (gsiSiap){ clearInterval(cek); resolve(true); } }, 300);
+        setTimeout(function(){ clearInterval(cek); resolve(gsiSiap); }, 8000);
+        return;
+      }
+      gsiMemuat = true;
+      var s = document.createElement('script');
+      s.src = 'https://accounts.google.com/gsi/client';
+      s.onload = function(){ gsiSiap = !!(window.google && window.google.accounts && window.google.accounts.oauth2); resolve(gsiSiap); };
+      s.onerror = function(){ resolve(false); };
+      document.head.appendChild(s);
+      setTimeout(function(){ resolve(gsiSiap); }, 8000);
+    });
+  }
+
+  function mintaTokenDrive(){
+    return new Promise(function(resolve, reject){
+      var clientId = (inputClientDrive ? (inputClientDrive.value || '').trim() : '') || (localStorage.getItem(KUNCI_DRIVE_CLIENT) || '').trim();
+      if (!clientId){ reject(new Error('Paste the Google client ID first, then tap Save.')); return; }
+      if (tokenDrive && Date.now() < tokenDriveSampai){ resolve(tokenDrive); return; }
+      muatGsi().then(function(ok){
+        if (!ok){ reject(new Error('Google sign-in could not be loaded. Check your connection and try again.')); return; }
+        try {
+          var klien = window.google.accounts.oauth2.initTokenClient({
+            client_id: clientId,
+            scope: 'https://www.googleapis.com/auth/drive.file',
+            callback: function(resp){
+              if (resp && resp.access_token){
+                tokenDrive = resp.access_token;
+                tokenDriveSampai = Date.now() + (parseInt(resp.expires_in || '3600', 10) - 60) * 1000;
+                resolve(tokenDrive);
+              } else { reject(new Error('Google sign-in was cancelled.')); }
+            }
+          });
+          klien.requestAccessToken();
+        } catch (e){ reject(e); }
+      });
+    });
+  }
+
+  function unggahFileKeDrive(nama, blob, folderId, token){
+    var meta = {name: nama, parents: [folderId]};
+    var batas = 'roomguard-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    var isi = new Blob([
+      '--' + batas + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify(meta) + '\r\n' +
+      '--' + batas + '\r\nContent-Type: ' + (blob.type || 'application/octet-stream') + '\r\n\r\n',
+      blob,
+      '\r\n--' + batas + '--'
+    ], {type: 'multipart/related; boundary=' + batas});
+    return fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
+      method: 'POST',
+      headers: {Authorization: 'Bearer ' + token},
+      body: isi
+    }).then(function(res){
+      if (!res.ok){ var err = new Error('Drive upload failed (' + res.status + ').'); err.status = res.status; throw err; }
+      return res.json();
+    }).then(function(j){ return j.id; });
+  }
+
+  function perbaruiCsvDrive(csv, token){
+    var blob = new Blob([csv], {type: 'text/csv'});
+    var idLama = localStorage.getItem(KUNCI_DRIVE_CSV) || '';
+    if (idLama){
+      return fetch('https://www.googleapis.com/upload/drive/v3/files/' + encodeURIComponent(idLama) + '?uploadType=media', {
+        method: 'PATCH',
+        headers: {Authorization: 'Bearer ' + token, 'Content-Type': 'text/csv'},
+        body: blob
+      }).then(function(res){
+        if (!res.ok){ throw new Error('Drive upload failed (' + res.status + ').'); }
+        return res.json();
+      }).then(function(j){ return j.id || idLama; });
+    }
+    return unggahFileKeDrive('dataset_private_recordings.csv', blob, FOLDER_DRIVE_PRIVAT, token).then(function(id){
+      try { localStorage.setItem(KUNCI_DRIVE_CSV, id); } catch (e){}
+      return id;
+    });
+  }
+
+  function unggahSatuKeDrive(jenis, meta, token){
+    var peta = muatPetaUnggahDrive();
+    if (peta[jenis] && peta[jenis][meta.id]) return Promise.resolve(peta[jenis][meta.id]);
+    var nama = jenis === 'video' ? 'roomguard-' + meta.id + '.webm' : 'roomguard-' + meta.id + '.jpg';
+    return unggahFileKeDrive(nama, meta.blob, FOLDER_DRIVE_REKAMAN, token).then(function(id){
+      var petaBaru = muatPetaUnggahDrive();
+      petaBaru[jenis][meta.id] = id;
+      simpanPetaUnggahDrive(petaBaru);
+      return id;
+    });
+  }
+
+  // Auto-upload right after a recording is saved, but only when Drive is
+  // already connected in this visit (a valid token is cached). Anything
+  // missed can be sent later with "Sync all to Drive".
+  function unggahRekamanBaruKeDrive(videoId, fotoId){
+    if (!tokenDrive || Date.now() >= tokenDriveSampai) return;
+    var janji = [];
+    if (videoId){
+      janji.push(muatVideoDB().then(function(list){
+        var v = list.filter(function(x){ return x.id === videoId; })[0];
+        if (v) return unggahSatuKeDrive('video', v, tokenDrive);
+      }).catch(function(){}));
+    }
+    if (fotoId){
+      janji.push(muatFotoDB().then(function(list){
+        var f = list.filter(function(x){ return x.id === fotoId; })[0];
+        if (f) return unggahSatuKeDrive('foto', f, tokenDrive);
+      }).catch(function(){}));
+    }
+    Promise.all(janji).then(function(){
+      tulisStatusDrive('Latest recording uploaded to Drive.');
+    }).catch(function(){
+      tulisStatusDrive('Drive upload failed for the latest recording — tap Sync all to Drive to retry.');
+    });
+  }
+
+  if (inputClientDrive){
+    try { inputClientDrive.value = localStorage.getItem(KUNCI_DRIVE_CLIENT) || ''; } catch (e){}
+  }
+  document.getElementById('tombol-simpan-client-id').addEventListener('click', function(){
+    var id = (inputClientDrive.value || '').trim();
+    if (!id){ alert('Paste the Google client ID first.'); return; }
+    try { localStorage.setItem(KUNCI_DRIVE_CLIENT, id); } catch (e){}
+    tokenDrive = null;
+    tulisStatusDrive('Client ID saved. Tap Connect Google Drive.');
+  });
+  document.getElementById('tombol-hubung-drive').addEventListener('click', function(){
+    tulisStatusDrive('Connecting to Google Drive…');
+    mintaTokenDrive().then(function(){
+      tulisStatusDrive('Connected to Google Drive. New recordings will upload automatically.');
+    }).catch(function(e){
+      tulisStatusDrive(e && e.message ? e.message : 'Could not connect to Google Drive.');
+    });
+  });
+  document.getElementById('tombol-sinkron-drive').addEventListener('click', function(){
+    var tombol = this;
+    tombol.disabled = true;
+    tulisStatusDrive('Connecting to Google Drive…');
+    mintaTokenDrive().then(function(token){
+      return Promise.all([muatVideoDB().catch(function(){ return []; }), muatFotoDB().catch(function(){ return []; })]).then(function(hasil){
+        var daftarVideo = hasil[0], daftarFoto = hasil[1];
+        var csv = buatCsvPrivat();
+        var total = daftarVideo.length + daftarFoto.length + (csv ? 1 : 0);
+        if (!total){ tulisStatusDrive('Nothing to sync yet — no videos, photos or private rows.'); return; }
+        var selesai = 0, gagal = 0;
+        var tugas = [];
+        daftarVideo.forEach(function(v){
+          tugas.push(unggahSatuKeDrive('video', v, token).then(function(){ selesai++; tulisStatusDrive('Uploading to Drive… ' + selesai + '/' + total); }).catch(function(){ gagal++; }));
+        });
+        daftarFoto.forEach(function(f){
+          tugas.push(unggahSatuKeDrive('foto', f, token).then(function(){ selesai++; tulisStatusDrive('Uploading to Drive… ' + selesai + '/' + total); }).catch(function(){ gagal++; }));
+        });
+        if (csv){
+          tugas.push(perbaruiCsvDrive(csv, token).then(function(){ selesai++; tulisStatusDrive('Uploading to Drive… ' + selesai + '/' + total); }).catch(function(){ gagal++; }));
+        }
+        return Promise.all(tugas).then(function(){
+          if (gagal){ tulisStatusDrive('Sync finished: ' + selesai + ' uploaded, ' + gagal + ' failed. Tap Sync all to Drive to retry the failed ones.'); }
+          else { tulisStatusDrive('All synced to Drive: ' + selesai + ' file' + (selesai === 1 ? '' : 's') + '. Deleting here will not delete the Drive copies.'); }
+        });
+      });
+    }).catch(function(e){
+      tulisStatusDrive(e && e.message ? e.message : 'Could not connect to Google Drive.');
+    }).then(function(){ tombol.disabled = false; });
+  });
 
   tampilkanRiwayat();
   tampilkanDataset();
