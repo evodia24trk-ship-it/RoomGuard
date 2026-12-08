@@ -320,11 +320,11 @@
   </div>
   <div class="baris-bawah">
     <section class="kartu" style="--d:.1s">
-      <h2>Occupancy Trend</h2>
-      <p class="kecil">Sound (dB) of your last experiments — the dashed line is the 42.10 dB threshold. Dots above it are Occupied, below it Empty.</p>
+      <h2>Sound Distribution</h2>
+      <p class="kecil">Two bell curves from the 400-row dataset — Occupied rooms (rose) and Empty rooms (amber). The dashed line is the 42.10 dB threshold. Dots on the axis are your last experiments.</p>
       <canvas id="grafik-tren" class="grafik" width="640" height="260" aria-label="Sound in dB of recent predictions against the 42.10 dB threshold"></canvas>
       <p class="legenda"><span class="titik" style="background:#c93a52"></span>Occupied<span class="titik" style="background:#d9a441"></span>Empty<span class="titik" style="background:#c93a52;border-radius:0;width:16px;height:2px;vertical-align:3px"></span>Threshold 42.10 dB</p>
-      <p class="kecil" id="tren-kosong">No experiments yet — try the classifier to see the trend.</p>
+      <p class="kecil" id="tren-kosong">No experiments yet — the curves show the 400-row dataset; try the classifier to add your dots.</p>
     </section>
     <section class="kartu" style="--d:.15s">
       <h2>Recent Prediction <a href="#predict" class="kecil" style="float:right">View All →</a></h2>
@@ -2197,22 +2197,18 @@
   }
   window.tampilkanRingkasan = tampilkanRingkasan;
 
-  // Sound (dB) of the last 12 experiments against the 42.10 dB threshold.
-  // X is the real time of each experiment, so a gap in time shows as a
-  // gap on the chart; dots are coloured by the model's call (rose =
-  // Occupied, amber = Empty). With fewer than 2 entries there is no
-  // trend to show.
+  // Sound (dB) distribution of the two classes, drawn as smooth bell
+  // curves fitted from the 400-row dataset (Occupied mu=55.55,
+  // sigma=8.66; Empty mu=37.93, sigma=2.56 — computed 8 Dec 2026).
+  // The dashed line is the 42.10 dB threshold. Dots on the axis are
+  // the last 12 experiments at their own dB value, coloured by the
+  // model's call (rose = Occupied, amber = Empty); dots that land on
+  // nearly the same dB stack upward so none hides another. The curves
+  // draw even with no experiments; the dots need at least one.
   function gambarTren(data){
     var cv = document.getElementById('grafik-tren');
     if (!cv) return;
-    var ambil = data.slice(0, 12).reverse();
-    if (ambil.length < 2){
-      var ctx0 = cv.getContext('2d');
-      if (ctx0) ctx0.clearRect(0, 0, cv.width, cv.height);
-      if (trenKosong) trenKosong.style.display = '';
-      return;
-    }
-    if (trenKosong) trenKosong.style.display = 'none';
+    if (trenKosong) trenKosong.style.display = (data && data.length) ? 'none' : '';
     var dpr = window.devicePixelRatio || 1;
     var lebar = cv.clientWidth || 640, tinggi = 260;
     cv.width = Math.round(lebar * dpr);
@@ -2223,76 +2219,71 @@
     var m = {kiri: 44, kanan: 12, atas: 14, bawah: 26};
     var pw = lebar - m.kiri - m.kanan, ph = tinggi - m.atas - m.bawah;
     var AMBANG = 42.10;
-    var mn = AMBANG, mx = AMBANG;
-    ambil.forEach(function(item){ mn = Math.min(mn, item.suara); mx = Math.max(mx, item.suara); });
-    mn = Math.max(25, Math.floor(mn - 4));
-    mx = Math.min(85, Math.ceil(mx + 4));
-    if (mx - mn < 8){ mn = Math.max(25, mn - 4); mx = Math.min(85, mx + 4); }
-    var t0 = NaN, t1 = NaN;
-    ambil.forEach(function(item){ var t = new Date(item.waktu).getTime(); if (!isNaN(t)){ if (isNaN(t0) || t < t0) t0 = t; if (isNaN(t1) || t > t1) t1 = t; } });
-    var samawaktu = isNaN(t0) || isNaN(t1) || t1 === t0;
-    var n = ambil.length;
-    function px(i){
-      if (samawaktu) return m.kiri + (n === 1 ? pw / 2 : pw * i / (n - 1));
-      var t = new Date(ambil[i].waktu).getTime();
-      if (isNaN(t)) return m.kiri + pw * i / (n - 1);
-      return m.kiri + pw * (t - t0) / (t1 - t0);
-    }
-    function py(db){ return m.atas + ph - (ph * (db - mn) / (mx - mn)); }
-    function jamLabel(t){
-      var d = new Date(t);
-      return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
-    }
-    ctx.fillStyle = 'rgba(201,58,82,0.06)';
-    ctx.fillRect(m.kiri, m.atas, pw, py(AMBANG) - m.atas);
+    var X0 = 25, X1 = 85;
+    var TERISI = {mu: 55.55, sd: 8.66, warna: '#c93a52', isi: 'rgba(201,58,82,0.05)'};
+    var KOSONG = {mu: 37.93, sd: 2.56, warna: '#d9a441', isi: 'rgba(217,164,65,0.07)'};
+    function padat(x, mu, sd){ var z = (x - mu) / sd; return Math.exp(-0.5 * z * z) / (sd * Math.sqrt(2 * Math.PI)); }
+    var puncak = Math.max(padat(KOSONG.mu, KOSONG.mu, KOSONG.sd), padat(TERISI.mu, TERISI.mu, TERISI.sd));
+    var yMax = Math.ceil(puncak * 100) / 100 + 0.02;
+    function px(db){ return m.kiri + pw * (db - X0) / (X1 - X0); }
+    function py(dens){ return m.atas + ph - ph * dens / yMax; }
     ctx.strokeStyle = '#f0d5d8'; ctx.fillStyle = '#8a6f73'; ctx.font = '11px Trebuchet MS, sans-serif';
-    var langkah = (mx - mn) / 4;
-    for (var g = 0; g <= 4; g++){
-      var db = mn + langkah * g;
-      var y = py(db);
+    for (var k = 0; k * 0.05 <= yMax + 0.001; k++){
+      var dens = k * 0.05, y = py(dens);
       ctx.beginPath(); ctx.moveTo(m.kiri, y); ctx.lineTo(lebar - m.kanan, y); ctx.stroke();
-      ctx.textAlign = 'right'; ctx.fillText(Math.round(db) + '', m.kiri - 6, y + 4);
+      ctx.textAlign = 'right'; ctx.fillText(dens.toFixed(2), m.kiri - 6, y + 4);
     }
-    var yt = py(AMBANG);
+    ctx.textAlign = 'center';
+    for (var db = 30; db <= 80; db += 10){
+      ctx.fillText(db + '', px(db), tinggi - 8);
+    }
+    ctx.fillStyle = '#8a6f73'; ctx.textAlign = 'left';
+    ctx.fillText('density', m.kiri, m.atas + 2);
+    ctx.textAlign = 'right';
+    ctx.fillText('Sound (dB)', lebar - m.kanan, tinggi - 8);
+    function gambarLonceng(kelas){
+      ctx.beginPath();
+      for (var x = X0; x <= X1; x += 0.5){
+        var y = py(padat(x, kelas.mu, kelas.sd));
+        if (x === X0) ctx.moveTo(px(x), y); else ctx.lineTo(px(x), y);
+      }
+      ctx.strokeStyle = kelas.warna; ctx.lineWidth = 2; ctx.stroke();
+      ctx.lineTo(px(X1), py(0)); ctx.lineTo(px(X0), py(0)); ctx.closePath();
+      ctx.fillStyle = kelas.isi; ctx.fill();
+    }
+    gambarLonceng(KOSONG);
+    gambarLonceng(TERISI);
+    var xt = px(AMBANG);
     ctx.save();
     ctx.setLineDash([6, 4]);
     ctx.strokeStyle = '#c93a52'; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.moveTo(m.kiri, yt); ctx.lineTo(lebar - m.kanan, yt); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(xt, m.atas); ctx.lineTo(xt, m.atas + ph); ctx.stroke();
     ctx.restore();
     ctx.fillStyle = '#c93a52'; ctx.textAlign = 'left'; ctx.font = 'bold 11px Trebuchet MS, sans-serif';
-    ctx.fillText('Threshold 42.10 dB', m.kiri + 4, Math.max(m.atas + 10, yt - 6));
-    ctx.fillStyle = '#8a6f73'; ctx.font = '11px Trebuchet MS, sans-serif';
-    if (samawaktu){
-      ctx.textAlign = 'center';
-      ambil.forEach(function(item, i){
-        if (i % 2 === 0 || i === n - 1) ctx.fillText(jamLabel(item.waktu), px(i), tinggi - 8);
-      });
-    } else {
-      var ticks = 5;
-      for (var k = 0; k < ticks; k++){
-        var tt = t0 + (t1 - t0) * k / (ticks - 1);
-        var xx = m.kiri + pw * k / (ticks - 1);
-        ctx.textAlign = k === 0 ? 'left' : (k === ticks - 1 ? 'right' : 'center');
-        ctx.fillText(jamLabel(tt), xx, tinggi - 8);
-      }
+    ctx.fillText('Threshold 42.10 dB', xt + 5, m.atas + 12);
+    ctx.font = '11px Trebuchet MS, sans-serif';
+    var bx = lebar - m.kanan - 200, by = m.atas + 2, bw = 200, bh = 46;
+    ctx.fillStyle = '#fffdf9'; ctx.strokeStyle = '#e8c9cd'; ctx.lineWidth = 1;
+    ctx.fillRect(bx, by, bw, bh); ctx.strokeRect(bx, by, bw, bh);
+    function barisLegenda(y, warna, teks){
+      ctx.strokeStyle = warna; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(bx + 10, y); ctx.lineTo(bx + 28, y); ctx.stroke();
+      ctx.fillStyle = '#3d2b2e'; ctx.textAlign = 'left';
+      ctx.fillText(teks, bx + 34, y + 4);
     }
-    ctx.beginPath();
-    ambil.forEach(function(item, i){ var x = px(i), y = py(item.suara); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
-    ctx.strokeStyle = '#8f2b3d'; ctx.lineWidth = 2; ctx.stroke();
-    ambil.forEach(function(item, i){
-      var x = px(i), y = py(item.suara);
+    barisLegenda(by + 17, TERISI.warna, 'Occupied, \u03bc=55.6, \u03c3=8.7');
+    barisLegenda(by + 35, KOSONG.warna, 'Empty, \u03bc=37.9, \u03c3=2.6');
+    var ambil = (data || []).slice(0, 12);
+    var sudah = [];
+    ambil.forEach(function(item){
+      var x = px(item.suara);
+      var tumpuk = 0;
+      sudah.forEach(function(pxLama){ if (Math.abs(pxLama - x) < 9) tumpuk++; });
+      sudah.push(x);
+      var y = m.atas + ph - 5 - tumpuk * 10;
       ctx.fillStyle = item.kelas === 'Terisi' ? '#c93a52' : '#d9a441';
       ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = '#fffdf9'; ctx.lineWidth = 1.5; ctx.stroke();
-      var tabrakan = ambil.some(function(o, j){ return j < i && Math.abs(px(j) - x) < 16 && Math.abs(py(o.suara) - y) < 16; });
-      if (!tabrakan){
-        ctx.fillStyle = '#3d2b2e'; ctx.font = '11px Trebuchet MS, sans-serif';
-        var lx = x, align = 'center';
-        if (lx - 14 < m.kiri){ lx = m.kiri; align = 'left'; }
-        if (lx + 14 > lebar - m.kanan){ lx = lebar - m.kanan; align = 'right'; }
-        ctx.textAlign = align;
-        ctx.fillText((Math.round(item.suara * 10) / 10) + '', lx, y - 9);
-      }
     });
   }
 
