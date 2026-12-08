@@ -200,6 +200,7 @@
     <p class="kecil">Videos recorded with Record live. Stored in this browser only.</p>
     <div id="daftar-video"><p class="kecil">No saved videos yet.</p></div>
     <div>
+      <button class="ringan" id="tombol-unduh-semua-video" type="button">Download all videos</button>
       <button class="ringan" id="tombol-bersihkan-video" type="button">Clear videos</button>
     </div>
   </section>
@@ -209,6 +210,7 @@
     <p class="kecil">Room photos saved with Record live. Stored in this browser only.</p>
     <div id="daftar-foto"><p class="kecil">No saved photos yet.</p></div>
     <div>
+      <button class="ringan" id="tombol-unduh-semua-foto" type="button">Download all photos</button>
       <button class="ringan" id="tombol-bersihkan-foto" type="button">Clear photos</button>
     </div>
   </section>
@@ -683,6 +685,31 @@
     });
   });
 
+  document.getElementById('tombol-unduh-semua-video').addEventListener('click', function(){
+    var tombol = this;
+    muatVideoDB().then(function(list){
+      if (!list.length){ alert('No saved videos yet.'); return; }
+      tombol.disabled = true;
+      var teksAsli = tombol.textContent;
+      tombol.textContent = 'Downloading…';
+      list.sort(function(a, b){ return (a.waktuMs || 0) - (b.waktuMs || 0); });
+      list.forEach(function(v, i){
+        setTimeout(function(){
+          try {
+            var url = URL.createObjectURL(v.blob);
+            var a = document.createElement('a');
+            a.href = url; a.download = 'roomguard-' + v.id + '.webm';
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(function(){ URL.revokeObjectURL(url); }, 5000);
+          } catch (e){}
+          if (i === list.length - 1){ tombol.disabled = false; tombol.textContent = teksAsli; }
+        }, i * 600);
+      });
+    }).catch(function(){
+      alert('Could not load the videos. Please try again.');
+    });
+  });
+
   // --- Saved photos (IndexedDB; one JPEG frame per recording) ---
   var daftarFoto = document.getElementById('daftar-foto');
   var urlFotoPerId = {};
@@ -814,6 +841,31 @@
       tampilkanFoto();
     }).catch(function(){
       alert('Could not clear the photos. Please try again.');
+    });
+  });
+
+  document.getElementById('tombol-unduh-semua-foto').addEventListener('click', function(){
+    var tombol = this;
+    muatFotoDB().then(function(list){
+      if (!list.length){ alert('No saved photos yet.'); return; }
+      tombol.disabled = true;
+      var teksAsli = tombol.textContent;
+      tombol.textContent = 'Downloading…';
+      list.sort(function(a, b){ return (a.waktuMs || 0) - (b.waktuMs || 0); });
+      list.forEach(function(f, i){
+        setTimeout(function(){
+          try {
+            var url = URL.createObjectURL(f.blob);
+            var a = document.createElement('a');
+            a.href = url; a.download = 'roomguard-' + f.id + '.jpg';
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(function(){ URL.revokeObjectURL(url); }, 5000);
+          } catch (e){}
+          if (i === list.length - 1){ tombol.disabled = false; tombol.textContent = teksAsli; }
+        }, i * 600);
+      });
+    }).catch(function(){
+      alert('Could not load the photos. Please try again.');
     });
   });
 
