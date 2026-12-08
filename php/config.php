@@ -51,7 +51,7 @@ function db(): PDO
     return $pdo;
 }
 
-/** Create the two tables for SQLite (same shape as schema.sql). */
+/** Create the tables for SQLite (same shape as schema.sql). */
 function rg_init_sqlite_schema(PDO $pdo): void
 {
     $pdo->exec("
@@ -76,6 +76,20 @@ function rg_init_sqlite_schema(PDO $pdo): void
             result TEXT NOT NULL,
             probability REAL NOT NULL,
             note TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+    ");
+    $pdo->exec("
+        CREATE TABLE IF NOT EXISTS media (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            kind TEXT NOT NULL,
+            filename TEXT NOT NULL,
+            mime TEXT NOT NULL,
+            size_bytes INTEGER NOT NULL,
+            light_lux REAL NOT NULL,
+            sound_db REAL NOT NULL,
+            occupancy TEXT NOT NULL,
+            recorded_at TEXT NULL,
             created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
         )
     ");

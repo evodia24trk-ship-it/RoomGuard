@@ -1,8 +1,9 @@
 -- RoomGuard — SQLite schema (used automatically on first run).
--- Same two tables as schema.sql (MySQL), with the same relation:
+-- Same three tables as schema.sql (MySQL), with the same relation:
 --   samples     = the 2,000-row dataset (1,500 UCI + 500 Phyphox)
 --   predictions = every prediction made on the web, linked to the dataset
 --                 row with the same readings through sample_id (FK).
+--   media       = Record live videos and photos uploaded to the server.
 -- Deleting a sample keeps its predictions: the link is cleared (SET NULL).
 -- The app runs these statements itself the first time it connects
 -- (see rg_init_sqlite_schema() in config.php), so you only need this
@@ -32,3 +33,16 @@ CREATE TABLE IF NOT EXISTS predictions (
 );
 
 CREATE INDEX IF NOT EXISTS idx_light_sound ON samples (light_lux, sound_db);
+
+CREATE TABLE IF NOT EXISTS media (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    kind        TEXT NOT NULL,
+    filename    TEXT NOT NULL,
+    mime        TEXT NOT NULL,
+    size_bytes  INTEGER NOT NULL,
+    light_lux   REAL NOT NULL,
+    sound_db    REAL NOT NULL,
+    occupancy   TEXT NOT NULL,
+    recorded_at TEXT NULL,
+    created_at  TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

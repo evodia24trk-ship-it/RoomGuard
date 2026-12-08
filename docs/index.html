@@ -11,14 +11,14 @@
   }
   *{box-sizing:border-box}
   body{margin:0;font-family:Georgia,'Times New Roman',serif;background:var(--krem);color:var(--teks);line-height:1.6}
-  header{background:var(--hijau-tua);color:#fdfcf8;padding:34px 20px 28px}
+  header{background:var(--hijau-tua);color:#fdfcf8;padding:26px 20px 22px;border-bottom:3px solid var(--kuning)}
   header .bungkus, main, footer .bungkus{max-width:860px;margin:0 auto}
-  header h1{margin:0;font-size:30px;letter-spacing:.5px}
+  header h1{margin:0;font-size:27px;letter-spacing:.5px}
   header p{margin:8px 0 0;color:#d8e4d8;max-width:640px;font-size:15px}
   header a{color:#ffe9a8}
   main{padding:24px 20px 10px}
-  .kartu{background:var(--kartu);border:1px solid var(--garis);border-radius:10px;padding:22px 24px;margin-bottom:18px}
-  h2{margin:0 0 10px;font-size:20px}
+  .kartu{background:var(--kartu);border:1px solid var(--garis);border-radius:8px;padding:22px 24px;margin-bottom:18px}
+  h2{margin:0 0 10px;font-size:20px;letter-spacing:.2px}
   h3{margin:18px 0 6px;font-size:16px}
   p{margin:8px 0}
   .kecil{color:var(--abu);font-size:13px}
@@ -35,7 +35,7 @@
   .hasil .alasan{margin:8px 0 0;font-size:14px}
   .galat{color:#9c2b1e;font-size:13px;margin-top:8px;display:none}
   .angka{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:12px}
-  .stat{border:1px solid var(--garis);border-radius:8px;padding:12px 14px}
+  .stat{border-top:2px solid var(--hijau);padding:10px 2px 0}
   .stat b{font-size:24px;display:block}
   .stat span{font-size:12px;color:var(--abu)}
   table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
@@ -58,6 +58,30 @@
   .photo-item .meta{font-size:13px;color:var(--abu);margin:8px 0 0}
   .photo-item button{margin:10px 6px 0 0}
   button:disabled{opacity:.55;cursor:default}
+
+  nav.bilah{position:sticky;top:0;z-index:20;background:var(--hijau-tua);border-top:1px solid #0d2f1e}
+  nav.bilah .bungkus{max-width:860px;margin:0 auto;display:flex;gap:2px;overflow-x:auto;padding:0 10px;scrollbar-width:none}
+  nav.bilah .bungkus::-webkit-scrollbar{display:none}
+  nav.bilah button{background:none;border:0;color:#d8e4d8;padding:13px 14px;margin:0;font-size:14px;font-family:inherit;letter-spacing:.2px;white-space:nowrap;border-bottom:3px solid transparent;border-radius:0;cursor:pointer}
+  nav.bilah button:hover{background:#1a4d35;color:#fff}
+  nav.bilah button.aktif{color:#fff;border-bottom-color:var(--kuning);font-weight:bold}
+  .pandangan{display:none}
+  .pandangan.aktif{display:block}
+  .grafik{width:100%;height:auto;display:block;margin-top:8px}
+  .legenda{font-size:13px;color:var(--abu);margin:8px 0 0}
+  .titik{display:inline-block;width:11px;height:11px;border-radius:50%;margin:0 4px 0 10px;vertical-align:-1px}
+  .titik.hijau{background:#1d5c3f}
+  .titik.kuning{background:#d9a441}
+  .matriks-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px;max-width:480px}
+  .matriks-kepala{font-size:13px;color:var(--abu);padding:8px 6px}
+  .matriks-sel{padding:16px 6px;text-align:center;font-size:20px;font-weight:bold;border-radius:8px}
+  .matriks-sel.benar{background:#dcebd8;color:var(--hijau-tua)}
+  .matriks-sel.salah{background:#fdf3d7;color:#7a5b12}
+  .bar-metrik{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px}
+  .bar-metrik span{width:76px;color:var(--abu);font-size:13px;flex:none}
+  .bar-metrik-luar{flex:1;height:12px;background:#efece4;border:1px solid var(--garis);border-radius:6px;overflow:hidden}
+  .bar-metrik-dalam{height:100%;background:var(--hijau)}
+  .bar-metrik b{width:64px;text-align:right;flex:none}
   @media(max-width:600px){header h1{font-size:24px}.kartu{padding:18px}}
 </style>
 </head>
@@ -67,12 +91,23 @@
     <h1>RoomGuard</h1>
     <p>Decides if a room is occupied or empty, from light (Lux) and sound (dB). Decision Tree, trained on 2,000 rows.</p>
     <p class="kecil" style="color:#d8e4d8">Machine Learning for IoT Workshop · <a href="https://github.com/evodia24trk-ship-it/RoomGuard">GitHub repo</a> · <a href="https://colab.research.google.com/github/evodia24trk-ship-it/RoomGuard/blob/main/notebooks/RoomGuard_UAS_Colab.ipynb">Open in Colab</a></p>
-    <p class="kecil" style="color:#d8e4d8;margin-top:10px"><a href="#rekam">Record live</a> · <a href="#dataset-privat">Private dataset</a></p>
+    <p class="kecil" style="color:#d8e4d8;margin-top:10px"><a href="#record">Record live</a> · <a href="#data">My Data</a></p>
   </div>
 </header>
 
+<nav class="bilah" id="bilah" aria-label="Sections">
+  <div class="bungkus">
+    <button type="button" data-view="predict">Predict</button>
+    <button type="button" data-view="curves">Dataset &amp; Curves</button>
+    <button type="button" data-view="model">Model</button>
+    <button type="button" data-view="record">Record Live</button>
+    <button type="button" data-view="data">My Data</button>
+  </div>
+</nav>
+
 <main>
-  <section class="kartu">
+  <div class="pandangan aktif" id="view-predict">
+<section class="kartu">
     <h2>Try the classifier</h2>
     <p>Enter light and sound, then press <b>Classify</b>.</p>
     <label for="cahaya">Light (Lux) — 0 to 600</label>
@@ -91,15 +126,46 @@
     </div>
     <div class="hasil" id="hasil"></div>
   </section>
-
-  <section class="kartu">
+<section class="kartu">
     <h2>Experiment history</h2>
     <p class="kecil">Stored in your browser only.</p>
     <div id="riwayat"><p class="kecil">No experiments yet.</p></div>
     <button class="ringan" id="tombol-bersihkan" type="button">Clear history</button>
   </section>
+  </div>
 
-  <section class="kartu">
+  <div class="pandangan" id="view-curves">
+<section class="kartu">
+    <h2>Where the data comes from</h2>
+    <table>
+      <tr><th>Source</th><th>Rows</th><th>Occupied</th><th>Empty</th></tr>
+      <tr><td>Public — UCI Room Occupancy Estimation Dataset #864</td><td>1,500 (75%)</td><td>750</td><td>750</td></tr>
+      <tr><td>Private — original 500 rows (real Record live rows are replacing them — see the My Data tab)</td><td>500 (25%)</td><td>250</td><td>250</td></tr>
+      <tr><td><b>Total</b></td><td><b>2,000</b></td><td><b>1,000</b></td><td><b>1,000</b></td></tr>
+    </table>
+    <p>Split: 70% training (1,400), 15% validation (300), 15% testing (300). Private labels come from a manual observation sheet every 30 seconds. Public data: <a href="https://archive.ics.uci.edu/dataset/864/room+occupancy+estimation">archive.ics.uci.edu/dataset/864</a>.</p>
+    <p class="kecil">Model: Decision Tree (gini, max depth 5, min samples per leaf 10). 5-fold cross-validation: 97.29%. Private test accuracy is 90.14% (public: 96.94%) — phone data is noisier.</p>
+  </section>
+  <section class="kartu" id="kurva">
+    <h2>Dataset curves</h2>
+    <p>What the 2,000 rows look like. Green is Occupied, gold is Empty.</p>
+    <h3>Light (Lux) — how bright each room was</h3>
+    <canvas id="grafik-cahaya" class="grafik" width="640" height="260" aria-label="Histogram of light levels for occupied and empty rooms"></canvas>
+    <p class="legenda"><span class="titik hijau"></span>Occupied <span class="titik kuning"></span>Empty</p>
+    <p class="kecil">Empty rooms are mostly dark: 631 of 1,000 empty rows are below 20 Lux. Occupied rooms spread across the whole range.</p>
+    <h3>Sound (dB) — how loud each room was</h3>
+    <canvas id="grafik-suara" class="grafik" width="640" height="260" aria-label="Histogram of sound levels for occupied and empty rooms"></canvas>
+    <p class="legenda"><span class="titik hijau"></span>Occupied <span class="titik kuning"></span>Empty</p>
+    <p class="kecil">Empty rooms stay quiet (mostly 36–40 dB). Occupied rooms are louder and spread wider, up to 76 dB.</p>
+    <h3>Light vs sound — every room in one picture</h3>
+    <canvas id="grafik-sebar" class="grafik" width="640" height="300" aria-label="Scatter plot of light versus sound, coloured by occupied or empty"></canvas>
+    <p class="legenda"><span class="titik hijau"></span>Occupied <span class="titik kuning"></span>Empty</p>
+    <p class="kecil">300 rooms sampled from the 2,000 rows (150 occupied, 150 empty). Loud rooms are occupied; quiet, dark rooms are empty — the overlap in the middle is why a decision tree is needed.</p>
+  </section>
+  </div>
+
+  <div class="pandangan" id="view-model">
+<section class="kartu">
     <h2>How good is the model</h2>
     <p>Test data (300 rows): 286 correct.</p>
     <div class="angka">
@@ -108,30 +174,83 @@
       <div class="stat"><b>94.67%</b><span>Recall</span></div>
       <div class="stat"><b>95.30%</b><span>F1-score</span></div>
     </div>
+    <div class="bar-metrik"><span>Accuracy</span><div class="bar-metrik-luar"><div class="bar-metrik-dalam" style="width:95.33%"></div></div><b>95.33%</b></div>
+    <div class="bar-metrik"><span>Precision</span><div class="bar-metrik-luar"><div class="bar-metrik-dalam" style="width:95.95%"></div></div><b>95.95%</b></div>
+    <div class="bar-metrik"><span>Recall</span><div class="bar-metrik-luar"><div class="bar-metrik-dalam" style="width:94.67%"></div></div><b>94.67%</b></div>
+    <div class="bar-metrik"><span>F1-score</span><div class="bar-metrik-luar"><div class="bar-metrik-dalam" style="width:95.30%"></div></div><b>95.30%</b></div>
     <h3>Confusion matrix (test data, n = 300)</h3>
-    <table>
-      <tr><th></th><th>Predicted Empty</th><th>Predicted Occupied</th></tr>
-      <tr><td>Actually Empty</td><td>144</td><td>6</td></tr>
-      <tr><td>Actually Occupied</td><td>8</td><td>142</td></tr>
-    </table>
+    <div class="matriks-grid" role="img" aria-label="Confusion matrix: 144 empty rooms predicted empty, 6 empty rooms predicted occupied, 8 occupied rooms predicted empty, 142 occupied rooms predicted occupied">
+      <div class="matriks-kepala"></div><div class="matriks-kepala">Predicted Empty</div><div class="matriks-kepala">Predicted Occupied</div>
+      <div class="matriks-kepala">Actually Empty</div><div class="matriks-sel benar">144</div><div class="matriks-sel salah">6</div>
+      <div class="matriks-kepala">Actually Occupied</div><div class="matriks-sel salah">8</div><div class="matriks-sel benar">142</div>
+    </div>
     <p class="kecil">6 empty rooms read as occupied, 8 occupied rooms read as empty. Errors are mostly on the private data: a bright empty room, or a quiet occupied room.</p>
     <h3>What matters most</h3>
     <p>Sound 90.06% · Light 9.94%. Sound above 46.35 dB means occupied right away; below 41.5 dB, light decides.</p>
-  </section>
+    <div class="bar-metrik"><span>Sound</span><div class="bar-metrik-luar"><div class="bar-metrik-dalam" style="width:90.06%"></div></div><b>90.06%</b></div>
+    <div class="bar-metrik"><span>Light</span><div class="bar-metrik-luar"><div class="bar-metrik-dalam" style="width:9.94%"></div></div><b>9.94%</b></div>
 
-  <section class="kartu">
-    <h2>Where the data comes from</h2>
-    <table>
-      <tr><th>Source</th><th>Rows</th><th>Occupied</th><th>Empty</th></tr>
-      <tr><td>Public — UCI Room Occupancy Estimation Dataset #864</td><td>1,500 (75%)</td><td>750</td><td>750</td></tr>
-      <tr><td>Private — original 500 rows (real Record live rows are replacing them — see Private dataset below)</td><td>500 (25%)</td><td>250</td><td>250</td></tr>
-      <tr><td><b>Total</b></td><td><b>2,000</b></td><td><b>1,000</b></td><td><b>1,000</b></td></tr>
-    </table>
-    <p>Split: 70% training (1,400), 15% validation (300), 15% testing (300). Private labels come from a manual observation sheet every 30 seconds. Public data: <a href="https://archive.ics.uci.edu/dataset/864/room+occupancy+estimation">archive.ics.uci.edu/dataset/864</a>.</p>
-    <p class="kecil">Model: Decision Tree (gini, max depth 5, min samples per leaf 10). 5-fold cross-validation: 97.29%. Private test accuracy is 90.14% (public: 96.94%) — phone data is noisier.</p>
   </section>
+  </div>
 
-  <section class="kartu">
+  <div class="pandangan" id="view-record">
+<section class="kartu" id="rekam">
+    <h2>Record live</h2>
+    <p>Measure a room with this device: microphone for sound, camera for light. Processed locally — no audio or video leaves your browser. The averages and the recorded video are saved in this browser.</p>
+    <p class="kecil">Estimates only — not calibrated like Phyphox. For the final report, use a calibrated tool or the form above.</p>
+    <div>
+      <button id="tombol-mikrofon" type="button">Start microphone</button>
+      <button id="tombol-kamera" type="button">Start camera</button>
+      <button id="tombol-ganti-kamera" type="button" style="display:none">Switch camera</button>
+      <button id="tombol-berhenti-semua" type="button">Stop all</button>
+    </div>
+    <p class="galat" id="rekam-galat"></p>
+    <div class="angka">
+      <div class="stat"><b id="rekam-suara">—</b><span>Sound (dB, estimated)</span></div>
+      <div class="stat"><b id="rekam-cahaya">—</b><span>Light (Lux, estimated)</span></div>
+    </div>
+    <div class="bar-luar"><div class="bar-dalam" id="rekam-bar-suara"></div></div>
+    <p class="kecil">Sound level</p>
+    <div class="bar-luar"><div class="bar-dalam" id="rekam-bar-cahaya"></div></div>
+    <p class="kecil">Light level</p>
+    <video id="rekam-video" autoplay muted playsinline></video>
+    <h3>Record a sample</h3>
+    <p class="kecil">Choose a length, then press Record sample. The model classifies the averages, and the result becomes one new dataset row, and the video is saved with it.</p>
+    <label for="rekam-durasi">Recording length</label>
+    <select id="rekam-durasi">
+      <option value="5">5 seconds</option>
+      <option value="10">10 seconds</option>
+      <option value="30">30 seconds</option>
+    </select>
+    <p class="galat" id="rekam-galat-simpan"></p>
+    <div>
+      <button id="tombol-rekam" type="button">Record sample</button>
+    </div>
+    <p class="kecil" id="rekam-progres"></p>
+    <div class="hasil" id="rekam-hasil"></div>
+  </section>
+<section class="kartu" id="video-tersimpan">
+    <h2>Saved videos</h2>
+    <p class="kecil">Videos recorded with Record live. Stored in this browser, and on the server when the site is hosted — so they appear on every device.</p>
+    <div id="daftar-video"><p class="kecil">No saved videos yet.</p></div>
+    <div>
+      <button class="ringan" id="tombol-unduh-semua-video" type="button">Download all videos</button>
+      <button class="ringan" id="tombol-bersihkan-video" type="button">Clear videos</button>
+    </div>
+  </section>
+<section class="kartu" id="foto-tersimpan">
+    <h2>Saved photos</h2>
+    <p class="kecil">Room photos saved with Record live. Stored in this browser, and on the server when the site is hosted — so they appear on every device.</p>
+    <div id="daftar-foto"><p class="kecil">No saved photos yet.</p></div>
+    <div>
+      <button class="ringan" id="tombol-unduh-semua-foto" type="button">Download all photos</button>
+      <button class="ringan" id="tombol-bersihkan-foto" type="button">Clear photos</button>
+    </div>
+  </section>
+  </div>
+
+  <div class="pandangan" id="view-data">
+<section class="kartu">
     <h2>Add Dataset</h2>
     <p id="tambah-penghitung"></p>
     <p class="kecil">Add your own measurements. Stored in your browser only.</p>
@@ -160,64 +279,9 @@
     </div>
     <p class="kecil">Added data does not retrain the model — retrain with the Colab notebook.</p>
   </section>
-  <section class="kartu" id="rekam">
-    <h2>Record live</h2>
-    <p>Measure a room with this device: microphone for sound, camera for light. Processed locally — no audio or video leaves your browser. The averages and the recorded video are saved in this browser.</p>
-    <p class="kecil">Estimates only — not calibrated like Phyphox. For the final report, use a calibrated tool or the form above.</p>
-    <div>
-      <button id="tombol-mikrofon" type="button">Start microphone</button>
-      <button id="tombol-kamera" type="button">Start camera</button>
-      <button id="tombol-berhenti-semua" type="button">Stop all</button>
-    </div>
-    <p class="galat" id="rekam-galat"></p>
-    <div class="angka">
-      <div class="stat"><b id="rekam-suara">—</b><span>Sound (dB, estimated)</span></div>
-      <div class="stat"><b id="rekam-cahaya">—</b><span>Light (Lux, estimated)</span></div>
-    </div>
-    <div class="bar-luar"><div class="bar-dalam" id="rekam-bar-suara"></div></div>
-    <p class="kecil">Sound level</p>
-    <div class="bar-luar"><div class="bar-dalam" id="rekam-bar-cahaya"></div></div>
-    <p class="kecil">Light level</p>
-    <video id="rekam-video" autoplay muted playsinline></video>
-    <h3>Record a sample</h3>
-    <p class="kecil">Choose a length, then press Record sample. The model classifies the averages, and the result becomes one new dataset row, and the video is saved with it.</p>
-    <label for="rekam-durasi">Recording length</label>
-    <select id="rekam-durasi">
-      <option value="5">5 seconds</option>
-      <option value="10">10 seconds</option>
-      <option value="30">30 seconds</option>
-    </select>
-    <p class="galat" id="rekam-galat-simpan"></p>
-    <div>
-      <button id="tombol-rekam" type="button">Record sample</button>
-    </div>
-    <p class="kecil" id="rekam-progres"></p>
-    <div class="hasil" id="rekam-hasil"></div>
-  </section>
-
-  <section class="kartu" id="video-tersimpan">
-    <h2>Saved videos</h2>
-    <p class="kecil">Videos recorded with Record live. Stored in this browser only.</p>
-    <div id="daftar-video"><p class="kecil">No saved videos yet.</p></div>
-    <div>
-      <button class="ringan" id="tombol-unduh-semua-video" type="button">Download all videos</button>
-      <button class="ringan" id="tombol-bersihkan-video" type="button">Clear videos</button>
-    </div>
-  </section>
-
-  <section class="kartu" id="foto-tersimpan">
-    <h2>Saved photos</h2>
-    <p class="kecil">Room photos saved with Record live. Stored in this browser only.</p>
-    <div id="daftar-foto"><p class="kecil">No saved photos yet.</p></div>
-    <div>
-      <button class="ringan" id="tombol-unduh-semua-foto" type="button">Download all photos</button>
-      <button class="ringan" id="tombol-bersihkan-foto" type="button">Clear photos</button>
-    </div>
-  </section>
-
-  <section class="kartu" id="dataset-privat">
+<section class="kartu" id="dataset-privat">
     <h2>Private dataset</h2>
-    <p class="kecil">Recordings from Record live, saved automatically as light (Lux) and sound (dB). Stored in this browser only.</p>
+    <p class="kecil" id="privat-catatan">Recordings from Record live, saved automatically as light (Lux) and sound (dB). Stored in this browser only.</p>
     <p id="privat-ringkasan"></p>
     <div id="privat-tabel"><p class="kecil">No private recordings yet.</p></div>
     <div>
@@ -226,6 +290,7 @@
     </div>
     <p class="kecil"><a href="https://github.com/evodia24trk-ship-it/RoomGuard/tree/main/data/private">GitHub data/private folder</a> · <a href="https://drive.google.com/drive/folders/1K5VIf9G1k79epL15Bw3_Y0fOXRfonOYm">Drive Dataset Privat folder</a></p>
   </section>
+  </div>
 </main>
 
 <footer>
@@ -449,11 +514,49 @@
 
   // --- Private dataset (Record live results, Lux/dB only) ---
   var KUNCI_PRIVAT = 'roomguard_dataset_private_v1';
+  var KUNCI_PRIVAT_TERSEMBUNYI = 'roomguard_private_hidden_v1';
   var penghitungPrivat = document.getElementById('privat-ringkasan');
   var tabelPrivat = document.getElementById('privat-tabel');
+  var catatanPrivat = document.getElementById('privat-catatan');
+  // Rows fetched from the server (php/api.php?action=list_private), when
+  // this page is served next to the PHP backend. Empty on GitHub Pages,
+  // where there is no backend — the page then works exactly as before,
+  // local only.
+  var barisServer = [];
+  var modeServer = false;
 
   function muatPrivat(){ return JSON.parse(localStorage.getItem(KUNCI_PRIVAT) || '[]'); }
   function simpanPrivat(data){ localStorage.setItem(KUNCI_PRIVAT, JSON.stringify(data)); }
+  function muatTersembunyi(){ try { return JSON.parse(localStorage.getItem(KUNCI_PRIVAT_TERSEMBUNYI) || '[]'); } catch (e){ return []; } }
+  function simpanTersembunyi(data){ try { localStorage.setItem(KUNCI_PRIVAT_TERSEMBUNYI, JSON.stringify(data)); } catch (e){} }
+
+  // One identity for a recording, the same in this browser and on the
+  // server: light + sound + the second it was recorded. The server stores
+  // recorded_at exactly as sent, so a row saved here and posted there is
+  // recognised as the same row instead of being counted twice.
+  function kunciBaris(cahaya, suara, waktu){
+    var w = waktu ? formatWaktuCSV(waktu) : '';
+    return Number(cahaya) + '|' + Number(suara).toFixed(1) + '|' + w;
+  }
+
+  function gabungPrivat(){
+    // Local rows first (they carry the photo badge and can be deleted),
+    // then server rows that are not already here and were not deleted here.
+    var lokal = muatPrivat();
+    var kunciLokal = {};
+    lokal.forEach(function(d){ kunciLokal[kunciBaris(d.cahaya, d.suara, d.waktu)] = true; });
+    var tersembunyi = {};
+    muatTersembunyi().forEach(function(k){ tersembunyi[k] = true; });
+    var gabung = lokal.map(function(d, i){
+      return {cahaya: d.cahaya, suara: d.suara, label: d.label, waktu: d.waktu, photoId: d.photoId || null, server: false, indeksLokal: i};
+    });
+    barisServer.forEach(function(s){
+      var k = kunciBaris(s.cahaya, s.suara, s.waktu);
+      if (kunciLokal[k] || tersembunyi[k]) return;
+      gabung.push({cahaya: s.cahaya, suara: s.suara, label: s.label, waktu: s.waktu, photoId: null, server: true, indeksLokal: -1});
+    });
+    return gabung;
+  }
 
   function formatWaktuCSV(iso){
     var d = iso ? new Date(iso) : new Date();
@@ -463,24 +566,25 @@
   }
 
   function tampilkanPrivat(){
-    var data = muatPrivat();
+    var data = gabungPrivat();
     var terisi = data.filter(function(d){ return d.label === 'Terisi'; }).length;
-    penghitungPrivat.textContent = 'Original private dataset: 500 rows (250 Occupied / 250 Empty). Recorded here: ' + data.length + ' row' + (data.length === 1 ? '' : 's') + ' (' + terisi + ' Occupied / ' + (data.length - terisi) + ' Empty). Private total: ' + (500 + data.length).toLocaleString('en-US') + ' rows.';
+    penghitungPrivat.textContent = 'Original private dataset: 500 rows (250 Occupied / 250 Empty). Recorded' + (modeServer ? ' (this browser + server)' : ' here') + ': ' + data.length + ' row' + (data.length === 1 ? '' : 's') + ' (' + terisi + ' Occupied / ' + (data.length - terisi) + ' Empty). Private total: ' + (500 + data.length).toLocaleString('en-US') + ' rows.';
     if (!data.length){ tabelPrivat.innerHTML = '<p class="kecil">No private recordings yet.</p>'; return; }
     var html = '<table><tr><th>No</th><th>Light (Lux)</th><th>Sound (dB)</th><th>Label</th><th></th></tr>';
     data.forEach(function(d, i){
-      html += '<tr><td>' + (i + 1) + '</td><td>' + d.cahaya + '</td><td>' + d.suara + '</td><td>' + terjemahKelas(d.label) + (d.photoId ? ' <span class="kecil">· photo saved</span>' : '') + '</td><td><button type="button" class="ringan" data-hapus-privat="' + i + '">Delete</button></td></tr>';
+      html += '<tr><td>' + (i + 1) + '</td><td>' + d.cahaya + '</td><td>' + d.suara + '</td><td>' + terjemahKelas(d.label) + (d.photoId ? ' <span class="kecil">· photo saved</span>' : '') + (d.server ? ' <span class="kecil">· server</span>' : '') + '</td><td>' + (d.server ? '' : '<button type="button" class="ringan" data-hapus-privat="' + d.indeksLokal + '">Delete</button>') + '</td></tr>';
     });
     tabelPrivat.innerHTML = html + '</table>';
   }
 
-  function tambahPrivat(cahaya, suara, label, photoId){
+  function tambahPrivat(cahaya, suara, label, photoId, waktu){
     var data = muatPrivat();
-    var baris = {cahaya: cahaya, suara: suara, label: label, waktu: new Date().toISOString()};
+    var baris = {cahaya: cahaya, suara: suara, label: label, waktu: waktu || new Date().toISOString()};
     if (photoId) baris.photoId = photoId;
     data.push(baris);
     simpanPrivat(data);
     tampilkanPrivat();
+    return baris;
   }
 
   tabelPrivat.addEventListener('click', function(e){
@@ -488,6 +592,15 @@
     if (i === null) return;
     if (!confirm('Delete this private row?')) return;
     var data = muatPrivat();
+    var hapus = data[parseInt(i, 10)];
+    if (hapus){
+      // Hide the server copy too, so the row does not come back on the
+      // next render. (The server copy itself stays on the server: the
+      // shared dataset has no delete, so one browser cannot wipe it.)
+      var sembunyi = muatTersembunyi();
+      var k = kunciBaris(hapus.cahaya, hapus.suara, hapus.waktu);
+      if (sembunyi.indexOf(k) === -1){ sembunyi.push(k); simpanTersembunyi(sembunyi); }
+    }
     data.splice(parseInt(i, 10), 1);
     simpanPrivat(data);
     tampilkanPrivat();
@@ -500,7 +613,7 @@
   });
 
   document.getElementById('tombol-unduh-privat').addEventListener('click', function(){
-    var data = muatPrivat();
+    var data = gabungPrivat();
     if (!data.length){ alert('There are no private recordings to download yet.'); return; }
     var csv = 'timestamp,Light_Lux,Sound_dB,Occupancy,Source,Session\n' + data.map(function(d){
       return formatWaktuCSV(d.waktu) + ',' + d.cahaya + ',' + d.suara + ',' + d.label + ',Private (Record live),Record live';
@@ -512,10 +625,123 @@
     URL.revokeObjectURL(a.href);
   });
 
+  // --- Server sync (only when the PHP backend sits next to this page) ---
+  // On GitHub Pages php/api.php does not exist: the request fails or 404s
+  // and the page silently stays in local-only mode. Nothing is shown.
+  function muatDariServer(){
+    if (!window.fetch) return;
+    var kontrol = null, timer = null;
+    try { kontrol = new AbortController(); } catch (e){ kontrol = null; }
+    if (kontrol){ timer = setTimeout(function(){ try { kontrol.abort(); } catch (e){} }, 6000); }
+    var janji = kontrol
+      ? fetch('php/api.php?action=list_private', {signal: kontrol.signal})
+      : fetch('php/api.php?action=list_private');
+    janji.then(function(res){
+      if (timer) clearTimeout(timer);
+      if (!res.ok) return null;
+      return res.json();
+    }).then(function(data){
+      if (!data || !Array.isArray(data)) return;
+      var bersih = [];
+      data.forEach(function(r){
+        var cahaya = Number(r.Light_Lux !== undefined ? r.Light_Lux : r.light);
+        var suara = Number(r.Sound_dB !== undefined ? r.Sound_dB : r.sound);
+        var label = r.label || r.occupancy;
+        if (isNaN(cahaya) || isNaN(suara) || (label !== 'Terisi' && label !== 'Kosong')) return;
+        bersih.push({cahaya: Math.round(cahaya), suara: Math.round(suara * 10) / 10, label: label, waktu: r.recorded_at || ''});
+      });
+      barisServer = bersih;
+      modeServer = true;
+      if (catatanPrivat){ catatanPrivat.textContent = 'Recordings from Record live, saved automatically as light (Lux) and sound (dB). Stored on the server, so they appear on every device.'; }
+      tampilkanPrivat();
+    }).catch(function(){ /* no backend: stay local-only, silently */ });
+  }
+
+  // Fire-and-forget: a failed POST must never block the local save.
+  function kirimKeServer(cahaya, suara, label, waktu){
+    if (!window.fetch) return;
+    try {
+      fetch('php/api.php?action=record', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({light: cahaya, sound: suara, label: label, recorded_at: formatWaktuCSV(waktu), session: 'Record live'})
+      }).catch(function(){});
+    } catch (e){}
+  }
+
+  // --- Server media (videos and photos, php/api.php?action=list_media) ---
+  // Fetched from the server when this page is served next to the PHP
+  // backend. Empty on GitHub Pages, where there is no backend — the page
+  // then works exactly as before, local only.
+  var mediaServer = [];
+
+  function muatMediaDariServer(){
+    if (!window.fetch) return;
+    var kontrol = null, timer = null;
+    try { kontrol = new AbortController(); } catch (e){ kontrol = null; }
+    if (kontrol){ timer = setTimeout(function(){ try { kontrol.abort(); } catch (e){} }, 6000); }
+    var janji = kontrol
+      ? fetch('php/api.php?action=list_media', {signal: kontrol.signal})
+      : fetch('php/api.php?action=list_media');
+    janji.then(function(res){
+      if (timer) clearTimeout(timer);
+      if (!res.ok) return null;
+      return res.json();
+    }).then(function(data){
+      if (!data || !Array.isArray(data)) return;
+      var bersih = [];
+      data.forEach(function(r){
+        var cahaya = Number(r.light !== undefined ? r.light : r.Light_Lux);
+        var suara = Number(r.sound !== undefined ? r.sound : r.Sound_dB);
+        var label = r.label || r.occupancy;
+        if (isNaN(cahaya) || isNaN(suara) || (label !== 'Terisi' && label !== 'Kosong')) return;
+        if (r.kind !== 'video' && r.kind !== 'photo') return;
+        if (typeof r.url !== 'string' || !r.url) return;
+        bersih.push({id: r.id, kind: r.kind, url: r.url, cahaya: Math.round(cahaya), suara: Math.round(suara * 10) / 10, label: label, waktu: r.recorded_at || '', ukuran: Number(r.size) || 0});
+      });
+      mediaServer = bersih;
+      tampilkanVideo();
+      tampilkanFoto();
+    }).catch(function(){ /* no backend: stay local-only, silently */ });
+  }
+
+  // Fire-and-forget, non-blocking: a failed upload must never block the
+  // local save or show an error. The local copy is the one that counts;
+  // the server copy only makes the same recording visible on other
+  // devices. Called once per recording, from simpanSelesai — never from
+  // the manual "Save to dataset" button, so a recording is never
+  // uploaded twice.
+  function kirimMediaKeServer(jenis, blob, cahaya, suara, label, waktu){
+    if (!window.fetch || !blob) return;
+    try {
+      var fd = new FormData();
+      fd.append('file', blob, jenis === 'video' ? 'recording.webm' : 'photo.jpg');
+      fd.append('kind', jenis);
+      fd.append('light', cahaya);
+      fd.append('sound', suara);
+      fd.append('label', label);
+      fd.append('recorded_at', formatWaktuCSV(waktu));
+      fetch('php/api.php?action=upload_media', {method: 'POST', body: fd}).catch(function(){});
+    } catch (e){}
+  }
+
+  // One identity for a media item, the same in this browser and on the
+  // server: kind + light + sound + the second it was recorded. The server
+  // stores recorded_at exactly as sent, so a file saved here and posted
+  // there is recognised as the same item instead of being listed twice.
+  function kunciMedia(jenis, cahaya, suara, waktu){
+    var w = '';
+    try { w = formatWaktuCSV(waktu instanceof Date ? waktu : new Date(waktu)); } catch (e){}
+    return jenis + '|' + Number(cahaya) + '|' + Number(suara).toFixed(1) + '|' + w;
+  }
+
   // --- Record live ---
   // Sound: microphone -> AudioContext + AnalyserNode -> RMS -> estimated dB = 20*log10(rms) + 90, clamped 25-85.
   // Light: AmbientLightSensor when available; otherwise video frame -> canvas -> average luminance -> estimated Lux = luminance * 2.4, clamped 0-600.
-  // Both are estimates, not calibrated measurements like Phyphox. Audio/video never leaves the browser.
+  // Both are estimates, not calibrated measurements like Phyphox. When this
+  // page is served next to the PHP backend, the video and photo of a
+  // recording are uploaded to the server, so they appear on every device;
+  // without a backend they stay in this browser only.
   var tombolMikrofon = document.getElementById('tombol-mikrofon');
   var tombolKamera = document.getElementById('tombol-kamera');
   var galatRekam = document.getElementById('rekam-galat');
@@ -637,16 +863,32 @@
     });
     urlVideoPerId = {};
     muatVideoDB().then(function(list){
-      list.sort(function(a, b){ return (b.waktuMs || 0) - (a.waktuMs || 0); });
-      if (!list.length){ daftarVideo.innerHTML = '<p class="kecil">No saved videos yet.</p>'; return; }
-      daftarVideo.innerHTML = list.map(function(v){
-        var url = '';
-        try { url = URL.createObjectURL(v.blob); urlVideoPerId[v.id] = url; } catch (e){}
+      // Local items first, then server items that are not already here
+      // (the same recording, uploaded from this browser) — deduped by
+      // kind, light, sound and the second it was recorded.
+      var kunciLokal = {};
+      list.forEach(function(v){ kunciLokal[kunciMedia('video', v.cahaya, v.suara, v.waktuMs ? new Date(v.waktuMs) : v.waktu)] = true; });
+      var gabung = list.map(function(v){
+        return {lokal: true, id: v.id, waktu: v.waktu, waktuMs: v.waktuMs || 0, cahaya: v.cahaya, suara: v.suara, label: v.label, hasil: v.hasil, ukuran: v.ukuran, blob: v.blob, url: ''};
+      });
+      mediaServer.forEach(function(s){
+        if (s.kind !== 'video') return;
+        if (kunciLokal[kunciMedia('video', s.cahaya, s.suara, s.waktu)]) return;
+        gabung.push({lokal: false, id: 's' + s.id, waktu: s.waktu, waktuMs: new Date(s.waktu).getTime() || 0, cahaya: s.cahaya, suara: s.suara, label: s.label, hasil: s.label, ukuran: s.ukuran, blob: null, url: s.url});
+      });
+      gabung.sort(function(a, b){ return (b.waktuMs || 0) - (a.waktuMs || 0); });
+      if (!gabung.length){ daftarVideo.innerHTML = '<p class="kecil">No saved videos yet.</p>'; return; }
+      daftarVideo.innerHTML = gabung.map(function(v){
+        var url = v.url;
+        if (v.lokal){
+          try { url = URL.createObjectURL(v.blob); } catch (e){ url = ''; }
+        }
+        if (url) urlVideoPerId[v.id] = url;
         return '<div class="video-item">' +
           (url ? '<video controls preload="metadata" src="' + url + '"></video>' : '') +
-          '<p class="meta">' + v.waktu + ' — ' + v.cahaya + ' Lux, ' + v.suara + ' dB — Label: ' + terjemahKelas(v.label) + ' — Model: ' + terjemahKelas(v.hasil) + ' — ' + formatUkuran(v.ukuran) + '</p>' +
+          '<p class="meta">' + v.waktu + ' — ' + v.cahaya + ' Lux, ' + v.suara + ' dB — Label: ' + terjemahKelas(v.label) + ' — Model: ' + terjemahKelas(v.hasil) + ' — ' + formatUkuran(v.ukuran) + (v.lokal ? '' : ' <span class="kecil">· server</span>') + '</p>' +
           '<div><button type="button" class="ringan" data-unduh-video="' + v.id + '">Download</button> ' +
-          '<button type="button" class="ringan" data-hapus-video="' + v.id + '">Delete</button></div></div>';
+          (v.lokal ? '<button type="button" class="ringan" data-hapus-video="' + v.id + '">Delete</button>' : '') + '</div></div>';
       }).join('');
     }).catch(function(){
       daftarVideo.innerHTML = '<p class="kecil">Videos cannot be listed in this browser.</p>';
@@ -659,7 +901,8 @@
       var url = urlVideoPerId[unduh];
       if (url){
         var a = document.createElement('a');
-        a.href = url; a.download = 'roomguard-' + unduh + '.webm';
+        a.href = url;
+        a.download = url.indexOf('php/uploads/') === 0 ? url.split('/').pop() : 'roomguard-' + unduh + '.webm';
         document.body.appendChild(a); a.click(); a.remove();
       }
       return;
@@ -688,21 +931,32 @@
   document.getElementById('tombol-unduh-semua-video').addEventListener('click', function(){
     var tombol = this;
     muatVideoDB().then(function(list){
-      if (!list.length){ alert('No saved videos yet.'); return; }
+      var kunciLokal = {};
+      list.forEach(function(v){ kunciLokal[kunciMedia('video', v.cahaya, v.suara, v.waktuMs ? new Date(v.waktuMs) : v.waktu)] = true; });
+      var semua = list.map(function(v){
+        return {waktuMs: v.waktuMs || 0, blob: v.blob, url: '', nama: 'roomguard-' + v.id + '.webm'};
+      });
+      mediaServer.forEach(function(s){
+        if (s.kind !== 'video') return;
+        if (kunciLokal[kunciMedia('video', s.cahaya, s.suara, s.waktu)]) return;
+        semua.push({waktuMs: new Date(s.waktu).getTime() || 0, blob: null, url: s.url, nama: s.url.split('/').pop()});
+      });
+      if (!semua.length){ alert('No saved videos yet.'); return; }
       tombol.disabled = true;
       var teksAsli = tombol.textContent;
       tombol.textContent = 'Downloading…';
-      list.sort(function(a, b){ return (a.waktuMs || 0) - (b.waktuMs || 0); });
-      list.forEach(function(v, i){
+      semua.sort(function(a, b){ return (a.waktuMs || 0) - (b.waktuMs || 0); });
+      semua.forEach(function(item, i){
         setTimeout(function(){
           try {
-            var url = URL.createObjectURL(v.blob);
+            var url = item.url, buat = false;
+            if (!url){ url = URL.createObjectURL(item.blob); buat = true; }
             var a = document.createElement('a');
-            a.href = url; a.download = 'roomguard-' + v.id + '.webm';
+            a.href = url; a.download = item.nama;
             document.body.appendChild(a); a.click(); a.remove();
-            setTimeout(function(){ URL.revokeObjectURL(url); }, 5000);
+            if (buat) setTimeout(function(){ URL.revokeObjectURL(url); }, 5000);
           } catch (e){}
-          if (i === list.length - 1){ tombol.disabled = false; tombol.textContent = teksAsli; }
+          if (i === semua.length - 1){ tombol.disabled = false; tombol.textContent = teksAsli; }
         }, i * 600);
       });
     }).catch(function(){
@@ -795,16 +1049,29 @@
     });
     urlFotoPerId = {};
     muatFotoDB().then(function(list){
-      list.sort(function(a, b){ return (b.waktuMs || 0) - (a.waktuMs || 0); });
-      if (!list.length){ daftarFoto.innerHTML = '<p class="kecil">No saved photos yet.</p>'; return; }
-      daftarFoto.innerHTML = list.map(function(f){
-        var url = '';
-        try { url = URL.createObjectURL(f.blob); urlFotoPerId[f.id] = url; } catch (e){}
+      var kunciLokal = {};
+      list.forEach(function(f){ kunciLokal[kunciMedia('photo', f.cahaya, f.suara, f.waktuMs ? new Date(f.waktuMs) : f.waktu)] = true; });
+      var gabung = list.map(function(f){
+        return {lokal: true, id: f.id, waktu: f.waktu, waktuMs: f.waktuMs || 0, cahaya: f.cahaya, suara: f.suara, label: f.label, hasil: f.hasil, ukuran: f.ukuran, blob: f.blob, url: ''};
+      });
+      mediaServer.forEach(function(s){
+        if (s.kind !== 'photo') return;
+        if (kunciLokal[kunciMedia('photo', s.cahaya, s.suara, s.waktu)]) return;
+        gabung.push({lokal: false, id: 's' + s.id, waktu: s.waktu, waktuMs: new Date(s.waktu).getTime() || 0, cahaya: s.cahaya, suara: s.suara, label: s.label, hasil: s.label, ukuran: s.ukuran, blob: null, url: s.url});
+      });
+      gabung.sort(function(a, b){ return (b.waktuMs || 0) - (a.waktuMs || 0); });
+      if (!gabung.length){ daftarFoto.innerHTML = '<p class="kecil">No saved photos yet.</p>'; return; }
+      daftarFoto.innerHTML = gabung.map(function(f){
+        var url = f.url;
+        if (f.lokal){
+          try { url = URL.createObjectURL(f.blob); } catch (e){ url = ''; }
+        }
+        if (url) urlFotoPerId[f.id] = url;
         return '<div class="photo-item">' +
           (url ? '<img src="' + url + '" alt="Room photo">' : '') +
-          '<p class="meta">' + f.waktu + ' — ' + f.cahaya + ' Lux, ' + f.suara + ' dB — Label: ' + terjemahKelas(f.label) + ' — Model: ' + terjemahKelas(f.hasil) + ' — ' + formatUkuran(f.ukuran) + '</p>' +
+          '<p class="meta">' + f.waktu + ' — ' + f.cahaya + ' Lux, ' + f.suara + ' dB — Label: ' + terjemahKelas(f.label) + ' — Model: ' + terjemahKelas(f.hasil) + ' — ' + formatUkuran(f.ukuran) + (f.lokal ? '' : ' <span class="kecil">· server</span>') + '</p>' +
           '<div><button type="button" class="ringan" data-unduh-foto="' + f.id + '">Download photo</button> ' +
-          '<button type="button" class="ringan" data-hapus-foto="' + f.id + '">Delete</button></div></div>';
+          (f.lokal ? '<button type="button" class="ringan" data-hapus-foto="' + f.id + '">Delete</button>' : '') + '</div></div>';
       }).join('');
     }).catch(function(){
       daftarFoto.innerHTML = '<p class="kecil">Photos cannot be listed in this browser.</p>';
@@ -817,7 +1084,8 @@
       var url = urlFotoPerId[unduh];
       if (url){
         var a = document.createElement('a');
-        a.href = url; a.download = 'roomguard-' + unduh + '.jpg';
+        a.href = url;
+        a.download = url.indexOf('php/uploads/') === 0 ? url.split('/').pop() : 'roomguard-' + unduh + '.jpg';
         document.body.appendChild(a); a.click(); a.remove();
       }
       return;
@@ -847,21 +1115,32 @@
   document.getElementById('tombol-unduh-semua-foto').addEventListener('click', function(){
     var tombol = this;
     muatFotoDB().then(function(list){
-      if (!list.length){ alert('No saved photos yet.'); return; }
+      var kunciLokal = {};
+      list.forEach(function(f){ kunciLokal[kunciMedia('photo', f.cahaya, f.suara, f.waktuMs ? new Date(f.waktuMs) : f.waktu)] = true; });
+      var semua = list.map(function(f){
+        return {waktuMs: f.waktuMs || 0, blob: f.blob, url: '', nama: 'roomguard-' + f.id + '.jpg'};
+      });
+      mediaServer.forEach(function(s){
+        if (s.kind !== 'photo') return;
+        if (kunciLokal[kunciMedia('photo', s.cahaya, s.suara, s.waktu)]) return;
+        semua.push({waktuMs: new Date(s.waktu).getTime() || 0, blob: null, url: s.url, nama: s.url.split('/').pop()});
+      });
+      if (!semua.length){ alert('No saved photos yet.'); return; }
       tombol.disabled = true;
       var teksAsli = tombol.textContent;
       tombol.textContent = 'Downloading…';
-      list.sort(function(a, b){ return (a.waktuMs || 0) - (b.waktuMs || 0); });
-      list.forEach(function(f, i){
+      semua.sort(function(a, b){ return (a.waktuMs || 0) - (b.waktuMs || 0); });
+      semua.forEach(function(item, i){
         setTimeout(function(){
           try {
-            var url = URL.createObjectURL(f.blob);
+            var url = item.url, buat = false;
+            if (!url){ url = URL.createObjectURL(item.blob); buat = true; }
             var a = document.createElement('a');
-            a.href = url; a.download = 'roomguard-' + f.id + '.jpg';
+            a.href = url; a.download = item.nama;
             document.body.appendChild(a); a.click(); a.remove();
-            setTimeout(function(){ URL.revokeObjectURL(url); }, 5000);
+            if (buat) setTimeout(function(){ URL.revokeObjectURL(url); }, 5000);
           } catch (e){}
-          if (i === list.length - 1){ tombol.disabled = false; tombol.textContent = teksAsli; }
+          if (i === semua.length - 1){ tombol.disabled = false; tombol.textContent = teksAsli; }
         }, i * 600);
       });
     }).catch(function(){
@@ -1034,6 +1313,17 @@
       videoRekam.style.display = 'block';
       videoRekam.play();
       tombolKamera.textContent = 'Stop camera';
+      try {
+        var trekAwal = stream.getVideoTracks()[0];
+        var setelanAwal = trekAwal && trekAwal.getSettings ? trekAwal.getSettings() : null;
+        if (setelanAwal && (setelanAwal.facingMode === 'user' || setelanAwal.facingMode === 'environment')) kameraMode = setelanAwal.facingMode;
+        if (setelanAwal && setelanAwal.deviceId) kameraId = setelanAwal.deviceId;
+      } catch (e){}
+      perbaruiTombolKamera();
+      // When the first stream reports no facingMode (common on iOS, where
+      // it is usually the front camera), work out which camera it is from
+      // the device list before the first switch is pressed.
+      modeKameraAktif();
       mulaiLive();
     }).catch(function(err){
       if (lightSensor){
@@ -1058,6 +1348,9 @@
     videoRekam.srcObject = null; videoRekam.style.display = 'none';
     tampilCahaya.textContent = '—'; barCahaya.style.width = '0%';
     tombolKamera.textContent = 'Start camera';
+    kameraMode = null;
+    kameraId = null;
+    perbaruiTombolKamera();
     hentikanLive();
   }
 
@@ -1067,6 +1360,157 @@
   tombolKamera.addEventListener('click', function(){
     if (camStream || sensorAktif){ hentikanKamera(); } else { mulaiKamera(); }
   });
+
+  // --- Switch camera (front / rear) ---
+  // Shown only when the device actually has more than one camera.
+  // The old stream is stopped only after the new one works, so a failed
+  // switch leaves the preview, the light estimate and recording untouched.
+  var tombolGantiKamera = document.getElementById('tombol-ganti-kamera');
+  var kameraMode = null; // 'user' (front) or 'environment' (rear)
+  var kameraId = null;   // deviceId of the active camera, when known
+
+  // Guess front/rear from a device label ('Front Camera', 'Back Camera').
+  // Labels are empty until camera permission is granted, and some browsers
+  // never report facingMode at all — so this is a best effort only.
+  function modeDariLabel(label){
+    if (!label) return null;
+    var l = String(label).toLowerCase();
+    if (l.indexOf('front') !== -1 || l.indexOf('user') !== -1) return 'user';
+    if (l.indexOf('back') !== -1 || l.indexOf('rear') !== -1 || l.indexOf('environment') !== -1) return 'environment';
+    return null;
+  }
+
+  function daftarKamera(){
+    if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return Promise.resolve([]);
+    return navigator.mediaDevices.enumerateDevices().then(function(perangkat){
+      return perangkat.filter(function(p){ return p.kind === 'videoinput'; });
+    }).catch(function(){ return []; });
+  }
+
+  // Work out which camera is active right now, using (in order): the
+  // remembered mode, the track's own facingMode, and the track label
+  // matched against the enumerated device list. Resolves null when the
+  // device simply does not say — the caller then picks the target by
+  // deviceId ('the other camera') or by an ideal facingMode request.
+  function modeKameraAktif(){
+    if (kameraMode === 'user' || kameraMode === 'environment') return Promise.resolve(kameraMode);
+    try {
+      var trek = camStream && camStream.getVideoTracks()[0];
+      var mode = trek && trek.getSettings ? trek.getSettings().facingMode : null;
+      if (mode === 'user' || mode === 'environment'){ kameraMode = mode; return Promise.resolve(mode); }
+    } catch (e){}
+    return daftarKamera().then(function(kamera){
+      try {
+        var trek2 = camStream && camStream.getVideoTracks()[0];
+        var label = trek2 && trek2.label;
+        if (label){
+          for (var i = 0; i < kamera.length; i++){
+            if (kamera[i].label === label){
+              var m = modeDariLabel(kamera[i].label);
+              if (m){ kameraMode = m; return m; }
+              break;
+            }
+          }
+        }
+      } catch (e){}
+      return null;
+    });
+  }
+
+  // Request a camera. If an exact deviceId request fails, retry once with
+  // an ideal facingMode — ideal never throws OverconstrainedError, and on
+  // real phones an exact facingMode often does even when the camera exists.
+  function mintaKamera(permintaan, target){
+    return navigator.mediaDevices.getUserMedia(permintaan).catch(function(err){
+      if (err && err.name === 'NotAllowedError') throw err; // asking again will not help
+      if (permintaan.video && permintaan.video.deviceId){
+        return navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: target}}});
+      }
+      throw err;
+    });
+  }
+
+  // Swap in the new stream; the old one is stopped only after the new one
+  // works, so a failed switch leaves preview, light estimate and recording
+  // untouched. Everything reads the active camStream.
+  function tukarKamera(stream, target){
+    var lama = camStream;
+    camStream = stream;
+    videoRekam.srcObject = stream;
+    videoRekam.play();
+    try {
+      var trek = stream.getVideoTracks()[0];
+      var setelan = trek && trek.getSettings ? trek.getSettings() : null;
+      kameraMode = (setelan && (setelan.facingMode === 'user' || setelan.facingMode === 'environment')) ? setelan.facingMode : target;
+      if (setelan && setelan.deviceId) kameraId = setelan.deviceId;
+    } catch (e){ kameraMode = target; }
+    if (lama){ lama.getTracks().forEach(function(t){ t.stop(); }); }
+    tombolGantiKamera.disabled = sedangMerekam;
+  }
+
+  function galatGantiKamera(err, target){
+    tombolGantiKamera.disabled = sedangMerekam;
+    if (err && err.name === 'OverconstrainedError'){ tunjukGalatRekam('This device has no ' + (target === 'user' ? 'front' : 'rear') + ' camera.'); }
+    else if (err && err.name === 'NotAllowedError'){ tunjukGalatRekam(pesanIzin('camera')); }
+    else { tunjukGalatRekam('Could not switch camera (' + (err && err.name ? err.name : 'unknown error') + ').'); }
+  }
+
+  function perbaruiTombolKamera(){
+    if (!tombolGantiKamera) return;
+    if (!camStream){ tombolGantiKamera.style.display = 'none'; return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices){
+      tombolGantiKamera.style.display = 'none';
+      return;
+    }
+    navigator.mediaDevices.enumerateDevices().then(function(perangkat){
+      if (!camStream){ tombolGantiKamera.style.display = 'none'; return; }
+      var jumlah = 0;
+      perangkat.forEach(function(p){ if (p.kind === 'videoinput') jumlah++; });
+      tombolGantiKamera.style.display = jumlah >= 2 ? '' : 'none';
+      tombolGantiKamera.disabled = sedangMerekam;
+    }).catch(function(){ tombolGantiKamera.style.display = 'none'; });
+  }
+
+  function gantiKamera(){
+    if (sedangMerekam || !camStream) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+    tunjukGalatRekam('');
+    tombolGantiKamera.disabled = true;
+    // The first stream often reports no facingMode, and on iOS it is
+    // usually the front camera — so resolve the active camera first
+    // instead of assuming the rear one.
+    modeKameraAktif().then(function(modeAktif){
+      var target = modeAktif === 'user' ? 'environment' : 'user';
+      return daftarKamera().then(function(kamera){
+        var targetId = null;
+        var i;
+        // 1) Prefer the camera whose label says it is the target side.
+        for (i = 0; i < kamera.length; i++){
+          if (modeDariLabel(kamera[i].label) === target){ targetId = kamera[i].deviceId; break; }
+        }
+        // 2) No usable labels: with exactly two cameras, the target is the other one.
+        if (!targetId && kameraId && kamera.length === 2){
+          for (i = 0; i < kamera.length; i++){
+            if (kamera[i].deviceId && kamera[i].deviceId !== kameraId){ targetId = kamera[i].deviceId; break; }
+          }
+        }
+        // 3) Still nothing: ask for the other side with an ideal
+        // facingMode — never exact, which real phones often reject.
+        var permintaan = targetId
+          ? {video: {deviceId: {exact: targetId}}}
+          : {video: {facingMode: {ideal: target}}};
+        return mintaKamera(permintaan, target).then(function(stream){
+          tukarKamera(stream, target);
+        }).catch(function(err){
+          galatGantiKamera(err, target);
+        });
+      });
+    }).catch(function(){
+      tombolGantiKamera.disabled = sedangMerekam;
+    });
+  }
+
+  if (tombolGantiKamera) tombolGantiKamera.addEventListener('click', gantiKamera);
   document.getElementById('tombol-berhenti-semua').addEventListener('click', function(){
     if (sedangMerekam){ selesaiMerekam(); }
     if (micStream){ hentikanMikrofon(); }
@@ -1093,6 +1537,7 @@
     rekamSudahDisimpan = false;
     tombolRekam.disabled = false;
     tombolRekam.textContent = 'Stop & save';
+    if (tombolGantiKamera) tombolGantiKamera.disabled = true;
     hasilRekam.style.display = 'none';
     progresRekam.textContent = 'Recording… 0s / ' + durasi + 's';
     mulaiRekamVideo();
@@ -1147,12 +1592,18 @@
       progresRekam.textContent = '';
       galatSimpan.textContent = 'No readings captured. Make sure the microphone and camera are running, then try again.';
       galatSimpan.style.display = 'block';
+      if (tombolGantiKamera && camStream) tombolGantiKamera.disabled = false;
       return; // video blob is discarded: no readings to attach it to
     }
     var suaraBulat = Math.round(suaraRata * 10) / 10;
     var cahayaBulat = Math.round(cahayaRata);
     var out = klasifikasi(cahayaBulat, suaraBulat);
     var rekamId = buatIdVideo();
+    // One timestamp for this recording: the video, the photo, the private
+    // row and the server upload all share it, so the server copy is
+    // recognised as the same item (dedup by kind + light + sound + second)
+    // even if the save crosses a second boundary.
+    var waktuRekam = new Date();
     var videoId = blobVideo ? rekamId : null;
     var fotoId = snap.blobFoto ? rekamId : null;
     var dataRekam = {cahaya: cahayaBulat, suara: suaraBulat, label: out.kelas};
@@ -1163,9 +1614,16 @@
       data.push(dataRekam);
       simpanDataset(data);
       tampilkanDataset();
-      tambahPrivat(cahayaBulat, suaraBulat, out.kelas, fotoId);
+      var barisPrivat = tambahPrivat(cahayaBulat, suaraBulat, out.kelas, fotoId, waktuRekam.toISOString());
+      kirimKeServer(cahayaBulat, suaraBulat, out.kelas, barisPrivat.waktu);
+      // Upload the video and photo to the server (once, fire-and-forget);
+      // the local copies above already saved, so a failed upload changes
+      // nothing on this page.
+      if (blobVideo) kirimMediaKeServer('video', blobVideo, cahayaBulat, suaraBulat, out.kelas, barisPrivat.waktu);
+      if (snap.blobFoto) kirimMediaKeServer('photo', snap.blobFoto, cahayaBulat, suaraBulat, out.kelas, barisPrivat.waktu);
       simpanRiwayat(cahayaBulat, suaraBulat, out.kelas);
       rekamSudahDisimpan = true;
+      if (tombolGantiKamera && camStream) tombolGantiKamera.disabled = false;
       progresRekam.textContent = 'Recording finished.';
       hasilRekam.className = 'hasil ' + (out.kelas === 'Terisi' ? 'terisi' : 'kosong');
       hasilRekam.style.display = 'block';
@@ -1192,7 +1650,7 @@
       document.getElementById('rekam-pakai').addEventListener('click', function(){
         inputCahaya.value = dataRekam.cahaya;
         inputSuara.value = dataRekam.suara;
-        window.scrollTo({top: 0, behavior: 'smooth'});
+        if (window.tampilPandangan) window.tampilPandangan('predict');
         inputCahaya.focus();
       });
     };
@@ -1200,8 +1658,8 @@
     if (videoId){
       tugasSimpan.push(simpanVideoDB({
         id: videoId,
-        waktu: new Date().toLocaleString('en-US'),
-        waktuMs: Date.now(),
+        waktu: waktuRekam.toLocaleString('en-US'),
+        waktuMs: waktuRekam.getTime(),
         cahaya: cahayaBulat,
         suara: suaraBulat,
         label: out.kelas,
@@ -1216,8 +1674,8 @@
     if (fotoId){
       tugasSimpan.push(simpanFotoDB({
         id: fotoId,
-        waktu: new Date().toLocaleString('en-US'),
-        waktuMs: Date.now(),
+        waktu: waktuRekam.toLocaleString('en-US'),
+        waktuMs: waktuRekam.getTime(),
         cahaya: cahayaBulat,
         suara: suaraBulat,
         label: out.kelas,
@@ -1244,8 +1702,145 @@
   tampilkanRiwayat();
   tampilkanDataset();
   tampilkanPrivat();
+  muatDariServer();
+  muatMediaDariServer();
   tampilkanVideo();
   tampilkanFoto();
+})();
+</script>
+
+<script>
+var DATA_KURVA = {"luxTepi":[0,20,40,60,80,100,120,140,160,180,200,220,240,260,280,300,320,340,360,380,400,420],"luxTerisi":[21,62,28,9,12,94,100,16,57,137,27,223,125,62,3,10,6,2,3,2,1],"luxKosong":[631,159,87,53,23,5,4,5,11,6,5,7,3,1,0,0,0,0,0,0,0],"dbTepi":[26,28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,58,60,62,64,66,68,70,72,74,76,78,80],"dbTerisi":[0,0,0,0,1,17,36,35,52,40,37,53,62,62,80,88,98,74,83,47,36,46,43,7,2,1,0],"dbKosong":[0,19,21,30,84,244,353,209,22,9,5,2,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0],"sebar":[[0,40.0,0],[32,38.0,0],[253,60.2,1],[177,40.8,1],[227,57.3,1],[232,63.8,1],[57,58.8,1],[264,66.0,1],[0,35.6,0],[55,38.1,0],[249,59.6,1],[119,51.1,1],[227,56.4,1],[124,42.3,1],[50,55.8,1],[0,36.9,0],[0,38.1,0],[12,35.6,0],[0,36.9,0],[188,69.6,1],[123,40.0,1],[27,39.1,1],[0,36.9,0],[236,46.8,1],[128,38.9,0],[0,39.1,0],[24,40.0,1],[0,36.9,0],[0,35.6,0],[45,40.0,0],[56,53.1,1],[242,43.5,1],[0,36.9,0],[0,35.6,0],[0,36.9,0],[0,38.1,0],[0,35.6,0],[0,36.9,0],[35,56.3,1],[248,63.5,1],[0,40.0,0],[231,51.1,1],[163,36.7,0],[43,48.0,0],[119,66.8,1],[0,39.1,0],[0,36.9,0],[0,38.1,0],[0,38.1,0],[46,35.4,0],[0,38.1,0],[175,60.3,1],[0,36.9,0],[233,44.6,1],[278,68.6,1],[242,55.3,1],[0,35.6,0],[0,36.9,0],[0,35.6,0],[0,36.9,0],[3,35.3,0],[120,48.3,1],[239,65.4,1],[239,69.9,1],[118,44.1,1],[238,65.4,1],[120,40.0,1],[228,48.0,1],[124,64.2,1],[277,64.6,1],[0,38.1,0],[236,63.2,1],[136,40.5,0],[0,40.0,0],[0,36.9,0],[266,56.8,1],[28,36.2,0],[0,36.9,0],[44,40.8,0],[124,55.8,1],[27,40.8,0],[236,54.6,1],[119,46.4,1],[0,35.6,0],[238,36.9,1],[226,52.5,1],[0,36.9,0],[191,50.6,1],[234,69.2,1],[28,40.0,0],[0,38.1,0],[0,38.1,0],[266,68.8,1],[3,38.4,0],[9,35.4,0],[277,52.0,1],[0,39.1,0],[235,71.0,1],[73,40.0,0],[119,50.1,1],[33,38.1,0],[228,62.4,1],[18,41.6,1],[46,40.8,0],[150,36.9,0],[230,53.1,1],[222,67.7,1],[0,38.1,0],[180,57.1,1],[36,55.6,1],[206,71.2,1],[180,39.1,1],[260,42.0,1],[120,49.5,1],[278,58.8,1],[0,36.9,0],[119,47.6,1],[50,37.2,0],[0,36.9,0],[192,52.3,1],[214,40.1,1],[185,65.6,1],[17,39.7,0],[0,36.9,0],[0,35.6,0],[118,42.3,1],[239,66.8,1],[51,39.1,0],[0,35.6,0],[0,40.0,0],[163,65.2,1],[235,64.6,1],[0,38.1,0],[315,66.4,1],[236,47.2,1],[80,57.1,1],[40,54.7,1],[0,38.1,0],[3,38.5,0],[115,37.9,0],[236,58.1,1],[230,60.8,1],[0,39.1,0],[177,50.6,1],[0,38.1,0],[34,34.3,0],[0,36.9,0],[254,68.3,1],[2,39.1,0],[239,62.2,1],[210,46.4,1],[0,39.1,0],[119,53.4,1],[0,36.9,0],[23,31.4,0],[236,71.3,1],[249,51.8,1],[50,67.7,1],[0,36.9,0],[185,57.8,1],[116,36.9,1],[249,57.6,1],[4,35.6,0],[195,66.2,1],[0,36.9,0],[10,40.0,0],[176,39.1,1],[48,40.0,0],[236,62.9,1],[0,38.1,0],[0,36.9,0],[0,38.1,0],[0,36.9,0],[0,39.1,0],[52,61.5,1],[325,43.3,1],[12,38.1,0],[35,70.1,1],[239,61.6,1],[24,35.0,0],[111,38.0,0],[239,67.8,1],[118,38.1,1],[0,38.1,0],[277,54.2,1],[0,40.0,0],[0,36.9,0],[51,38.1,0],[246,49.2,1],[158,50.3,1],[48,40.0,0],[117,61.7,1],[57,48.9,1],[31,38.1,0],[20,37.0,0],[179,58.5,1],[54,38.1,0],[0,38.1,0],[176,59.5,1],[0,40.0,0],[0,38.1,0],[32,58.9,1],[35,54.8,1],[185,61.3,1],[183,52.9,1],[187,53.0,1],[32,39.1,0],[0,38.1,0],[90,34.7,0],[216,59.1,1],[45,39.1,0],[234,58.7,1],[176,42.3,1],[0,35.6,0],[20,62.7,1],[188,58.1,1],[119,46.8,1],[183,48.0,1],[227,55.4,1],[229,42.0,1],[0,40.0,0],[119,38.1,1],[3,43.8,0],[0,40.0,0],[14,56.0,1],[0,36.9,0],[30,55.1,1],[117,42.9,1],[0,38.1,0],[249,62.4,1],[0,38.1,0],[254,54.8,1],[31,45.6,0],[0,39.1,0],[39,45.4,0],[75,39.1,0],[25,31.1,0],[27,40.8,0],[64,29.6,0],[161,36.4,1],[15,60.8,1],[124,46.4,1],[0,36.9,0],[53,38.1,0],[0,40.0,0],[0,39.1,0],[252,71.2,1],[243,57.5,1],[0,38.1,0],[304,64.8,1],[234,55.6,1],[65,38.1,0],[185,50.9,1],[50,39.1,0],[249,56.3,1],[0,39.1,0],[0,36.9,0],[233,30.7,0],[252,63.5,1],[179,51.1,1],[275,58.4,1],[180,44.6,1],[119,44.1,1],[65,38.1,0],[0,38.1,0],[120,38.1,1],[0,40.0,0],[33,41.9,0],[25,28.0,0],[331,56.4,1],[0,50.6,0],[119,41.6,1],[44,38.1,0],[20,36.7,0],[332,56.4,1],[118,39.1,1],[121,59.9,1],[0,36.9,0],[20,36.9,0],[50,51.4,1],[23,48.0,1],[269,69.6,1],[5,40.0,0],[55,36.8,0],[0,40.0,0],[0,36.9,0],[3,31.0,0],[199,56.5,1],[198,47.9,1],[233,54.0,1],[56,43.5,0],[0,39.1,0],[123,36.9,1],[171,42.3,0],[23,31.3,0],[248,43.5,1],[0,38.1,0],[84,57.2,1],[0,40.8,0],[15,58.8,1]]};
+</script>
+<script>
+(function(){
+  // --- Section views: one view at a time, toolbar stays on top ---
+  var PANDANGAN = ['predict', 'curves', 'model', 'record', 'data'];
+  var bilah = document.getElementById('bilah');
+
+  function tampilPandangan(nama){
+    if (PANDANGAN.indexOf(nama) === -1) nama = 'predict';
+    PANDANGAN.forEach(function(v){
+      var el = document.getElementById('view-' + v);
+      if (el) el.classList.toggle('aktif', v === nama);
+    });
+    bilah.querySelectorAll('[data-view]').forEach(function(b){
+      var aktif = b.getAttribute('data-view') === nama;
+      b.classList.toggle('aktif', aktif);
+      if (aktif) b.setAttribute('aria-current', 'page');
+      else b.removeAttribute('aria-current');
+    });
+    if (nama === 'curves') gambarGrafik();
+    window.scrollTo(0, 0);
+  }
+  window.tampilPandangan = tampilPandangan;
+
+  function dariHash(){
+    var h = (location.hash || '').replace(/^#/, '');
+    tampilPandangan(h || 'predict');
+  }
+  bilah.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('[data-view]') : null;
+    if (!b) return;
+    e.preventDefault();
+    var nama = b.getAttribute('data-view');
+    if (location.hash === '#' + nama) tampilPandangan(nama);
+    else location.hash = nama;
+  });
+  window.addEventListener('hashchange', dariHash);
+
+  // --- Charts: plain canvas, no external files ---
+  var HIJAU = '#1d5c3f', KUNING = '#d9a441', ABU = '#5f6b62', GARIS = '#e3e0d8';
+
+  function siapkanKanvas(cv, tinggi){
+    var dpr = window.devicePixelRatio || 1;
+    var lebar = cv.clientWidth || 640;
+    cv.width = Math.round(lebar * dpr);
+    cv.height = Math.round(tinggi * dpr);
+    cv.style.height = tinggi + 'px';
+    var ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return {ctx: ctx, lebar: lebar, tinggi: tinggi};
+  }
+
+  function gambarHistogram(id, tepi, occ, emp){
+    var cv = document.getElementById(id);
+    if (!cv) return;
+    var g = siapkanKanvas(cv, 260);
+    var ctx = g.ctx, W = g.lebar, H = g.tinggi;
+    var m = {kiri: 38, kanan: 10, atas: 10, bawah: 24};
+    var pw = W - m.kiri - m.kanan, ph = H - m.atas - m.bawah;
+    var maks = 0, i;
+    occ.forEach(function(v){ if (v > maks) maks = v; });
+    emp.forEach(function(v){ if (v > maks) maks = v; });
+    maks = Math.ceil(maks / 100) * 100;
+    ctx.strokeStyle = GARIS; ctx.fillStyle = ABU; ctx.font = '11px Georgia, serif';
+    var gy;
+    for (gy = 0; gy <= 4; gy++){
+      var y = m.atas + ph - (ph * gy / 4);
+      ctx.beginPath(); ctx.moveTo(m.kiri, y); ctx.lineTo(W - m.kanan, y); ctx.stroke();
+      ctx.textAlign = 'right'; ctx.fillText(String(Math.round(maks * gy / 4)), m.kiri - 6, y + 4);
+    }
+    var n = occ.length, bw = pw / n;
+    for (i = 0; i < n; i++){
+      var x = m.kiri + i * bw;
+      var hOcc = ph * occ[i] / maks, hEmp = ph * emp[i] / maks;
+      if (occ[i] > 0){ ctx.fillStyle = HIJAU; ctx.fillRect(x + 1, m.atas + ph - hOcc, bw / 2 - 1, hOcc); }
+      if (emp[i] > 0){ ctx.fillStyle = KUNING; ctx.fillRect(x + bw / 2, m.atas + ph - hEmp, bw / 2 - 1, hEmp); }
+    }
+    ctx.fillStyle = ABU; ctx.textAlign = 'center';
+    for (i = 0; i < tepi.length; i += 4){
+      ctx.fillText(String(tepi[i]), m.kiri + i * bw, H - 8);
+    }
+    cv.setAttribute('data-digambar', '1');
+  }
+
+  function gambarSebar(id, titik){
+    var cv = document.getElementById(id);
+    if (!cv) return;
+    var g = siapkanKanvas(cv, 300);
+    var ctx = g.ctx, W = g.lebar, H = g.tinggi;
+    var m = {kiri: 38, kanan: 10, atas: 10, bawah: 26};
+    var pw = W - m.kiri - m.kanan, ph = H - m.atas - m.bawah;
+    var xMin = 0, xMaks = 420, yMin = 25, yMaks = 80;
+    ctx.strokeStyle = GARIS; ctx.fillStyle = ABU; ctx.font = '11px Georgia, serif';
+    var gx, gy;
+    for (gx = 0; gx <= 400; gx += 100){
+      var x = m.kiri + pw * (gx - xMin) / (xMaks - xMin);
+      ctx.beginPath(); ctx.moveTo(x, m.atas); ctx.lineTo(x, m.atas + ph); ctx.stroke();
+      ctx.textAlign = 'center'; ctx.fillText(String(gx), x, H - 10);
+    }
+    for (gy = 30; gy <= 80; gy += 10){
+      var y = m.atas + ph - ph * (gy - yMin) / (yMaks - yMin);
+      ctx.beginPath(); ctx.moveTo(m.kiri, y); ctx.lineTo(W - m.kanan, y); ctx.stroke();
+      ctx.textAlign = 'right'; ctx.fillText(String(gy), m.kiri - 6, y + 4);
+    }
+    titik.forEach(function(p){
+      var x = m.kiri + pw * (p[0] - xMin) / (xMaks - xMin);
+      var y = m.atas + ph - ph * (p[1] - yMin) / (yMaks - yMin);
+      ctx.fillStyle = p[2] === 1 ? 'rgba(29,92,63,0.7)' : 'rgba(217,164,65,0.85)';
+      ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.fill();
+    });
+    cv.setAttribute('data-digambar', '1');
+  }
+
+  function gambarGrafik(){
+    if (typeof DATA_KURVA === 'undefined') return;
+    gambarHistogram('grafik-cahaya', DATA_KURVA.luxTepi, DATA_KURVA.luxTerisi, DATA_KURVA.luxKosong);
+    gambarHistogram('grafik-suara', DATA_KURVA.dbTepi, DATA_KURVA.dbTerisi, DATA_KURVA.dbKosong);
+    gambarSebar('grafik-sebar', DATA_KURVA.sebar);
+  }
+
+  var timerUbah = null;
+  window.addEventListener('resize', function(){
+    if (timerUbah) clearTimeout(timerUbah);
+    timerUbah = setTimeout(function(){
+      var v = document.getElementById('view-curves');
+      if (v && v.classList.contains('aktif')) gambarGrafik();
+    }, 200);
+  });
+
+  dariHash();
 })();
 </script>
 </body>
