@@ -6,38 +6,62 @@
 <title>RoomGuard — Room Occupancy Classification</title>
 <style>
   :root{
-    --hijau:#1d5c3f; --hijau-tua:#123f2b; --krem:#f7f5f0; --kartu:#ffffff;
-    --teks:#22271f; --abu:#5f6b62; --garis:#e3e0d8; --kuning:#f5c04e;
+    --rose:#c93a52; --rose-tua:#8f2b3d; --pink:#f6cdd3; --pink-muda:#fbdfe3;
+    --pink-gelap:#efb9c1; --krem:#fdf3ee; --kartu:#fffdf9;
+    --teks:#3d2b2e; --abu:#8a6f73; --garis:#f0d5d8; --kuning:#f5c04e;
+    --kuning-tua:#d9a441; --hijau:#1d5c3f; --hijau-tua:#123f2b;
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
-  body{margin:0;font-family:Georgia,'Times New Roman',serif;background:var(--krem);color:var(--teks);line-height:1.6}
-  header{background:var(--hijau-tua);color:#fdfcf8;padding:26px 20px 22px;border-bottom:3px solid var(--kuning)}
-  header .bungkus, main, footer .bungkus{max-width:860px;margin:0 auto}
-  header h1{margin:0;font-size:27px;letter-spacing:.5px}
-  header p{margin:8px 0 0;color:#d8e4d8;max-width:640px;font-size:15px}
-  header a{color:#ffe9a8}
-  main{padding:24px 20px 10px}
-  .kartu{background:var(--kartu);border:1px solid var(--garis);border-radius:8px;padding:22px 24px;margin-bottom:18px;transition:border-color .18s ease}
-  .kartu:hover{border-color:#cfc9ba}
-  h2{margin:0 0 10px;font-size:20px;letter-spacing:.2px}
-  h3{margin:18px 0 6px;font-size:16px}
+  body{margin:0;font-family:'Trebuchet MS','Segoe UI',Verdana,sans-serif;background:var(--krem);color:var(--teks);line-height:1.6}
+  a{color:var(--rose)}
+  .tata{display:flex;min-height:100vh}
+  aside.sisi{width:232px;flex:none;background:var(--pink);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:22px 16px 14px;overflow-y:auto}
+  .logo{display:flex;gap:10px;align-items:center;padding:2px 6px 18px}
+  .logo svg{width:40px;height:40px;flex:none}
+  .logo b{display:block;font-size:22px;line-height:1.1;color:var(--rose-tua);letter-spacing:.3px}
+  .logo span{display:block;font-size:12px;color:#7a4a52;margin-top:2px}
+  nav.bilah{display:flex;flex-direction:column;gap:4px}
+  nav.bilah button{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:#7a2e3a;padding:11px 14px;margin:0;font-size:15px;font-family:inherit;text-align:left;white-space:nowrap;border-radius:12px;cursor:pointer;transition:background .18s ease,color .18s ease}
+  nav.bilah button svg{width:20px;height:20px;flex:none}
+  nav.bilah button:hover{background:#f9dee1;color:var(--rose-tua)}
+  nav.bilah button.aktif{background:var(--kartu);color:var(--rose);font-weight:bold}
+  #tombol-semua{margin-top:14px;background:var(--kartu);color:var(--rose);border:1px solid var(--pink-gelap);border-radius:12px;padding:9px 14px;font-size:14px;font-family:inherit;cursor:pointer;transition:background .18s ease,color .18s ease}
+  #tombol-semua:hover{background:#fdeef0}
+  #tombol-semua.aktif{background:var(--rose);color:#fff;border-color:var(--rose);font-weight:bold}
+  .sisi-bawah{margin-top:auto;padding-top:16px;text-align:center}
+  .sisi-bawah svg{width:64px;height:48px}
+  .sisi-bawah p{margin:4px 0 0;color:#7a4a52}
+  .isi{flex:1;min-width:0;display:flex;flex-direction:column}
+  .bar-atas{position:sticky;top:0;z-index:20;background:var(--krem);display:flex;gap:14px;align-items:center;padding:14px 22px;border-bottom:1px solid var(--garis)}
+  .bar-atas input[type="search"]{flex:1;max-width:420px;padding:10px 16px;border:1px solid var(--garis);border-radius:20px;font-size:14px;font-family:inherit;background:#fff;color:var(--teks)}
+  .bar-atas input[type="search"]:focus{outline:2px solid var(--rose);border-color:var(--rose)}
+  .cari-pesan{font-size:13px;color:var(--abu);white-space:nowrap}
+  .hidup{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:14px;color:var(--teks);white-space:nowrap}
+  .titik-hidup{width:9px;height:9px;border-radius:50%;background:#4c9a4c;display:inline-block}
+  #jam{font-size:14px;white-space:nowrap}
+  main{padding:22px 22px 10px;max-width:980px;width:100%;margin:0 auto}
+  .kartu{background:var(--kartu);border:1px solid var(--garis);border-radius:16px;padding:22px 24px;margin-bottom:16px;transition:border-color .18s ease,transform .25s ease}
+  .kartu:hover{border-color:#e0aab2;transform:translateY(-2px)}
+  h2{margin:0 0 10px;font-size:20px;letter-spacing:.2px;color:var(--rose-tua)}
+  h3{margin:18px 0 6px;font-size:16px;color:var(--rose-tua)}
   p{margin:8px 0}
   .kecil{color:var(--abu);font-size:13px}
   label{display:block;font-size:13px;color:var(--abu);margin:14px 0 4px}
-  input,select{width:100%;padding:11px 12px;border:1px solid #c9c4b8;border-radius:8px;font-size:16px;font-family:inherit;background:#fff}
-  input:focus{outline:2px solid var(--hijau);border-color:var(--hijau)}
-  button{background:var(--hijau);color:#fff;border:0;border-radius:8px;padding:11px 20px;font-size:15px;font-family:inherit;cursor:pointer;margin:14px 6px 0 0;transition:background .18s ease,border-color .18s ease}
-  button:hover{background:var(--hijau-tua)}
-  button.ringan{background:#fff;color:var(--hijau);border:1px solid var(--hijau);padding:8px 14px;font-size:14px}
-  .hasil{margin-top:16px;padding:16px 18px;border-radius:8px;border:1px solid var(--garis);display:none}
+  input,select{width:100%;padding:11px 12px;border:1px solid #e3c3c8;border-radius:10px;font-size:16px;font-family:inherit;background:#fff;color:var(--teks)}
+  input:focus,select:focus{outline:2px solid var(--rose);border-color:var(--rose)}
+  button{background:var(--rose);color:#fff;border:0;border-radius:10px;padding:11px 20px;font-size:15px;font-family:inherit;cursor:pointer;margin:14px 6px 0 0;transition:background .18s ease,border-color .18s ease}
+  button:hover{background:#a92e44}
+  button.ringan{background:#fff;color:var(--rose);border:1px solid var(--rose);padding:8px 14px;font-size:14px}
+  button.ringan:hover{background:#fdeef0}
+  .hasil{margin-top:16px;padding:16px 18px;border-radius:12px;border:1px solid var(--garis);display:none}
   .hasil.terisi{background:#fdf3d7;border-color:#e8c97a}
   .hasil.kosong{background:#e9f2ea;border-color:#b8d2bd}
   .hasil b{font-size:22px}
   .hasil .alasan{margin:8px 0 0;font-size:14px}
   .galat{color:#9c2b1e;font-size:13px;margin-top:8px;display:none}
   .angka{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:12px}
-  .stat{border-top:2px solid var(--hijau);padding:10px 2px 0}
+  .stat{border-top:2px solid var(--rose);padding:10px 2px 0}
   .stat b{font-size:24px;display:block}
   .stat span{font-size:12px;color:var(--abu)}
   table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
@@ -47,38 +71,30 @@
   .baris-riwayat{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--garis);padding:8px 0;font-size:14px}
   .baris-riwayat button{margin:0;padding:4px 10px;font-size:12px}
   .baris-riwayat input{width:84px;padding:6px 8px;font-size:14px}
-  footer{padding:10px 20px 34px;color:var(--abu);font-size:13px}
-  .bar-luar{height:10px;background:#efece4;border:1px solid var(--garis);border-radius:5px;overflow:hidden;margin-top:10px}
-  .bar-dalam{height:100%;width:0%;background:var(--hijau)}
-  #rekam-video{width:100%;max-width:320px;border:1px solid var(--garis);border-radius:8px;margin-top:12px;display:none}
-  .video-item{border:1px solid var(--garis);border-radius:8px;padding:12px 14px;margin-top:12px}
-  .video-item video{width:100%;max-width:320px;border:1px solid var(--garis);border-radius:8px;display:block}
+  footer{padding:10px 22px 34px;color:var(--abu);font-size:13px}
+  .bar-luar{height:10px;background:#fbe9e7;border:1px solid var(--garis);border-radius:5px;overflow:hidden;margin-top:10px}
+  .bar-dalam{height:100%;width:0%;background:var(--rose)}
+  #rekam-video{width:100%;max-width:320px;border:1px solid var(--garis);border-radius:12px;margin-top:12px;display:none}
+  .video-item{border:1px solid var(--garis);border-radius:12px;padding:12px 14px;margin-top:12px}
+  .video-item video{width:100%;max-width:320px;border:1px solid var(--garis);border-radius:10px;display:block}
   .video-item .meta{font-size:13px;color:var(--abu);margin:8px 0 0}
   .video-item button{margin:10px 6px 0 0}
-  .photo-item{border:1px solid var(--garis);border-radius:8px;padding:12px 14px;margin-top:12px}
-  .photo-item img{width:100%;max-width:320px;border:1px solid var(--garis);border-radius:8px;display:block}
+  .photo-item{border:1px solid var(--garis);border-radius:12px;padding:12px 14px;margin-top:12px}
+  .photo-item img{width:100%;max-width:320px;border:1px solid var(--garis);border-radius:10px;display:block}
   .photo-item .meta{font-size:13px;color:var(--abu);margin:8px 0 0}
   .photo-item button{margin:10px 6px 0 0}
   button:disabled{opacity:.55;cursor:default}
-
-  nav.bilah{position:sticky;top:0;z-index:20;background:var(--hijau-tua);border-top:1px solid #0d2f1e}
-  nav.bilah .bungkus{max-width:860px;margin:0 auto;display:flex;gap:2px;overflow-x:auto;padding:0 10px;scrollbar-width:none}
-  nav.bilah .bungkus::-webkit-scrollbar{display:none}
-  nav.bilah button{background:none;border:0;color:#d8e4d8;padding:13px 14px;margin:0;font-size:14px;font-family:inherit;letter-spacing:.2px;white-space:nowrap;border-bottom:3px solid transparent;border-radius:0;cursor:pointer;transition:background .18s ease,color .18s ease,border-color .18s ease}
-  nav.bilah button:hover{background:#1a4d35;color:#fff}
-  nav.bilah button.aktif{color:#fff;border-bottom-color:var(--kuning);font-weight:bold}
-  nav.bilah #tombol-semua{margin-left:auto;flex:none;align-self:center;border:1px solid #3a6b52;border-radius:8px;padding:7px 12px}
-  nav.bilah #tombol-semua.aktif{background:var(--kuning);color:var(--hijau-tua);border-color:var(--kuning);font-weight:bold}
-  .pandangan{display:none;scroll-margin-top:60px}
+  .pandangan{display:none;scroll-margin-top:70px}
   .pandangan.aktif{display:block;animation:muncul .28s ease}
   .pandangan.aktif .grafik{animation:muncul .35s ease}
+  .pandangan.aktif .kartu{animation:muncul-kartu .35s ease both;animation-delay:var(--d,0s)}
   body.mode-semua .pandangan{display:block}
   @keyframes muncul{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-  .bebek{width:34px;height:29px;vertical-align:-5px;margin-left:8px}
+  @keyframes muncul-kartu{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
   .bebek-kecil{width:22px;height:18px;vertical-align:-3px;margin-right:4px}
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
-    .pandangan.aktif,.pandangan.aktif .grafik{animation:none}
+    .pandangan.aktif,.pandangan.aktif .grafik,.pandangan.aktif .kartu{animation:none}
     nav.bilah button,button,.kartu{transition:none}
   }
   .grafik{width:100%;height:auto;display:block;margin-top:8px}
@@ -88,40 +104,158 @@
   .titik.kuning{background:#d9a441}
   .matriks-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px;max-width:480px}
   .matriks-kepala{font-size:13px;color:var(--abu);padding:8px 6px}
-  .matriks-sel{padding:16px 6px;text-align:center;font-size:20px;font-weight:bold;border-radius:8px}
+  .matriks-sel{padding:16px 6px;text-align:center;font-size:20px;font-weight:bold;border-radius:10px}
   .matriks-sel.benar{background:#dcebd8;color:var(--hijau-tua)}
   .matriks-sel.salah{background:#fdf3d7;color:#7a5b12}
   .bar-metrik{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px}
   .bar-metrik span{width:76px;color:var(--abu);font-size:13px;flex:none}
-  .bar-metrik-luar{flex:1;height:12px;background:#efece4;border:1px solid var(--garis);border-radius:6px;overflow:hidden}
-  .bar-metrik-dalam{height:100%;background:var(--hijau)}
+  .bar-metrik-luar{flex:1;height:12px;background:#fbe9e7;border:1px solid var(--garis);border-radius:6px;overflow:hidden}
+  .bar-metrik-dalam{height:100%;background:var(--rose)}
   .bar-metrik b{width:64px;text-align:right;flex:none}
-  @media(max-width:600px){header h1{font-size:24px}.kartu{padding:18px}}
+  /* Overview */
+  .pahlawan{background:var(--pink-muda);border-color:#f0c9cf;display:flex;gap:18px;align-items:center}
+  .pahlawan-teks{flex:1;min-width:0}
+  .pahlawan-teks h2{font-size:26px;margin:0 0 4px}
+  .pahlawan-teks .tagline{font-size:16px;margin:0 0 8px;color:var(--teks)}
+  .pahlawan-gambar{flex:none;width:300px}
+  .pahlawan-gambar svg{width:100%;height:auto;display:block}
+  .baris-status{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:14px}
+  .baris-status .kartu{margin-bottom:16px}
+  .baris-bawah{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}
+  .baris-bawah .kartu{margin-bottom:16px}
+  .label-kartu{font-size:13px;font-weight:bold;letter-spacing:.6px;color:var(--rose-tua);margin:0 0 6px;display:flex;align-items:center;gap:8px}
+  .label-kartu svg{width:20px;height:20px;flex:none}
+  .status-besar{font-size:34px;font-weight:bold;margin:4px 0 2px;color:var(--rose)}
+  .status-besar.kosong{color:var(--hijau)}
+  .kartu.status-terisi{background:var(--pink-muda)}
+  .kartu.status-kosong{background:#e9f2ea}
+  .angka-besar{font-size:30px;font-weight:bold;margin:4px 0 2px}
+  .angka-besar .satuan{font-size:16px;font-weight:normal;color:var(--abu)}
+  .lencana{display:inline-block;background:#cfe8c9;color:#2c5c2e;border-radius:12px;padding:2px 10px;font-size:12px;font-weight:bold}
+  .pil{display:inline-block;border-radius:12px;padding:2px 10px;font-size:12px;font-weight:bold}
+  .pil.terisi{background:#fbdfe3;color:var(--rose-tua)}
+  .pil.kosong{background:#fdf3d7;color:#7a5b12}
+  .baris-prediksi{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--garis);padding:9px 0;font-size:14px}
+  .baris-prediksi:last-child{border-bottom:0}
+  @media(max-width:820px){
+    .tata{flex-direction:column}
+    aside.sisi{width:auto;height:auto;position:static;flex-direction:row;align-items:center;gap:8px;padding:12px 14px;overflow-x:auto}
+    .logo{padding:0 8px 0 0;flex:none}
+    .logo span{display:none}
+    nav.bilah{flex-direction:row;flex:none}
+    nav.bilah button{width:auto;padding:9px 12px}
+    #tombol-semua{margin:0 0 0 auto;flex:none;white-space:nowrap}
+    .sisi-bawah{display:none}
+    .baris-status,.baris-bawah{grid-template-columns:1fr}
+    .pahlawan{flex-direction:column;align-items:flex-start}
+    .pahlawan-gambar{width:260px}
+    .hidup{display:none}
+  }
+  @media(max-width:600px){.kartu{padding:18px}.pahlawan-teks h2{font-size:22px}}
 </style>
 </head>
 <body>
-<header>
-  <div class="bungkus">
-    <h1>RoomGuard <svg class="bebek" viewBox="0 0 48 40" aria-hidden="true"><path d="M10 26 L3 21 L5 29 Z" fill="#f5c04e"/><ellipse cx="24" cy="27" rx="15" ry="9" fill="#f5c04e"/><circle cx="34" cy="15" r="8" fill="#f5c04e"/><path d="M41 12 h6 q3 2 0 5 l-6 1 z" fill="#d9a441"/><circle cx="36" cy="13" r="1.7" fill="#123f2b"/><ellipse cx="21" cy="27" rx="7" ry="4.5" fill="#d9a441"/></svg></h1>
-    <p>Decides if a room is occupied or empty, from light (Lux) and sound (dB). Decision Tree, trained on 400 rows.</p>
-    <p class="kecil" style="color:#d8e4d8">Machine Learning for IoT Workshop · <a href="https://github.com/evodia24trk-ship-it/RoomGuard">GitHub repo</a> · <a href="https://colab.research.google.com/github/evodia24trk-ship-it/RoomGuard/blob/main/notebooks/RoomGuard_UAS_Colab.ipynb">Open in Colab</a></p>
-    <p class="kecil" style="color:#d8e4d8;margin-top:10px"><a href="#record">Record live</a> · <a href="#data">My Data</a></p>
+<div class="tata">
+<aside class="sisi" aria-label="Sections">
+  <div class="logo">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 L29 13 L25 13 L25 28 L7 28 L7 13 L3 13 Z" fill="#c93a52"/><rect x="21" y="5" width="4" height="6" fill="#c93a52"/><rect x="13" y="18" width="6" height="10" fill="#fffdf9"/><rect x="9.5" y="7" width="5" height="5" fill="#fffdf9"/></svg>
+    <div><b>RoomGuard</b><span>Smart Room, Smart Living</span></div>
   </div>
-</header>
-
-<nav class="bilah" id="bilah" aria-label="Sections">
-  <div class="bungkus">
-    <button type="button" data-view="predict">Predict</button>
-    <button type="button" data-view="curves">Dataset &amp; Curves</button>
-    <button type="button" data-view="model">Model</button>
-    <button type="button" data-view="record">Record Live</button>
-    <button type="button" data-view="data">My Data</button>
-    <button type="button" id="tombol-semua" aria-pressed="false" title="Show all sections on one long page">All sections</button>
+  <nav class="bilah" id="bilah" aria-label="Sections">
+    <button type="button" data-view="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 L21 11 L19 11 L19 21 L5 21 L5 11 L3 11 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 21 L9.5 15 L14.5 15 L14.5 21 Z" fill="currentColor"/></svg>Overview</button>
+    <button type="button" data-view="predict"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>Predict</button>
+    <button type="button" data-view="curves"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 6 L4 18 Q4 21 12 21 Q20 21 20 18 L20 6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 12 Q4 15 12 15 Q20 15 20 12" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Dataset &amp; Curves</button>
+    <button type="button" data-view="model"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 L4 14 L8 14 L8 20 Z M10 20 L10 9 L14 9 L14 20 Z M16 20 L16 5 L20 5 L20 20 Z" fill="currentColor"/></svg>Model</button>
+    <button type="button" data-view="record"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="13.5" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 7 L10 4 L14 4 L16 7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Record Live</button>
+    <button type="button" data-view="data"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 10 L21 10 M9 10 L9 20" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>My Data</button>
+  </nav>
+  <button type="button" id="tombol-semua" aria-pressed="false" title="Show all sections on one long page">All sections</button>
+  <div class="sisi-bawah">
+    <svg viewBox="0 0 80 60" aria-hidden="true"><ellipse cx="40" cy="44" rx="30" ry="26" fill="#26221f"/><circle cx="40" cy="40" r="22" fill="#ffd9b3"/><path d="M18 38 C18 24 28 18 40 18 C52 18 62 24 62 38 L58 32 L54 38 L50 31 L46 38 L42 31 L38 38 L34 31 L30 38 L26 32 L22 38 Z" fill="#26221f"/><path d="M30 42 q4,-4 8,0 M42 42 q4,-4 8,0" fill="none" stroke="#26221f" stroke-width="2" stroke-linecap="round"/><circle cx="29" cy="48" r="3.5" fill="#f6a8b8"/><circle cx="51" cy="48" r="3.5" fill="#f6a8b8"/><path d="M35 50 q5,6 10,0 z" fill="#b03a48"/></svg>
+    <p class="kecil">RoomGuard v1.0</p>
   </div>
-</nav>
+</aside>
+<div class="isi">
+  <div class="bar-atas">
+    <input id="cari" type="search" placeholder="Search sections… (e.g. Record)" aria-label="Search sections">
+    <span class="cari-pesan" id="cari-pesan"></span>
+    <span class="hidup"><span class="titik-hidup"></span>Live</span>
+    <span id="jam" class="kecil"></span>
+  </div>
+  <main>
+  <div class="pandangan aktif" id="view-overview">
+  <section class="kartu pahlawan">
+    <div class="pahlawan-teks">
+      <h2>Hi! Welcome to RoomGuard</h2>
+      <p class="tagline"><b>Smart IoT for a Smarter Room</b></p>
+      <p class="kecil">Decides if a room is occupied or empty, from light (Lux) and sound (dB). Decision Tree, trained on 400 rows.</p>
+    </div>
+    <div class="pahlawan-gambar">
+      <svg viewBox="0 0 320 200" role="img" aria-label="RoomGuard mascot waving hello">
+        <g fill="#f2a7b8"><circle cx="18" cy="24" r="4"/><circle cx="26" cy="20" r="4"/><circle cx="30" cy="28" r="4"/><circle cx="22" cy="32" r="4"/><circle cx="13" cy="30" r="4"/></g>
+        <circle cx="21" cy="26" r="3" fill="#f5c04e"/>
+        <g fill="#f2a7b8"><circle cx="168" cy="12" r="3.5"/><circle cx="175" cy="9" r="3.5"/><circle cx="178" cy="16" r="3.5"/><circle cx="171" cy="19" r="3.5"/><circle cx="164" cy="16" r="3.5"/></g>
+        <circle cx="171" cy="14" r="2.5" fill="#f5c04e"/>
+        <ellipse cx="95" cy="102" rx="50" ry="60" fill="#26221f"/>
+        <path d="M60,158 L130,158 L142,200 L48,200 Z" fill="#d64560"/>
+        <path d="M83,158 L95,170 L107,158 L107,150 L83,150 Z" fill="#fffdf9"/>
+        <rect x="88" y="138" width="14" height="16" fill="#ffd9b3"/>
+        <ellipse cx="57" cy="122" rx="8" ry="22" fill="#26221f"/>
+        <ellipse cx="133" cy="122" rx="8" ry="22" fill="#26221f"/>
+        <circle cx="95" cy="105" r="40" fill="#ffd9b3"/>
+        <path d="M55,100 C55,68 72,58 95,58 C118,58 135,68 135,100 L127,90 L119,100 L111,90 L103,100 L95,90 L87,100 L79,90 L71,100 L63,90 Z" fill="#26221f"/>
+        <path d="M72,108 q7,-8 14,0 M104,108 q7,-8 14,0" fill="none" stroke="#26221f" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="70" cy="120" r="6" fill="#f6a8b8"/>
+        <circle cx="120" cy="120" r="6" fill="#f6a8b8"/>
+        <path d="M86,124 q9,12 18,0 z" fill="#b03a48"/>
+        <path d="M128,160 L152,128" stroke="#ffd9b3" stroke-width="11" stroke-linecap="round"/>
+        <circle cx="154" cy="124" r="8" fill="#ffd9b3"/>
+        <path d="M62,160 L48,182" stroke="#ffd9b3" stroke-width="11" stroke-linecap="round"/>
+        <path d="M202,66 L190,82 L216,66 Z" fill="#fffdf9"/>
+        <rect x="178" y="10" width="132" height="56" rx="16" fill="#fffdf9" stroke="#f0d5d8" stroke-width="1.5"/>
+        <text x="244" y="34" text-anchor="middle" font-size="14" font-weight="bold" fill="#8f2b3d">I'll watch the</text>
+        <text x="244" y="54" text-anchor="middle" font-size="14" font-weight="bold" fill="#8f2b3d">room for you!</text>
+        <ellipse cx="282" cy="190" rx="30" ry="9" fill="#f7e8c8"/>
+        <circle cx="256" cy="184" r="11" fill="#f7e8c8"/>
+        <path d="M248,176 L246,166 L254,172 Z M262,174 L266,165 L268,175 Z" fill="#f7e8c8"/>
+        <ellipse cx="292" cy="188" rx="12" ry="6" fill="#e8a34c"/>
+        <path d="M252,184 q3,-3 6,0" fill="none" stroke="#26221f" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M310,192 q12,-2 10,-12" fill="none" stroke="#e8a34c" stroke-width="5" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </section>
+  <div class="baris-status">
+    <section class="kartu" id="kartu-status" style="--d:.05s">
+      <p class="label-kartu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 L21 11 L19 11 L19 21 L5 21 L5 11 L3 11 Z" fill="none" stroke="#c93a52" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 21 L9.5 15 L14.5 15 L14.5 21 Z" fill="#c93a52"/></svg>ROOM STATUS</p>
+      <p class="status-besar" id="ringkasan-status">No readings yet</p>
+      <p class="kecil" id="ringkasan-status-sub">Try the classifier or start Record live.</p>
+    </section>
+    <section class="kartu" style="--d:.1s">
+      <p class="label-kartu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="#f5c04e"/><path d="M12 2 L12 5 M12 19 L12 22 M2 12 L5 12 M19 12 L22 12 M4.9 4.9 L7 7 M17 17 L19.1 19.1 M19.1 4.9 L17 7 M7 17 L4.9 19.1" stroke="#d9a441" stroke-width="2" stroke-linecap="round"/></svg>Light</p>
+      <p class="angka-besar"><span id="ringkasan-cahaya">—</span> <span class="satuan">Lux</span></p>
+      <p class="kecil"><span class="lencana" id="lencana-cahaya" style="display:none">Normal</span> <span id="ringkasan-cahaya-ket">Range 0–600</span></p>
+    </section>
+    <section class="kartu" style="--d:.15s">
+      <p class="label-kartu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4,9 L9,9 L14,4 L14,20 L9,15 L4,15 Z" fill="#c93a52"/><path d="M17,9 q3,3 0,6 M19.5,6.5 q5,5.5 0,11" fill="none" stroke="#c93a52" stroke-width="2" stroke-linecap="round"/></svg>Sound</p>
+      <p class="angka-besar"><span id="ringkasan-suara">—</span> <span class="satuan">dB</span></p>
+      <p class="kecil"><span class="lencana" id="lencana-suara" style="display:none">Normal</span> <span id="ringkasan-suara-ket">Threshold 42.10 dB</span></p>
+    </section>
+  </div>
+  <div class="baris-bawah">
+    <section class="kartu" style="--d:.1s">
+      <h2>Occupancy Trend</h2>
+      <p class="kecil">Recent predictions from your experiments — Occupied counts as 100%, Empty as 0%.</p>
+      <canvas id="grafik-tren" class="grafik" width="640" height="260" aria-label="Trend of recent predictions"></canvas>
+      <p class="kecil" id="tren-kosong">No experiments yet — try the classifier to see the trend.</p>
+    </section>
+    <section class="kartu" style="--d:.15s">
+      <h2>Recent Prediction <a href="#predict" class="kecil" style="float:right">View All →</a></h2>
+      <div id="ringkasan-terbaru"><p class="kecil">No predictions yet.</p></div>
+    </section>
+  </div>
+  </div>
 
-<main>
-  <div class="pandangan aktif" id="view-predict">
+  <div class="pandangan" id="view-predict">
 <section class="kartu">
     <h2>Try the classifier</h2>
     <p>Enter light and sound, then press <b>Classify</b>.</p>
@@ -141,7 +275,7 @@
     </div>
     <div class="hasil" id="hasil"></div>
   </section>
-<section class="kartu">
+<section class="kartu" style="--d:.06s">
     <h2>Experiment history</h2>
     <p class="kecil">Stored in your browser only.</p>
     <div id="riwayat"><p class="kecil">No experiments yet.</p></div>
@@ -161,7 +295,7 @@
     <p>Split: 70% training (280), 15% validation (60), 15% testing (60). Private data: 7 real Record live rows plus 93 rows following the Phyphox protocol, being replaced by real recordings. Public data: <a href="https://archive.ics.uci.edu/dataset/864/room+occupancy+estimation">archive.ics.uci.edu/dataset/864</a>.</p>
     <p class="kecil">Model: Decision Tree (gini, max depth 3, min samples per leaf 10). 5-fold cross-validation: 96.79%. Private test accuracy is 90.00% (public: 100%) — phone data is noisier.</p>
   </section>
-  <section class="kartu" id="kurva">
+  <section class="kartu" id="kurva" style="--d:.06s">
     <h2>Dataset curves</h2>
     <p>What the 400 rows look like. Green is Occupied, gold is Empty.</p>
     <h3>Light (Lux) — how bright each room was</h3>
@@ -244,7 +378,22 @@
     <p class="kecil" id="rekam-progres"></p>
     <div class="hasil" id="rekam-hasil"></div>
   </section>
-<section class="kartu" id="video-tersimpan">
+<section class="kartu" id="rekam-otomatis" style="--d:.12s">
+    <h2>Auto record</h2>
+    <p>Leave the device in the room: it records one row every interval by itself — light and sound averages, the model label, a video clip and a photo each cycle — until you stop it. Each row goes to the Private dataset and, on hosting, to the server.</p>
+    <label for="rekam-otomatis-interval">Interval between rows</label>
+    <select id="rekam-otomatis-interval">
+      <option value="15">15 seconds</option>
+      <option value="30" selected>30 seconds</option>
+      <option value="60">60 seconds</option>
+    </select>
+    <div>
+      <button id="tombol-rekam-otomatis" type="button">Start auto record</button>
+    </div>
+    <p class="kecil" id="rekam-otomatis-status"></p>
+    <p class="kecil" id="rekam-otomatis-jumlah">Auto record: 0 rows saved this session.</p>
+  </section>
+<section class="kartu" id="video-tersimpan" style="--d:.18s">
     <h2>Saved videos</h2>
     <p class="kecil">Videos recorded with Record live. Stored in this browser, and on the server when the site is hosted — so they appear on every device.</p>
     <div id="daftar-video"><p class="kecil"><svg class="bebek-kecil" viewBox="0 0 48 40" aria-hidden="true"><path d="M10 26 L3 21 L5 29 Z" fill="#f5c04e"/><ellipse cx="24" cy="27" rx="15" ry="9" fill="#f5c04e"/><circle cx="34" cy="15" r="8" fill="#f5c04e"/><path d="M41 12 h6 q3 2 0 5 l-6 1 z" fill="#d9a441"/><circle cx="36" cy="13" r="1.7" fill="#123f2b"/><ellipse cx="21" cy="27" rx="7" ry="4.5" fill="#d9a441"/></svg>No saved videos yet.</p></div>
@@ -257,7 +406,7 @@
     <input id="video-unggah" type="file" accept="video/*">
     <p class="kecil" id="video-unggah-status"></p>
   </section>
-<section class="kartu" id="foto-tersimpan">
+<section class="kartu" id="foto-tersimpan" style="--d:.24s">
     <h2>Saved photos</h2>
     <p class="kecil">Room photos saved with Record live. Stored in this browser, and on the server when the site is hosted — so they appear on every device.</p>
     <div id="daftar-foto"><p class="kecil">No saved photos yet.</p></div>
@@ -298,7 +447,7 @@
     </div>
     <p class="kecil">Added data does not retrain the model — retrain with the Colab notebook.</p>
   </section>
-<section class="kartu" id="dataset-privat">
+<section class="kartu" id="dataset-privat" style="--d:.06s">
     <h2>Private dataset</h2>
     <p class="kecil" id="privat-catatan">Recordings from Record live, saved automatically as light (Lux) and sound (dB). Stored in this browser only.</p>
     <p id="privat-ringkasan"></p>
@@ -307,16 +456,16 @@
       <button class="ringan" id="tombol-unduh-privat" type="button">Download private CSV</button>
       <button class="ringan" id="tombol-bersihkan-privat" type="button">Clear private data</button>
     </div>
-    <p class="kecil"><a href="https://github.com/evodia24trk-ship-it/RoomGuard/tree/main/data/private">GitHub data/private folder</a> · <a href="https://drive.google.com/drive/folders/1K5VIf9G1k79epL15Bw3_Y0fOXRfonOYm">Drive Dataset Privat folder</a></p>
+    <p class="kecil"><a href="https://github.com/evodia24trk-ship-it/RoomGuard/tree/main/data/private">GitHub data/private folder</a> · <a href="https://drive.google.com/drive/folders/1K5VIf9G1k79epL15Bw3_Y0fOXRfonOYm">Drive Private Dataset folder</a></p>
   </section>
   </div>
 </main>
 
 <footer>
-  <div class="bungkus">
-    RoomGuard · Group 12 · November 2026
-  </div>
-</footer>
+    RoomGuard · Group 12 · November 2026 · <a href="https://github.com/evodia24trk-ship-it/RoomGuard">GitHub repo</a> · <a href="https://colab.research.google.com/github/evodia24trk-ship-it/RoomGuard/blob/main/notebooks/RoomGuard_UAS_Colab.ipynb">Open in Colab</a>
+  </footer>
+</div>
+</div>
 
 <script>
 (function(){
@@ -348,6 +497,7 @@
     data.unshift({waktu:new Date().toLocaleString('en-US'), cahaya:cahaya, suara:suara, kelas:kelas});
     localStorage.setItem('roomguard-riwayat', JSON.stringify(data.slice(0, 50)));
   tampilkanRiwayat();
+  if (typeof tampilkanRingkasan === 'function') tampilkanRingkasan();
   }
 
   var barisDiedit = null;
@@ -1331,7 +1481,7 @@
       rekamData.suara.push(liveSuara);
       rekamData.cahaya.push(liveCahaya);
       var lewat = Math.floor((Date.now() - rekamData.mulai) / 1000);
-      progresRekam.textContent = 'Recording… ' + Math.min(lewat, rekamData.durasi) + 's / ' + rekamData.durasi + 's — Sound ' + (liveSuara === null ? '—' : liveSuara.toFixed(1) + ' dB') + ', Light ' + (liveCahaya === null ? '—' : liveCahaya + ' Lux');
+      progresRekam.textContent = (otomatisAktif ? 'Auto record — row ' + (otomatisJumlah + 1) + ' — ' : 'Recording… ') + Math.min(lewat, rekamData.durasi) + 's / ' + rekamData.durasi + 's — Sound ' + (liveSuara === null ? '—' : liveSuara.toFixed(1) + ' dB') + ', Light ' + (liveCahaya === null ? '—' : liveCahaya + ' Lux');
       if (Date.now() - rekamData.mulai >= rekamData.durasi * 1000){ selesaiMerekam(); }
     }
   }
@@ -1590,9 +1740,78 @@
 
   if (tombolGantiKamera) tombolGantiKamera.addEventListener('click', gantiKamera);
   document.getElementById('tombol-berhenti-semua').addEventListener('click', function(){
+    if (otomatisAktif){ hentikanOtomatis(); }
     if (sedangMerekam){ selesaiMerekam(); }
     if (micStream){ hentikanMikrofon(); }
     if (camStream || sensorAktif){ hentikanKamera(); }
+  });
+
+  // --- Auto record: one row every interval, until stopped ---
+  // Reuses the manual recording cycle (samples, video, photo, model label,
+  // server upload): each cycle is one finished manual sample, and when it
+  // is saved the next cycle starts by itself.
+  var tombolOtomatis = document.getElementById('tombol-rekam-otomatis');
+  var pilihIntervalOtomatis = document.getElementById('rekam-otomatis-interval');
+  var statusOtomatis = document.getElementById('rekam-otomatis-status');
+  var jumlahOtomatis = document.getElementById('rekam-otomatis-jumlah');
+  var otomatisAktif = false, otomatisJumlah = 0, otomatisTimerBerikut = null;
+
+  function perbaruiStatusOtomatis(){
+    jumlahOtomatis.textContent = 'Auto record: ' + otomatisJumlah + ' row' + (otomatisJumlah === 1 ? '' : 's') + ' saved this session.';
+  }
+
+  function mulaiSiklusOtomatis(){
+    if (!otomatisAktif) return;
+    if (!micStream || !(camStream || sensorAktif)){
+      hentikanOtomatis('Microphone or camera stopped — auto record ended.');
+      return;
+    }
+    var interval = parseInt(pilihIntervalOtomatis.value, 10) || 30;
+    sedangMerekam = true;
+    rekamData = {mulai: Date.now(), durasi: interval, suara: [], cahaya: []};
+    rekamSudahDisimpan = false;
+    tombolRekam.disabled = true;
+    tombolRekam.textContent = 'Stop & save';
+    if (tombolGantiKamera) tombolGantiKamera.disabled = true;
+    hasilRekam.style.display = 'none';
+    statusOtomatis.textContent = 'Auto record on — row ' + (otomatisJumlah + 1) + ' in progress.';
+    mulaiRekamVideo();
+  }
+
+  function hentikanOtomatis(pesan){
+    var sedangBerjalan = sedangMerekam;
+    otomatisAktif = false;
+    if (otomatisTimerBerikut){ clearTimeout(otomatisTimerBerikut); otomatisTimerBerikut = null; }
+    if (sedangBerjalan){ selesaiMerekam(); }
+    tombolOtomatis.textContent = 'Start auto record';
+    tombolRekam.disabled = false;
+    tombolRekam.textContent = 'Record sample';
+    if (tombolGantiKamera && camStream) tombolGantiKamera.disabled = false;
+    statusOtomatis.textContent = pesan || ('Auto record stopped — ' + otomatisJumlah + ' row' + (otomatisJumlah === 1 ? '' : 's') + ' saved this session.');
+  }
+
+  function mulaiOtomatis(){
+    galatSimpan.style.display = 'none';
+    if (sedangMerekam){
+      galatSimpan.textContent = 'Stop the current sample first, then start auto record.';
+      galatSimpan.style.display = 'block';
+      return;
+    }
+    if (!micStream || !(camStream || sensorAktif)){
+      galatSimpan.textContent = 'Start the microphone and the camera first, then start auto record.';
+      galatSimpan.style.display = 'block';
+      return;
+    }
+    otomatisAktif = true;
+    otomatisJumlah = 0;
+    perbaruiStatusOtomatis();
+    tombolOtomatis.textContent = 'Stop auto record';
+    statusOtomatis.textContent = 'Auto record on — row 1 in progress.';
+    mulaiSiklusOtomatis();
+  }
+
+  tombolOtomatis.addEventListener('click', function(){
+    if (otomatisAktif){ hentikanOtomatis(); } else { mulaiOtomatis(); }
   });
 
   function rataRata(arr){
@@ -1628,6 +1847,7 @@
       suara: rekamData.suara.slice(),
       cahaya: rekamData.cahaya.slice(),
       durasi: rekamData.durasi,
+      durasiAktual: Math.max(1, Math.round((Date.now() - rekamData.mulai) / 1000)),
       liveSuara: liveSuara,
       liveCahaya: liveCahaya
     };
@@ -1671,6 +1891,7 @@
       galatSimpan.textContent = 'No readings captured. Make sure the microphone and camera are running, then try again.';
       galatSimpan.style.display = 'block';
       if (tombolGantiKamera && camStream) tombolGantiKamera.disabled = false;
+      if (otomatisAktif){ hentikanOtomatis('No readings captured — auto record stopped.'); }
       return; // video blob is discarded: no readings to attach it to
     }
     var suaraBulat = Math.round(suaraRata * 10) / 10;
@@ -1701,13 +1922,18 @@
       if (snap.blobFoto) kirimMediaKeServer('photo', snap.blobFoto, cahayaBulat, suaraBulat, out.kelas, barisPrivat.waktu);
       simpanRiwayat(cahayaBulat, suaraBulat, out.kelas);
       rekamSudahDisimpan = true;
+      if (otomatisAktif){
+        otomatisJumlah++;
+        perbaruiStatusOtomatis();
+        otomatisTimerBerikut = setTimeout(function(){ mulaiSiklusOtomatis(); }, 800);
+      }
       if (tombolGantiKamera && camStream) tombolGantiKamera.disabled = false;
       progresRekam.textContent = 'Recording finished.';
       hasilRekam.className = 'hasil ' + (out.kelas === 'Terisi' ? 'terisi' : 'kosong');
       hasilRekam.style.display = 'block';
       hasilRekam.innerHTML = '<b>Room ' + terjemahKelas(out.kelas) + '</b>' +
         '<p class="alasan">' + out.alasan + '</p>' +
-        '<p class="alasan">Recorded over ' + snap.durasi + ' seconds (' + cahayaBulat + ' Lux, ' + suaraBulat.toFixed(1) + ' dB).</p>' +
+        '<p class="alasan">Recorded over ' + (snap.durasiAktual || snap.durasi) + ' seconds (' + cahayaBulat + ' Lux, ' + suaraBulat.toFixed(1) + ' dB).</p>' +
         '<p class="alasan"><strong>Recommendation:</strong> ' + rekomendasi(out.kelas) + '</p>' +
         '<div><button type="button" id="rekam-simpan">Save to dataset</button>' +
         '<button type="button" class="ringan" id="rekam-pakai">Use these values</button></div>' +
@@ -1777,9 +2003,162 @@
     }
   }
 
+  // --- Overview: room status, live light/sound, trend, recent predictions ---
+  var ringkasanStatus = document.getElementById('ringkasan-status');
+  var ringkasanStatusSub = document.getElementById('ringkasan-status-sub');
+  var kartuStatus = document.getElementById('kartu-status');
+  var ringkasanCahaya = document.getElementById('ringkasan-cahaya');
+  var ringkasanSuara = document.getElementById('ringkasan-suara');
+  var lencanaCahaya = document.getElementById('lencana-cahaya');
+  var lencanaSuara = document.getElementById('lencana-suara');
+  var daftarTerbaru = document.getElementById('ringkasan-terbaru');
+  var trenKosong = document.getElementById('tren-kosong');
+  var ringkasanJumlahRiwayat = -1;
+
+  // The overview shows the live reading while the microphone and camera
+  // run; otherwise the latest experiment. Nothing here is invented — with
+  // no readings at all it says so.
+  function tampilkanRingkasan(){
+    var data = JSON.parse(localStorage.getItem('roomguard-riwayat') || '[]');
+    var cahaya = null, suara = null, kelas = null, waktu = null;
+    if (liveCahaya !== null && liveSuara !== null){
+      cahaya = liveCahaya; suara = liveSuara;
+      kelas = klasifikasi(cahaya, suara).kelas;
+    } else if (data.length){
+      cahaya = data[0].cahaya; suara = data[0].suara; kelas = data[0].kelas; waktu = data[0].waktu;
+    }
+    if (kelas === null){
+      ringkasanStatus.textContent = 'No readings yet';
+      ringkasanStatus.classList.remove('kosong');
+      ringkasanStatusSub.textContent = 'Try the classifier or start Record live.';
+      kartuStatus.classList.remove('status-terisi', 'status-kosong');
+      ringkasanCahaya.textContent = '—';
+      ringkasanSuara.textContent = '—';
+      lencanaCahaya.style.display = 'none';
+      lencanaSuara.style.display = 'none';
+    } else {
+      var terisi = kelas === 'Terisi';
+      ringkasanStatus.textContent = terisi ? 'Occupied' : 'Empty';
+      ringkasanStatus.classList.toggle('kosong', !terisi);
+      ringkasanStatusSub.textContent = (terisi ? 'Someone is in the room.' : 'The room looks empty.') + ' Latest reading: ' + cahaya + ' Lux, ' + suara + ' dB.' + (waktu ? ' ' + waktu + '.' : '');
+      kartuStatus.classList.toggle('status-terisi', terisi);
+      kartuStatus.classList.toggle('status-kosong', !terisi);
+      ringkasanCahaya.textContent = cahaya;
+      ringkasanSuara.textContent = typeof suara === 'number' ? suara.toFixed(1) : suara;
+      lencanaCahaya.style.display = '';
+      lencanaSuara.style.display = '';
+    }
+    if (data.length !== ringkasanJumlahRiwayat){
+      ringkasanJumlahRiwayat = data.length;
+      gambarTren(data);
+      if (!data.length){
+        daftarTerbaru.innerHTML = '<p class="kecil">No predictions yet.</p>';
+      } else {
+        daftarTerbaru.innerHTML = data.slice(0, 5).map(function(item){
+          var jam = new Date(item.waktu).toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit'});
+          return '<div class="baris-prediksi"><span>' + jam + '</span><span>' + Math.round(item.cahaya) + ' Lux · ' + Math.round(item.suara) + ' dB</span><span class="pil ' + (item.kelas === 'Terisi' ? 'terisi' : 'kosong') + '">' + terjemahKelas(item.kelas) + '</span></div>';
+        }).join('');
+      }
+    }
+  }
+  window.tampilkanRingkasan = tampilkanRingkasan;
+
+  // Step chart of the last 12 experiments: Occupied = 100%, Empty = 0%.
+  // Drawn from the experiment history only — with fewer than 2 entries
+  // there is no trend to show.
+  function gambarTren(data){
+    var cv = document.getElementById('grafik-tren');
+    if (!cv) return;
+    var ambil = data.slice(0, 12).reverse();
+    if (ambil.length < 2){
+      var ctx0 = cv.getContext('2d');
+      if (ctx0) ctx0.clearRect(0, 0, cv.width, cv.height);
+      if (trenKosong) trenKosong.style.display = '';
+      return;
+    }
+    if (trenKosong) trenKosong.style.display = 'none';
+    var dpr = window.devicePixelRatio || 1;
+    var lebar = cv.clientWidth || 640, tinggi = 260;
+    cv.width = Math.round(lebar * dpr);
+    cv.height = Math.round(tinggi * dpr);
+    cv.style.height = tinggi + 'px';
+    var ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var m = {kiri: 38, kanan: 10, atas: 12, bawah: 26};
+    var pw = lebar - m.kiri - m.kanan, ph = tinggi - m.atas - m.bawah;
+    ctx.strokeStyle = '#f0d5d8'; ctx.fillStyle = '#8a6f73'; ctx.font = '11px Trebuchet MS, sans-serif';
+    [0, 50, 100].forEach(function(p){
+      var y = m.atas + ph - (ph * p / 100);
+      ctx.beginPath(); ctx.moveTo(m.kiri, y); ctx.lineTo(lebar - m.kanan, y); ctx.stroke();
+      ctx.textAlign = 'right'; ctx.fillText(p + '%', m.kiri - 6, y + 4);
+    });
+    var n = ambil.length;
+    function px(i){ return m.kiri + (n === 1 ? pw / 2 : pw * i / (n - 1)); }
+    function py(v){ return m.atas + ph - (ph * v); }
+    ctx.fillStyle = '#8a6f73'; ctx.textAlign = 'center';
+    ambil.forEach(function(item, i){
+      var jam = '';
+      try { var d = new Date(item.waktu); if (!isNaN(d.getTime())){ jam = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); } } catch (e){}
+      if (i % 2 === 0 || i === n - 1) ctx.fillText(jam, px(i), tinggi - 8);
+    });
+    ctx.beginPath();
+    ambil.forEach(function(item, i){
+      var x = px(i), y = py(item.kelas === 'Terisi' ? 1 : 0);
+      if (i === 0) ctx.moveTo(x, y);
+      else { ctx.lineTo(px(i - 1), y); ctx.lineTo(x, y); }
+    });
+    ctx.strokeStyle = '#c93a52'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.lineTo(px(n - 1), m.atas + ph); ctx.lineTo(px(0), m.atas + ph); ctx.closePath();
+    ctx.fillStyle = 'rgba(201,58,82,0.10)'; ctx.fill();
+    ambil.forEach(function(item, i){
+      ctx.fillStyle = item.kelas === 'Terisi' ? '#c93a52' : '#d9a441';
+      ctx.beginPath(); ctx.arc(px(i), py(item.kelas === 'Terisi' ? 1 : 0), 3, 0, Math.PI * 2); ctx.fill();
+    });
+  }
+
+  // --- Top bar: section search and live clock ---
+  var inputCari = document.getElementById('cari');
+  var pesanCari = document.getElementById('cari-pesan');
+  var jamEl = document.getElementById('jam');
+  var NAMA_BAGIAN = [
+    {nama: 'overview', label: 'Overview'},
+    {nama: 'predict', label: 'Predict'},
+    {nama: 'curves', label: 'Dataset & Curves'},
+    {nama: 'model', label: 'Model'},
+    {nama: 'record', label: 'Record Live'},
+    {nama: 'data', label: 'My Data'}
+  ];
+  function perbaruiJam(){
+    if (!jamEl) return;
+    try {
+      var s = new Date().toLocaleString('en-GB', {day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false});
+      jamEl.textContent = s.replace(',', ' ·');
+    } catch (e){ jamEl.textContent = ''; }
+  }
+  if (inputCari) inputCari.addEventListener('keydown', function(e){
+    if (e.key !== 'Enter') return;
+    var q = inputCari.value.trim().toLowerCase();
+    if (!q) return;
+    var cocok = null;
+    NAMA_BAGIAN.forEach(function(b){
+      if (!cocok && (b.label.toLowerCase().indexOf(q) !== -1 || (b.nama === 'curves' && q === 'dataset') || (b.nama === 'predict' && q === 'history') || (b.nama === 'curves' && q === 'charts'))) cocok = b;
+    });
+    if (cocok){
+      pesanCari.textContent = '';
+      if (window.tampilPandangan) window.tampilPandangan(cocok.nama);
+      else location.hash = cocok.nama;
+    } else {
+      pesanCari.textContent = 'No section matches "' + inputCari.value.trim() + '".';
+      setTimeout(function(){ pesanCari.textContent = ''; }, 3000);
+    }
+  });
+
   tampilkanRiwayat();
   tampilkanDataset();
   tampilkanPrivat();
+  tampilkanRingkasan();
+  perbaruiJam();
+  setInterval(perbaruiJam, 30000);
   muatDariServer();
   muatMediaDariServer();
   tampilkanVideo();
@@ -1793,7 +2172,7 @@ var DATA_KURVA = {"luxTepi": [0, 20, 40, 60, 80, 100, 120, 140, 160, 180, 200, 2
 <script>
 (function(){
   // --- Section views: one view at a time, or all sections on one long page ---
-  var PANDANGAN = ['predict', 'curves', 'model', 'record', 'data'];
+  var PANDANGAN = ['overview', 'predict', 'curves', 'model', 'record', 'data'];
   var bilah = document.getElementById('bilah');
   var modeSemua = false;
   var pandanganAktif = 'predict';
@@ -1830,6 +2209,7 @@ var DATA_KURVA = {"luxTepi": [0, 20, 40, 60, 80, 100, 120, 140, 160, 180, 200, 2
       else b.removeAttribute('aria-current');
     });
     if (nama === 'curves') gambarGrafik();
+    if (nama === 'overview' && window.tampilkanRingkasan) window.tampilkanRingkasan();
   }
   window.tampilPandangan = tampilPandangan;
 
@@ -1859,7 +2239,7 @@ var DATA_KURVA = {"luxTepi": [0, 20, 40, 60, 80, 100, 120, 140, 160, 180, 200, 2
 
   function dariHash(){
     var h = (location.hash || '').replace(/^#/, '');
-    tampilPandangan(h || 'predict');
+    tampilPandangan(h || 'overview');
   }
   bilah.addEventListener('click', function(e){
     var b = e.target.closest ? e.target.closest('[data-view]') : null;
