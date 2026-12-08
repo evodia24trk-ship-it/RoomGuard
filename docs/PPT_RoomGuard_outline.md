@@ -74,6 +74,7 @@
 ## Slide 10 — Coba webnya
 
 - Web sekarang berbahasa Inggris, tampilannya rapi, dan di atasnya ada bilah navigasi (toolbar) dengan lima tampilan: Predict, Dataset & Curves, Model, Record Live, dan My Data. Tekan salah satu tombolnya untuk pindah tampilan, seperti pindah halaman.
+- Selain tampilan per bagian, ada tombol "All sections" di ujung toolbar: kelima tampilan tampil bertumpuk dalam satu halaman panjang yang bisa di-scroll, dan pindah mode tidak menghilangkan isian atau data. Perpindahan tampilan dibuat bergerak halus (fade dan naik sedikit), tanpa gradasi atau efek berkilau.
 - Tampilan Dataset & Curves menunjukkan tiga kurva dari data: histogram cahaya, histogram suara, dan sebaran cahaya lawan suara (300 titik). Dari kurva itu kelihatan: ruangan kosong paling banyak di bawah 20 Lux dan di 36–40 dB, sedangkan ruangan yang berisik cenderung terisi.
 - Masukkan Lux dan dB di tampilan Predict, hasil "Room Occupied/Empty" langsung muncul, lengkap dengan alasan dan saran hemat listrik. Riwayat percobaan tersimpan di browser.
 - Web bisa dibuka di dua alamat: demo statis di GitHub Pages, dan versi hosting di roomguard.great-site.net dengan backend PHP — di versi hosting, rekaman dari ponsel bisa dilihat juga di laptop.

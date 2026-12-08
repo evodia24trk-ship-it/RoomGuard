@@ -10,6 +10,7 @@
     --teks:#22271f; --abu:#5f6b62; --garis:#e3e0d8; --kuning:#f5c04e;
   }
   *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
   body{margin:0;font-family:Georgia,'Times New Roman',serif;background:var(--krem);color:var(--teks);line-height:1.6}
   header{background:var(--hijau-tua);color:#fdfcf8;padding:26px 20px 22px;border-bottom:3px solid var(--kuning)}
   header .bungkus, main, footer .bungkus{max-width:860px;margin:0 auto}
@@ -17,7 +18,8 @@
   header p{margin:8px 0 0;color:#d8e4d8;max-width:640px;font-size:15px}
   header a{color:#ffe9a8}
   main{padding:24px 20px 10px}
-  .kartu{background:var(--kartu);border:1px solid var(--garis);border-radius:8px;padding:22px 24px;margin-bottom:18px}
+  .kartu{background:var(--kartu);border:1px solid var(--garis);border-radius:8px;padding:22px 24px;margin-bottom:18px;transition:border-color .18s ease}
+  .kartu:hover{border-color:#cfc9ba}
   h2{margin:0 0 10px;font-size:20px;letter-spacing:.2px}
   h3{margin:18px 0 6px;font-size:16px}
   p{margin:8px 0}
@@ -25,7 +27,7 @@
   label{display:block;font-size:13px;color:var(--abu);margin:14px 0 4px}
   input,select{width:100%;padding:11px 12px;border:1px solid #c9c4b8;border-radius:8px;font-size:16px;font-family:inherit;background:#fff}
   input:focus{outline:2px solid var(--hijau);border-color:var(--hijau)}
-  button{background:var(--hijau);color:#fff;border:0;border-radius:8px;padding:11px 20px;font-size:15px;font-family:inherit;cursor:pointer;margin:14px 6px 0 0}
+  button{background:var(--hijau);color:#fff;border:0;border-radius:8px;padding:11px 20px;font-size:15px;font-family:inherit;cursor:pointer;margin:14px 6px 0 0;transition:background .18s ease,border-color .18s ease}
   button:hover{background:var(--hijau-tua)}
   button.ringan{background:#fff;color:var(--hijau);border:1px solid var(--hijau);padding:8px 14px;font-size:14px}
   .hasil{margin-top:16px;padding:16px 18px;border-radius:8px;border:1px solid var(--garis);display:none}
@@ -62,11 +64,23 @@
   nav.bilah{position:sticky;top:0;z-index:20;background:var(--hijau-tua);border-top:1px solid #0d2f1e}
   nav.bilah .bungkus{max-width:860px;margin:0 auto;display:flex;gap:2px;overflow-x:auto;padding:0 10px;scrollbar-width:none}
   nav.bilah .bungkus::-webkit-scrollbar{display:none}
-  nav.bilah button{background:none;border:0;color:#d8e4d8;padding:13px 14px;margin:0;font-size:14px;font-family:inherit;letter-spacing:.2px;white-space:nowrap;border-bottom:3px solid transparent;border-radius:0;cursor:pointer}
+  nav.bilah button{background:none;border:0;color:#d8e4d8;padding:13px 14px;margin:0;font-size:14px;font-family:inherit;letter-spacing:.2px;white-space:nowrap;border-bottom:3px solid transparent;border-radius:0;cursor:pointer;transition:background .18s ease,color .18s ease,border-color .18s ease}
   nav.bilah button:hover{background:#1a4d35;color:#fff}
   nav.bilah button.aktif{color:#fff;border-bottom-color:var(--kuning);font-weight:bold}
-  .pandangan{display:none}
-  .pandangan.aktif{display:block}
+  nav.bilah #tombol-semua{margin-left:auto;flex:none;align-self:center;border:1px solid #3a6b52;border-radius:8px;padding:7px 12px}
+  nav.bilah #tombol-semua.aktif{background:var(--kuning);color:var(--hijau-tua);border-color:var(--kuning);font-weight:bold}
+  .pandangan{display:none;scroll-margin-top:60px}
+  .pandangan.aktif{display:block;animation:muncul .28s ease}
+  .pandangan.aktif .grafik{animation:muncul .35s ease}
+  body.mode-semua .pandangan{display:block}
+  @keyframes muncul{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  .bebek{width:34px;height:29px;vertical-align:-5px;margin-left:8px}
+  .bebek-kecil{width:22px;height:18px;vertical-align:-3px;margin-right:4px}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    .pandangan.aktif,.pandangan.aktif .grafik{animation:none}
+    nav.bilah button,button,.kartu{transition:none}
+  }
   .grafik{width:100%;height:auto;display:block;margin-top:8px}
   .legenda{font-size:13px;color:var(--abu);margin:8px 0 0}
   .titik{display:inline-block;width:11px;height:11px;border-radius:50%;margin:0 4px 0 10px;vertical-align:-1px}
@@ -88,7 +102,7 @@
 <body>
 <header>
   <div class="bungkus">
-    <h1>RoomGuard</h1>
+    <h1>RoomGuard <svg class="bebek" viewBox="0 0 48 40" aria-hidden="true"><path d="M10 26 L3 21 L5 29 Z" fill="#f5c04e"/><ellipse cx="24" cy="27" rx="15" ry="9" fill="#f5c04e"/><circle cx="34" cy="15" r="8" fill="#f5c04e"/><path d="M41 12 h6 q3 2 0 5 l-6 1 z" fill="#d9a441"/><circle cx="36" cy="13" r="1.7" fill="#123f2b"/><ellipse cx="21" cy="27" rx="7" ry="4.5" fill="#d9a441"/></svg></h1>
     <p>Decides if a room is occupied or empty, from light (Lux) and sound (dB). Decision Tree, trained on 2,000 rows.</p>
     <p class="kecil" style="color:#d8e4d8">Machine Learning for IoT Workshop · <a href="https://github.com/evodia24trk-ship-it/RoomGuard">GitHub repo</a> · <a href="https://colab.research.google.com/github/evodia24trk-ship-it/RoomGuard/blob/main/notebooks/RoomGuard_UAS_Colab.ipynb">Open in Colab</a></p>
     <p class="kecil" style="color:#d8e4d8;margin-top:10px"><a href="#record">Record live</a> · <a href="#data">My Data</a></p>
@@ -102,6 +116,7 @@
     <button type="button" data-view="model">Model</button>
     <button type="button" data-view="record">Record Live</button>
     <button type="button" data-view="data">My Data</button>
+    <button type="button" id="tombol-semua" aria-pressed="false" title="Show all sections on one long page">All sections</button>
   </div>
 </nav>
 
@@ -232,7 +247,7 @@
 <section class="kartu" id="video-tersimpan">
     <h2>Saved videos</h2>
     <p class="kecil">Videos recorded with Record live. Stored in this browser, and on the server when the site is hosted — so they appear on every device.</p>
-    <div id="daftar-video"><p class="kecil">No saved videos yet.</p></div>
+    <div id="daftar-video"><p class="kecil"><svg class="bebek-kecil" viewBox="0 0 48 40" aria-hidden="true"><path d="M10 26 L3 21 L5 29 Z" fill="#f5c04e"/><ellipse cx="24" cy="27" rx="15" ry="9" fill="#f5c04e"/><circle cx="34" cy="15" r="8" fill="#f5c04e"/><path d="M41 12 h6 q3 2 0 5 l-6 1 z" fill="#d9a441"/><circle cx="36" cy="13" r="1.7" fill="#123f2b"/><ellipse cx="21" cy="27" rx="7" ry="4.5" fill="#d9a441"/></svg>No saved videos yet.</p></div>
     <div>
       <button class="ringan" id="tombol-unduh-semua-video" type="button">Download all videos</button>
       <button class="ringan" id="tombol-bersihkan-video" type="button">Clear videos</button>
@@ -898,7 +913,7 @@
         gabung.push({lokal: false, id: 's' + s.id, waktu: s.waktu, waktuMs: new Date(s.waktu).getTime() || 0, cahaya: s.cahaya, suara: s.suara, label: s.label, hasil: s.label, ukuran: s.ukuran, blob: null, url: s.url});
       });
       gabung.sort(function(a, b){ return (b.waktuMs || 0) - (a.waktuMs || 0); });
-      if (!gabung.length){ daftarVideo.innerHTML = '<p class="kecil">No saved videos yet.</p>'; return; }
+      if (!gabung.length){ daftarVideo.innerHTML = '<p class="kecil"><svg class="bebek-kecil" viewBox="0 0 48 40" aria-hidden="true"><path d="M10 26 L3 21 L5 29 Z" fill="#f5c04e"/><ellipse cx="24" cy="27" rx="15" ry="9" fill="#f5c04e"/><circle cx="34" cy="15" r="8" fill="#f5c04e"/><path d="M41 12 h6 q3 2 0 5 l-6 1 z" fill="#d9a441"/><circle cx="36" cy="13" r="1.7" fill="#123f2b"/><ellipse cx="21" cy="27" rx="7" ry="4.5" fill="#d9a441"/></svg>No saved videos yet.</p>'; return; }
       daftarVideo.innerHTML = gabung.map(function(v){
         var url = v.url;
         if (v.lokal){
@@ -1785,16 +1800,37 @@ var DATA_KURVA = {"luxTepi":[0,20,40,60,80,100,120,140,160,180,200,220,240,260,2
 </script>
 <script>
 (function(){
-  // --- Section views: one view at a time, toolbar stays on top ---
+  // --- Section views: one view at a time, or all sections on one long page ---
   var PANDANGAN = ['predict', 'curves', 'model', 'record', 'data'];
   var bilah = document.getElementById('bilah');
+  var modeSemua = false;
+  var pandanganAktif = 'predict';
+
+  function gerakHalus(){
+    return !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+  function gulirKe(el){
+    if (!el) return;
+    el.scrollIntoView({behavior: gerakHalus() ? 'smooth' : 'auto', block: 'start'});
+  }
 
   function tampilPandangan(nama){
     if (PANDANGAN.indexOf(nama) === -1) nama = 'predict';
-    PANDANGAN.forEach(function(v){
-      var el = document.getElementById('view-' + v);
-      if (el) el.classList.toggle('aktif', v === nama);
-    });
+    pandanganAktif = nama;
+    if (modeSemua){
+      // All mode: every section stays visible; jump to the chosen one.
+      PANDANGAN.forEach(function(v){
+        var el = document.getElementById('view-' + v);
+        if (el) el.classList.add('aktif');
+      });
+      gulirKe(document.getElementById('view-' + nama));
+    } else {
+      PANDANGAN.forEach(function(v){
+        var el = document.getElementById('view-' + v);
+        if (el) el.classList.toggle('aktif', v === nama);
+      });
+      window.scrollTo(0, 0);
+    }
     bilah.querySelectorAll('[data-view]').forEach(function(b){
       var aktif = b.getAttribute('data-view') === nama;
       b.classList.toggle('aktif', aktif);
@@ -1802,9 +1838,32 @@ var DATA_KURVA = {"luxTepi":[0,20,40,60,80,100,120,140,160,180,200,220,240,260,2
       else b.removeAttribute('aria-current');
     });
     if (nama === 'curves') gambarGrafik();
-    window.scrollTo(0, 0);
   }
   window.tampilPandangan = tampilPandangan;
+
+  // --- Dual navigation: per-section (default) or all sections stacked ---
+  function aturMode(semua){
+    modeSemua = !!semua;
+    document.body.classList.toggle('mode-semua', modeSemua);
+    var t = document.getElementById('tombol-semua');
+    if (t){
+      t.classList.toggle('aktif', modeSemua);
+      t.setAttribute('aria-pressed', modeSemua ? 'true' : 'false');
+    }
+    if (modeSemua){
+      PANDANGAN.forEach(function(v){
+        var el = document.getElementById('view-' + v);
+        if (el) el.classList.add('aktif');
+      });
+      gambarGrafik();
+      gulirKe(document.getElementById('view-' + pandanganAktif));
+    } else {
+      tampilPandangan(pandanganAktif);
+    }
+  }
+  window.aturMode = aturMode;
+  var tombolSemua = document.getElementById('tombol-semua');
+  if (tombolSemua) tombolSemua.addEventListener('click', function(){ aturMode(!modeSemua); });
 
   function dariHash(){
     var h = (location.hash || '').replace(/^#/, '');
