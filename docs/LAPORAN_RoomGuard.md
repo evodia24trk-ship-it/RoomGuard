@@ -6,7 +6,7 @@
 | | |
 |---|---|
 | Kelompok | 12 |
-| Anggota | Evodia, Hasbi |
+| Anggota | Evodia, Hasbi Ray Chabir |
 | Program | Workshop Machine Learning for IoT |
 | Tanggal | November 2026 |
 

@@ -1,14 +1,14 @@
 # Outline Presentasi UAS — RoomGuard
 
 **Judul:** RoomGuard: Sistem Web Klasifikasi Keberadaan Orang dalam Ruangan Menggunakan Decision Tree Berbasis Sensor Ambience Smartphone
-**Kelompok 12:** Evodia Maribet Kristina Manalu & Hasbi — Workshop Machine Learning for IoT, November 2026
+**Kelompok 12:** Evodia Maribet Kristina Manalu & Hasbi Ray Chabir — Workshop Machine Learning for IoT, November 2026
 **Durasi yang disarankan:** 14–16 menit (sekitar 1 menit per slide) + tanya jawab
 
 ---
 
 ## Slide 1 — Judul
 
-- Judul lengkap proyek, nama anggota kelompok (Evodia Maribet Kristina Manalu, Hasbi), mata kuliah Workshop Machine Learning for IoT, November 2026.
+- Judul lengkap proyek, nama anggota kelompok (Evodia Maribet Kristina Manalu, Hasbi Ray Chabir), mata kuliah Workshop Machine Learning for IoT, November 2026.
 - Satu kalimat pembuka: "Bisakah ponsel biasa menebak apakah sebuah ruangan sedang terisi atau kosong?"
 - Poin bicara: sapa penguji, perkenalkan diri singkat, lalu katakan bahwa presentasi ini akan menjawab pertanyaan itu lewat data dan demo web.
 

@@ -1,7 +1,7 @@
 # RoomGuard — Sistem Web Klasifikasi Keberadaan Orang dalam Ruangan
 
 Decision Tree berbasis sensor ambience smartphone (cahaya / Lux dan suara / dB).
-Kelompok 12: Evodia, Hasbi — Workshop Machine Learning for IoT, UAS, November 2026.
+Kelompok 12: Evodia, Hasbi Ray Chabir — Workshop Machine Learning for IoT, UAS, November 2026.
 
 ## Hasil singkat
 - Dataset: **2000 baris** — 1500 Public UCI Room Occupancy Estimation Dataset #864 (75%)

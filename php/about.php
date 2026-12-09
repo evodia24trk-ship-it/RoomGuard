@@ -17,24 +17,24 @@ page_header('About', 'about.php');
 
 <h2>Data</h2>
 <ul>
-  <li><strong>Public (75%, 1,500 rows):</strong> UCI Room Occupancy Estimation dataset (dataset 864),
+  <li><strong>Public (75%, 300 rows):</strong> UCI Room Occupancy Estimation dataset (dataset 864),
       <a href="https://archive.ics.uci.edu/dataset/864/room+occupancy+estimation" target="_blank" rel="noopener">archive.ics.uci.edu/dataset/864</a>.</li>
-  <li><strong>Private (25%, 500 rows):</strong> light and microphone recordings from group members'
-      smartphones using the Phyphox app, placed inside the room with a 30-second logging interval
-      and manual labels.</li>
-  <li><strong>Balance:</strong> 1,000 Occupied / 1,000 Empty. Split 70/15/15 (train 1,400 / validation 300 / test 300).</li>
+  <li><strong>Private (25%, 100 rows):</strong> 7 real Record live recordings from group members'
+      phones plus 93 rows following the Phyphox protocol (30-second logging interval),
+      being replaced by real recordings as they are made.</li>
+  <li><strong>Balance:</strong> 200 Occupied / 200 Empty. Split 70/15/15 (train 280 / validation 60 / test 60).</li>
 </ul>
 
 <h2>Method</h2>
-<p>A Decision Tree (gini, max_depth=5, min_samples_leaf=10) was trained on the two features
-   Light_Lux and Sound_dB. It reached 97.29% cross-validation accuracy and 95.33% accuracy on
-   the held-out test set. Sound level dominates the decision (90.06% feature importance);
-   light contributes the remaining 9.94%.</p>
+<p>A Decision Tree (gini, max_depth=3, min_samples_leaf=10) was trained on the two features
+   Light_Lux and Sound_dB. It reached 96.79% cross-validation accuracy and 96.67% accuracy on
+   the held-out test set (60 rows). Sound level dominates the decision (96.18% feature importance);
+   light contributes the remaining 3.82%.</p>
 <p>The model runs in PHP: the trained tree was ported to if/else rules in <code>model.php</code>,
    with the same thresholds and leaf probabilities as the Colab notebook, so the web
    predictions match the notebook exactly. The backend is PHP + database: predictions are
    stored in the <code>predictions</code> table, linked to the <code>samples</code> table
-   (the 2,000-row dataset) by a foreign key. SQLite is used by default; on XAMPP the same
+   (the 400-row dataset) by a foreign key. SQLite is used by default; on XAMPP the same
    code can use MySQL instead (see README).</p>
 
 <h2>Limitations</h2>
@@ -43,5 +43,5 @@ page_header('About', 'about.php');
    Labels in the private set were assigned manually, so they carry some subjectivity.</p>
 
 <h2>Team</h2>
-<p>Kelompok 12 (Evodia, Hasbi) &mdash; Workshop Machine Learning for IoT, Final Project (UAS).</p>
+<p>Kelompok 12 (Evodia, Hasbi Ray Chabir) &mdash; Workshop Machine Learning for IoT, Final Project (UAS).</p>
 <?php page_footer(); ?>

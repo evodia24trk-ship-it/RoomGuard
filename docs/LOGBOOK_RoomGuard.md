@@ -1,6 +1,6 @@
 # Logbook Pengerjaan Proyek UAS — RoomGuard
 
-**Kelompok 12:** Evodia, Hasbi
+**Kelompok 12:** Evodia, Hasbi Ray Chabir
 **Mata Kuliah:** Workshop Machine Learning for IoT
 **Periode:** November 2026
 **Judul:** RoomGuard: Sistem Web Klasifikasi Keberadaan Orang dalam Ruangan Menggunakan Decision Tree Berbasis Sensor Ambience Smartphone
@@ -15,7 +15,7 @@ Logbook ini mencatat enam pertemuan pengerjaan proyek, dari perumusan ide sampai
 - Diskusi awal tentang topik UAS: disepakati untuk mengambil tema klasifikasi keberadaan orang di ruangan berbasis sensor ponsel, karena topiknya dekat dengan kehidupan sehari-hari dan datanya bisa dikumpulkan sendiri.
 - Menetapkan judul, rumusan masalah, tujuan, dan batasan masalah: klasifikasi biner (Terisi/Kosong), dua fitur (cahaya dan suara), model Decision Tree.
 - Mencari dataset publik dan menemukan UCI Room Occupancy Estimation Dataset #864.
-- Pembagian tugas: Evodia menangani data dan model, Hasbi menangani aplikasi web; laporan dan presentasi dikerjakan bersama.
+- Pembagian tugas: Evodia menangani data dan model, Hasbi Ray Chabir menangani aplikasi web; laporan dan presentasi dikerjakan bersama.
 
 **Hasil:**
 - Judul dan kerangka Bab I selesai dirumuskan.
