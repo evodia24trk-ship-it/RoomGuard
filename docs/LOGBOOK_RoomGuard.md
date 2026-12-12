@@ -2,10 +2,10 @@
 
 **Kelompok 12:** Evodia, Hasbi Ray Chabir
 **Mata Kuliah:** Workshop Machine Learning for IoT
-**Periode:** November 2026
+**Periode:** November–Desember 2026
 **Judul:** RoomGuard: Sistem Web Klasifikasi Keberadaan Orang dalam Ruangan Menggunakan Decision Tree Berbasis Sensor Ambience Smartphone
 
-Logbook ini mencatat enam pertemuan pengerjaan proyek, dari perumusan ide sampai laporan selesai. Tanggal dan kegiatan ditulis sesuai urutan pengerjaan yang sebenarnya.
+Logbook ini mencatat sembilan pertemuan pengerjaan proyek, dari perumusan ide sampai laporan dan presentasi selesai. Tanggal dan kegiatan ditulis sesuai urutan pengerjaan yang sebenarnya.
 
 ---
 
@@ -113,4 +113,60 @@ Logbook ini mencatat enam pertemuan pengerjaan proyek, dari perumusan ide sampai
 
 ---
 
-*Logbook ini disusun berdasarkan catatan pengerjaan kelompok selama November 2026 dan dapat diverifikasi dengan riwayat commit pada repositori GitHub proyek.*
+---
+
+## Pertemuan 7 — Selasa, 8 Desember 2026: Dataset 400 Baris dan Kalibrasi Mikrofon
+
+**Kegiatan:**
+- Kelompok memutuskan memakai dataset 400 baris (300 publik UCI + 100 privat) sebagai dataset akhir proyek, menggantikan dataset 2.000 baris dari Pertemuan 3, supaya jumlahnya seimbang dan sesuai dengan ruang lingkup UAS. Data privat akhir terdiri dari 7 baris rekaman Record live asli dan 93 baris yang disusun mengikuti protokol Phyphox dengan seed tetap (42), sehingga bisa dibuat ulang persis dari `build_400.py`.
+- Membangun ulang dataset (`build_400.py`) dan melatih ulang Decision Tree dengan GridSearchCV 5-fold; kombinasi terbaik berubah menjadi gini, `max_depth` 3, dan `min_samples_leaf` 10.
+- Mengevaluasi ulang model pada data uji (n = 60): akurasi 96,67%, presisi 96,67%, recall 96,67%, F1-score 96,67%, macro-F1 96,67%; confusion matrix [[29, 1], [1, 29]]; per sumber data publik 100% (n = 40) dan privat 90,00% (n = 20). Feature importance: Sound_dB 0,9618, Light_Lux 0,0382; aturan utama Sound_dB di atas 42,10 berarti Terisi.
+- Menambahkan fitur Record live ke demo web: mikrofon dan kamera mengukur suara dan cahaya ruangan secara langsung, dengan auto record tiap 15/30/60 detik, video dan foto tersimpan sebagai bukti.
+- Mengkalibrasi mikrofon: offset dB diubah dari +90 menjadi +85 setelah ruangan sunyi terbaca 44,8 dB dan salah terdeteksi Terisi; mikrofon mentah diminta (penguat otomatis, peredam bising, dan peredam gema dimatikan), dan web otomatis beralih ke mikrofon bawaan bila bacaan bertahan di 25,0 dB selama 5 detik.
+
+**Hasil:**
+- Dataset 400 baris dan model baru selesai; semua angka di laporan, notebook, dan halaman Model web diselaraskan ke angka baru ini.
+- Tes dua titik di ponsel berhasil: ruangan sunyi 40,7 dB dikenali Kosong dan ruangan berisik 50,4 dB dikenali Terisi.
+
+**Kendala:**
+- Dua baris hasil tes ponsel tidak sampai ke server karena direkam di browser Gmail; diputuskan merekam berikutnya memakai Chrome di alamat hosting.
+- Satu baris ruangan sunyi sempat terbaca Terisi (282 Lux, 44,8 dB); sesudah kalibrasi, ruangan sunyi diharapkan terbaca sekitar 30–40 dB.
+
+---
+
+## Pertemuan 8 — Rabu, 9 Desember 2026: Hosting, Backend PHP, dan Sinkronisasi Rekaman
+
+**Kegiatan:**
+- Membuat akun hosting gratis InfinityFree dan mengunggah demo web beserta backend PHP (endpoint `record`, `list_private`, `upload_media`, `list_media`, dan ekspor CSV privat) ke roomguard.great-site.net.
+- Menguji sinkronisasi rekaman: baris Record live dari ponsel muncul di laptop lewat pengambilan berkala setiap 10 detik, beserta video dan fotonya.
+- Memeriksa jumlah rekaman di server: 14 baris (9 Terisi dan 5 Kosong), terbaru 9 Desember 2026 pukul 13.40; sisa target 86 baris (41 Terisi dan 45 Kosong) untuk melengkapi 100 baris privat.
+- Memperbarui nama anggota kelompok menjadi Hasbi Ray Chabir di laporan, PPT, dan web.
+
+**Hasil:**
+- Versi hosting berjalan dan rekaman tersinkron antar-perangkat; salinan CSV rekaman server disimpan di Google Drive sebagai cadangan.
+
+**Kendala:**
+- Pembuatan akun hosting sempat tertahan pada pemeriksaan "Verify you are human" dari Cloudflare; diputuskan mencoba lagi dari laptop sendiri.
+- Pembuatan akun dan unggahan berkas sempat tertunda karena pemeriksaan keamanan; setelah berhasil, endpoint API merespons dengan benar.
+
+---
+
+## Pertemuan 9 — Kamis, 10 Desember 2026: Penyelarasan Laporan dan PPT ke Panduan UAS
+
+**Kegiatan:**
+- Menyelaraskan laporan ke Petunjuk UAS Workshop Machine Learning for IoT (Warnia Nengsih): Tabel 2.1 dilengkapi kolom jumlah kelas dan metrik; Bab II ditambah macro-F1 dan pengujian integrasi; Bab III ditambah lisensi CC BY 4.0, contoh baris asli, jumlah per kelas tiap split, ringkasan model Bahasa Inggris, diagram arsitektur dan wireframe, serta skenario unggahan kosong, berkas rusak, dan berkas melebihi batas ukuran; Bab IV dilengkapi screenshot frontend dan backend beserta analisisnya.
+- Menentukan batas validasi dari nilai terkecil dan terbesar 400 baris data (Lux 0–596 menjadi 0–600, dB 25,0–74,4 menjadi 25–85) dan menambahkannya sebagai Tabel 3.1 di laporan serta slide 6 di PPT.
+- Memangkas laporan dari 86 menjadi 54 halaman dengan mempersingkat analisis dan mengubah rencana pengujian serta hasil pengujian fungsional menjadi tabel, tanpa membuang isi yang diminta panduan dosen.
+- Menambah satu slide PPT tentang batas nilai (min/max) sehingga deck menjadi 17 slide, dengan speaker notes lengkap; outline presentasi diperbarui dan durasi disarankan 15–17 menit.
+- Memperbarui aplikasi Flask ke model 400 baris (sebelumnya masih memakai model 2.000 baris) dan mengambil screenshot Dashboard serta History yang baru untuk Bab IV.
+- Mensinkronkan seluruh perubahan ke GitHub dan Google Drive (laporan PDF, PPTX, dan file Markdown).
+
+**Hasil:**
+- Laporan 54 halaman (format PA, Daftar Gambar 14 + Daftar Tabel 8, Daftar Isi/Gambar/Tabel terverifikasi) dan PPT 17 slide selesai dan tersinkron ke Drive.
+- Logbook ini diperbarui sampai pertemuan ini.
+
+**Kendala:**
+- Target 35 halaman untuk laporan belum tercapai (54 halaman) tanpa membuang isi yang diminta panduan dosen; keputusan akhir diserahkan kepada Evdiaa.
+
+
+*Logbook ini disusun berdasarkan catatan pengerjaan kelompok selama November–Desember 2026 dan dapat diverifikasi dengan riwayat commit pada repositori GitHub proyek.*

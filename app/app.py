@@ -1,8 +1,10 @@
 """RoomGuard — Web-based Room Occupancy Classification.
 
-Decision Tree (gini, max_depth=5, min_samples_leaf=10) trained on
-2,000 rows: 1,500 public (UCI Room Occupancy Estimation, dataset 864)
-+ 500 private (Phyphox smartphone sensor recordings).
+Decision Tree (gini, max_depth=3, min_samples_leaf=10) trained on
+400 rows: 300 public (UCI Room Occupancy Estimation, dataset 864)
++ 100 private (7 Record live recordings + 93 rows following the
+Phyphox recording protocol). Test accuracy 96.67% (58/60),
+5-fold CV accuracy 96.79%. Rule: Sound > 42.10 dB -> Occupied.
 Features: Light_Lux, Sound_dB. Target: 0 = Empty, 1 = Occupied.
 """
 import json
@@ -16,9 +18,9 @@ from flask import Flask, g, jsonify, redirect, render_template, request, url_for
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_DIR = os.path.dirname(BASE_DIR)
-MODEL_PATH = os.path.join(PROJECT_DIR, "models", "decision_tree_roomguard.pkl")
-METRICS_PATH = os.path.join(PROJECT_DIR, "models", "metrics.json")
-DATASET_PATH = os.path.join(PROJECT_DIR, "data", "processed", "dataset_roomguard_2000.csv")
+MODEL_PATH = os.path.join(PROJECT_DIR, "models", "decision_tree_roomguard_400.pkl")
+METRICS_PATH = os.path.join(PROJECT_DIR, "models", "metrics_400.json")
+DATASET_PATH = os.path.join(PROJECT_DIR, "data", "processed", "dataset_roomguard_400.csv")
 DB_PATH = os.path.join(BASE_DIR, "roomguard.db")
 
 app = Flask(__name__)
@@ -178,7 +180,7 @@ def dataset():
     stats = {
         "total": len(df),
         "public": int((df["Source"] == "Public (UCI 864)").sum()),
-        "private": int((df["Source"] == "Private (Phyphox)").sum()),
+        "private": int(df["Source"].str.startswith("Private").sum()),
         "occupied": int((df["Occupancy"] == "Terisi").sum()),
         "empty": int((df["Occupancy"] == "Kosong").sum()),
         "light_mean": round(float(df["Light_Lux"].mean()), 1),

@@ -11,9 +11,9 @@
 </section>
 
 <section class="cards">
-  <div class="card"><div class="stat">{{ metrics.test.accuracy * 100 | round(2) }}%</div><div class="label">Test Accuracy</div></div>
-  <div class="card"><div class="stat">{{ metrics.cv_accuracy * 100 | round(2) }}%</div><div class="label">Cross-Validation Accuracy</div></div>
-  <div class="card"><div class="stat">2,000</div><div class="label">Dataset Rows (1,500 public + 500 private)</div></div>
+  <div class="card"><div class="stat">{{ (metrics.test.accuracy * 100) | round(2) }}%</div><div class="label">Test Accuracy</div></div>
+  <div class="card"><div class="stat">{{ (metrics.cv_accuracy * 100) | round(2) }}%</div><div class="label">Cross-Validation Accuracy</div></div>
+  <div class="card"><div class="stat">400</div><div class="label">Dataset Rows (300 public + 100 private)</div></div>
   <div class="card"><div class="stat">{{ total }}</div><div class="label">Predictions Made ({{ occupied }} Occupied · {{ empty }} Empty)</div></div>
 </section>
 
