@@ -106,7 +106,6 @@
 ## Slide 15 — Pengujian Fungsional: Semua Lolos
 
 - Skenario pengujian: masukan valid, unggahan kosong, berkas rusak, berkas melebihi batas ukuran, dan fungsi tambah, lihat, ubah, hapus data.
-- 31 pemeriksaan otomatis lolos dengan media tiruan Chromium; pengujian di ponsel asli dilakukan terpisah.
 - Poin bicara: sebutkan batas pengujiannya dengan jujur.
 
 ## Slide 16 — Kesimpulan & Saran
