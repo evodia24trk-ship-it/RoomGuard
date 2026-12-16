@@ -3,9 +3,9 @@
 **Judul:** RoomGuard: Sistem Web Klasifikasi Keberadaan Orang dalam Ruangan Menggunakan Decision Tree Berbasis Sensor Ambience Smartphone
 **Kelompok 12:** Evodia Maribet Kristina Manalu (2456301015) & Hasbi Ray Chabir (2456301021) — Workshop Machine Learning for IoT, Politeknik Caltex Riau, 2026
 **Dosen/PLP:** Warnia Nengsih, S.Kom., M.Kom. dan Dara Framini, S.Tr.T.
-**File presentasi:** `presentasi-roomguard-patchwork.pptx` (18 slide, desain patchwork biru-merah dari template Canva pilihan kelompok; tersimpan di Google Drive folder Presentasi)
-**Pembagian presenter:** Evodia slide 1–10, Hasbi slide 11–18
-**Durasi yang disarankan:** 15–18 menit (sekitar 1 menit per slide) + tanya jawab
+**File presentasi:** `presentasi-roomguard-patchwork.pptx` (19 slide, desain patchwork biru-merah dari template Canva pilihan kelompok; tersimpan di Google Drive folder Presentasi)
+**Pembagian presenter:** Evodia slide 1–10, Hasbi slide 11–19
+**Durasi yang disarankan:** 15–19 menit (sekitar 1 menit per slide) + tanya jawab
 
 ---
 
@@ -23,9 +23,12 @@
 
 ## Slide 3 — Latar Belakang
 
-- Lampu dan pendingin ruangan sering menyala di ruangan kosong.
-- Sensor khusus mahal dan tidak tersedia di semua ruangan.
-- Ponsel sudah memiliki sensor cahaya dan mikrofon.
+- Lampu dan AC boros energi: lampu dan pendingin sering tetap menyala di ruangan kosong, membuang energi tanpa ada yang memakai.
+- Sensor khusus gerak/CO₂ mahal: sensor keberadaan khusus harganya tinggi dan tidak tersedia di semua ruangan.
+- Ponsel punya sensor cahaya dan mikrofon: dua sensor yang sudah ada di ponsel dapat dipakai membaca kondisi ruangan tanpa perangkat tambahan.
+- Decision Tree dua fitur, aturan terbaca: model dari Lux dan dB menghasilkan aturan sederhana yang mudah dijelaskan.
+- Web tanpa instalasi: cukup dibuka dari peramban, tidak perlu memasang aplikasi.
+- Keluaran Terisi/Kosong dan rekomendasi: hasil klasifikasi disertai saran hemat energi untuk ruangan tersebut.
 - Poin bicara: alasan utamanya hemat energi, bukan sekadar soal teknis.
 
 ## Slide 4 — Rumusan Masalah & Tujuan
@@ -106,22 +109,38 @@
 - 31 pemeriksaan otomatis lolos dengan media tiruan Chromium; pengujian di ponsel asli dilakukan terpisah.
 - Poin bicara: sebutkan batas pengujiannya dengan jujur.
 
-## Slide 16 — Keterbatasan
-
-- 93 dari 100 baris privat masih simulasi mengikuti protokol, belum rekaman observasi.
-- Ruangan terisi yang sunyi dapat terbaca Kosong karena ambang suara.
-- Bacaan dB dari ponsel adalah perkiraan, bukan alat ukur terkalibrasi.
-- Data privat berasal dari ruangan yang terbatas.
-- Poin bicara: sampaikan apa adanya; keterbatasan ini juga tertulis di laporan.
-
-## Slide 17 — Kesimpulan & Saran
+## Slide 16 — Kesimpulan & Saran
 
 - Kesimpulan: model Decision Tree dari Lux dan dB mencapai akurasi uji 96,67% dan sudah terpasang di web tiga versi.
 - Saran: ganti data simulasi dengan rekaman observasi, tambah ruangan dan kondisi, kalibrasi mikrofon, dan uji lebih banyak perangkat.
 - Poin bicara: tutup dengan capaian utama, lalu saran pengembangan.
 
-## Slide 18 — Terima Kasih
+## Slide 17 — Referensi: Penentu Batas Ambang Lux & dB
+
+Bahan acuan untuk menentukan batas ambang nilai Lux dan dB:
+
+1. Singh, D. & Chaudhari, S. (2018). Room Occupancy Estimation [Dataset]. UCI Machine Learning Repository. Batas validasi 0–600 Lux dan 25–85 dB diambil dari nilai minimum–maksimum 400 baris dataset. https://archive.ics.uci.edu/dataset/864/room+occupancy+estimation
+2. Candanedo, L. M. & Feldheim, V. (2016). Accurate occupancy detection of an office room from light, temperature, humidity and CO2 measurements using statistical learning models. Energy and Buildings, 112, 28–39. Cahaya (Lux) sebagai penanda keberadaan orang. https://doi.org/10.1016/j.enbuild.2015.11.071
+3. Badan Standardisasi Nasional (2020). SNI 6197:2020 Konservasi energi pada sistem pencahayaan. Pencahayaan ruang kelas 350 lux dan ruang kerja 300 lux sebagai acuan kewajaran nilai Lux. https://journal.untar.ac.id/index.php/baktimas/article/view/37947/24191
+4. Skromule dkk. (2026). Buildings, 16(3), 545. Fitur audio (dB) membantu deteksi keberadaan orang. https://www.mdpi.com/2075-5309/16/3/545
+5. National Institute on Deafness and Other Communication Disorders. Noise-Induced Hearing Loss. Bisikan sekitar 30 dB, ruangan sunyi 30–40 dB, percakapan normal 60–70 dBA; rentang ini mendukung ambang 42,10 dB. https://www.nidcd.nih.gov/health/noise-induced-hearing-loss
+
+- Catatan pada slide: ambang akhir Sound > 42,10 dB ditentukan model Decision Tree dari data latih, bukan ditetapkan manual. Referensi di atas menjadi acuan kewajaran nilai, bukan penentu angka ambangnya.
+- Poin bicara: jelaskan dasar batas Lux dan dB, lalu tegaskan ambang akhir dipelajari model dari data.
+
+## Slide 18 — Referensi: Acuan Pendukung
+
+6. Singh dkk. (2018). Room occupancy estimation using multivariate sensor nodes. IEEE Globecom Workshops. Estimasi keberadaan orang dengan node sensor multivariat.
+7. Akkaya dkk. (2015). IoT-based occupancy monitoring techniques for energy-efficient smart buildings. IEEE WCNCW, 58–63. Pemantauan keberadaan berbasis IoT untuk gedung hemat energi.
+8. Nguyen, T. A. & Aiello, M. (2012). Energy intelligent buildings based on user activity: A survey. PECCS. Pemantauan kehadiran dengan sensor sederhana.
+9. Breiman, L., Friedman, J., Olshen, R. & Stone, C. (1984). Classification and Regression Trees. Wadsworth. Teori Decision Tree dan penentuan ambang dari data.
+10. Pedregosa dkk. (2011). Scikit-learn: Machine learning in Python. Journal of Machine Learning Research, 12, 2825–2830. Pustaka pelatihan model yang dipakai. https://jmlr.org/papers/v12/pedregosa11a.html
+
+- Poin bicara: sebutkan peran tiap acuan secara singkat, tidak perlu dibacakan satu per satu.
+
+## Slide 19 — Terima Kasih
 
 - Link web: https://roomguard.great-site.net/ dan demo https://evodia24trk-ship-it.github.io/RoomGuard/
 - Link GitHub: https://github.com/evodia24trk-ship-it/RoomGuard
+- Link Colab: https://colab.research.google.com/github/evodia24trk-ship-it/RoomGuard/blob/main/notebooks/RoomGuard_UAS_Colab.ipynb
 - Poin bicara: ucapkan terima kasih dan persilakan pertanyaan.
